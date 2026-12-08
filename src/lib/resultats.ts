@@ -2,7 +2,7 @@
 import type { DonneesMesures } from "@/lib/airtable/mesures";
 import type { Devenir, Parametre, Prelevement } from "@/lib/airtable/mesures-regles";
 import type { Releve } from "@/lib/airtable/releves-regles";
-import { conformiteConcentration, reserves, type Etat, type Mesure, type Referentiel, type Seuil } from "@/lib/conformite/regles";
+import { conformiteConcentration, conformiteSelonRejet, reserves, type Etat, type Mesure, type Referentiel, type Seuil } from "@/lib/conformite/regles";
 import { POINTS_SORTIE, estRetenu, libellesParDate, rang, trierParDate } from "@/lib/vue-ensemble";
 
 export const PERIODES = { tout: "Depuis la mise en route", "30j": "30 derniers jours", mois: "Mois en cours" } as const;
@@ -76,7 +76,7 @@ export function construireResultats(
     const cellules = new Map<string, Cellule>();
     for (const r of d.resultats.filter((x) => x.prelevementId === p.id)) {
       if (!parametres.has(r.parametreId)) continue;
-      cellules.set(r.parametreId, { mesure: r.mesure, etat: conformiteConcentration(r.mesure, seuilDe(r.parametreId)), reserves: reserves(r.mesure.valeurRapportee) });
+      cellules.set(r.parametreId, { mesure: r.mesure, etat: conformiteSelonRejet(conformiteConcentration(r.mesure, seuilDe(r.parametreId)), p.devenir === "Recirculé vers le bassin"), reserves: reserves(r.mesure.valeurRapportee) });
     }
     return { prelevement: p, libelle: libelles.get(p.id) ?? p.date, cellules };
   });

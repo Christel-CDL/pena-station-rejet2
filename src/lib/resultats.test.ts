@@ -72,13 +72,21 @@ describe("résultats", () => {
     expect(r.colonnes.map((p) => p.id)).toEqual(["ph", "zn", "cd", "cond"]);
   });
 
-  it("conformité par cellule : dépassement, < LQ conforme ou non interprétable, réserves", () => {
+  it("eaux recirculées : pas de conformité jugée, réserves conservées", () => {
     const a = r.lignes[1].cellules;
-    expect(a.get("zn")?.etat).toBe("non_conforme");
+    expect(a.get("zn")?.etat).toBe("pas_de_rejet");
     expect(a.get("zn")?.reserves).toEqual(["accréditation retirée"]);
-    expect(a.get("ph")?.etat).toBe("non_conforme");
-    expect(r.lignes[2].cellules.get("cd")?.etat).toBe("non_interpretable"); // LQ 10 µg/L > VLE 1 µg/L
-    expect(r.lignes[3].cellules.get("cd")?.etat).toBe("conforme");
+    expect(a.get("ph")?.etat).toBe("pas_de_rejet");
+    expect(r.lignes[2].cellules.get("cd")?.etat).toBe("pas_de_rejet");
+  });
+
+  it("rejet au milieu ou à confirmer : dépassement, < LQ conforme ou non interprétable", () => {
+    const d2: DonneesMesures = { ...d, prelevements: d.prelevements.map((p) => (p.id === "a" || p.id === "b" ? { ...p, devenir: "Rejeté au milieu" as const } : p)) };
+    const r2 = construireResultats(d2, releves, "VLE au 01/01/2027", false, "tout", "2026-12-08");
+    expect(r2.lignes[1].cellules.get("zn")?.etat).toBe("non_conforme");
+    expect(r2.lignes[1].cellules.get("ph")?.etat).toBe("non_conforme");
+    expect(r2.lignes[2].cellules.get("cd")?.etat).toBe("non_interpretable"); // LQ 10 µg/L > VLE 1 µg/L
+    expect(r.lignes[3].cellules.get("cd")?.etat).toBe("conforme"); // 25/11 à confirmer : jugé
     expect(r.lignes[3].cellules.get("cond")?.etat).toBe("sans_seuil");
   });
 
