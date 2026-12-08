@@ -13,7 +13,7 @@ const ONGLETS: { libelle: string; href?: string }[] = [
   { libelle: "Flux", href: "/flux" },
   { libelle: "Exploitation", href: "/exploitation" },
   { libelle: "Passages", href: "/passages" },
-  { libelle: "Météo et débit" },
+  { libelle: "Météo et débit", href: "/meteo" },
 ];
 
 async function deconnexion() {

@@ -1,0 +1,167 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/session";
+import { can } from "@/lib/auth/roles";
+import { lireMesures } from "@/lib/airtable/mesures";
+import { lireMeteo } from "@/lib/airtable/exploitation";
+import { lireReleves } from "@/lib/airtable/releves";
+import { referentielDepuisCle } from "@/lib/conformite/regles";
+import { maintenantParis } from "@/lib/passages-regles";
+import {
+  CAPACITE_STATION_M3H,
+  PARAMETRES_BASSIN as B,
+  debitConseille,
+  dernierNiveau,
+  dernierePrevision,
+  paliersTestes,
+  plafondQualite,
+  remplissage,
+  volumeRuisselle,
+} from "@/lib/meteo-debit";
+import { dateCourte, dateLongue, nombre, pourcent } from "@/lib/format";
+import { EnTete } from "@/components/EnTete";
+
+const A_RENSEIGNER = "à renseigner";
+const texteOuManque = (v: number | null, unite: string) => (v === null ? A_RENSEIGNER : `${nombre(v)} ${unite}`);
+
+export default async function MeteoPage({ searchParams }: { searchParams: Promise<{ [cle: string]: string | string[] | undefined }> }) {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/login");
+  if (!can(utilisateur.role, "consulter_suivis")) redirect("/login");
+
+  const sp = await searchParams;
+  const param = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
+  const referentiel = referentielDepuisCle(param("ref"), maintenantParis().date);
+  const peutValider = can(utilisateur.role, "valider_prelevement");
+  const apercu = peutValider && param("apercu") === "1";
+  const parametresUrl: Record<string, string> = apercu ? { apercu: "1" } : {};
+
+  let mesures, meteo, releves;
+  try {
+    [mesures, meteo, releves] = await Promise.all([lireMesures(), lireMeteo(), lireReleves()]);
+  } catch (e) {
+    console.error("[meteo] lecture Airtable impossible :", e instanceof Error ? e.message : "erreur inconnue");
+    return (
+      <>
+        <EnTete utilisateur={utilisateur} actif="Météo et débit" referentiel={referentiel} parametresUrl={parametresUrl} />
+        <main className="tableau"><p role="alert" className="alerte">Les données Airtable sont momentanément inaccessibles. Réessayez dans quelques minutes.</p></main>
+      </>
+    );
+  }
+
+  const prevision = dernierePrevision(meteo);
+  const ruissele = volumeRuisselle(prevision?.total ?? null, B.surfaceHa, B.coefRuissellement);
+  const niveau = dernierNiveau(releves.filter((r) => r.valide || apercu));
+  const taux = remplissage(niveau?.cm ?? null, B.hauteurMaxCm);
+  const qualite = plafondQualite(mesures, referentiel, apercu);
+  const paliers = paliersTestes(mesures, apercu);
+  const conseil = debitConseille(qualite);
+  const lienApercu = `?${new URLSearchParams({ ...(param("ref") ? { ref: param("ref") as string } : {}), ...(apercu ? {} : { apercu: "1" }) })}`;
+
+  return (
+    <>
+      <EnTete utilisateur={utilisateur} actif="Météo et débit" referentiel={referentiel} parametresUrl={parametresUrl} />
+      <main className="tableau">
+        <h1 className="titre-page">Météo et débit de rejet conseillé</h1>
+        <p className="explication">
+          Le calcul complet (volume ruisselé, remplissage du bassin) est prévu en phase 3, après la pose de la sonde de niveau et de l&apos;automate.
+          Cet écran montre dès maintenant ce qui est connu ; un paramètre manquant est signalé « {A_RENSEIGNER} », jamais remplacé par une valeur type.
+          L&apos;application propose un débit : elle ne commande pas les pompes.
+        </p>
+        {peutValider && (
+          <p className="filtre">
+            <Link href={lienApercu} className="pastille" aria-current={apercu ? "true" : undefined}>
+              {apercu ? "Masquer les données non validées" : "Aperçu : inclure les données non validées"}
+            </Link>
+          </p>
+        )}
+
+        <div className="cartes">
+          <section className="carte">
+            <h2>1 · Prévision</h2>
+            <p className="chiffre">{prevision?.total != null ? `${nombre(prevision.total)} mm sur 72 h` : "—"}</p>
+            <p className="carte-note">
+              {prevision
+                ? `J+1 · J+2 · J+3 : ${prevision.jours.map((j) => (j === null ? "—" : nombre(j))).join(" · ")} mm, au ${dateLongue(prevision.date)}${prevision.source ? ` (${prevision.source})` : ""}. Pas journalier ; le pas horaire viendra avec la phase 3.`
+                : "Aucune prévision dans la table MÉTÉO."}
+            </p>
+          </section>
+          <section className="carte">
+            <h2>2 · Volume ruisselé</h2>
+            <p className="chiffre">{ruissele === null ? "—" : `${nombre(ruissele)} m³`}</p>
+            <p className="carte-note">
+              Pluie × surface du bassin versant ({texteOuManque(B.surfaceHa, "ha")}) × coefficient de ruissellement ({B.coefRuissellement === null ? A_RENSEIGNER : nombre(B.coefRuissellement)}).
+            </p>
+          </section>
+          <section className="carte">
+            <h2>3 · Remplissage du bassin</h2>
+            <p className="chiffre">{taux !== null ? pourcent(taux) : niveau ? `${nombre(niveau.cm)} cm` : "—"}</p>
+            <p className="carte-note">
+              {niveau ? `Niveau relevé le ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""}. ` : "Aucun niveau relevé. "}
+              Capacité : {texteOuManque(B.capaciteM3, "m³")} ; hauteur correspondante : {texteOuManque(B.hauteurMaxCm, "cm")}. Sonde de niveau : phase 2.
+            </p>
+          </section>
+          <section className="carte">
+            <h2>4 · Débit conseillé</h2>
+            <p className="chiffre">{conseil ? `${nombre(conseil.m3h)} m³/h` : "—"}</p>
+            <p className="carte-note">
+              {conseil
+                ? `Plafond limitant : ${conseil.limitant}.${conseil.provisoire ? " Provisoire : le plafond « efficacité » n'est pas encore fixé." : ""}`
+                : "Aucune analyse d'eaux traitées ne permet de calculer le plafond « qualité » pour ce référentiel."}
+            </p>
+          </section>
+        </div>
+
+        <section className="bloc" aria-labelledby="t-plafonds">
+          <h2 id="t-plafonds">Les trois plafonds du débit</h2>
+          <div className="defilement" tabIndex={0} role="region" aria-labelledby="t-plafonds">
+            <table className="conformite">
+              <thead>
+                <tr><th scope="col">Plafond</th><th scope="col">Calcul</th><th scope="col">Valeur</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Qualité (flux)</th>
+                  <td className="note">
+                    Débit tel que concentration × débit × 24 h reste sous la VLE en flux ({referentiel}), pour le paramètre le plus limitant du dernier prélèvement d&apos;eaux traitées.
+                    {qualite && (
+                      <span className="unite">
+                        {" "}{qualite.parametre} le {dateCourte(qualite.date)} : {nombre(qualite.fluxMaxGj)} g/j ÷ {nombre(qualite.concentrationMgL)} mg/L ÷ 24 h
+                      </span>
+                    )}
+                  </td>
+                  <td>{qualite ? `${nombre(qualite.m3h)} m³/h` : "—"}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Efficacité</th>
+                  <td className="note">
+                    Débit au-delà duquel l&apos;abattement chute, d&apos;après les paliers testés
+                    {paliers.length > 0 ? ` (déjà testés : ${paliers.map(nombre).join(", ")} m³/h)` : ""}. Voir l&apos;écran <Link href="/efficacite">Efficacité</Link>.
+                  </td>
+                  <td>à fixer après les paliers 30 et 35 m³/h</td>
+                </tr>
+                <tr>
+                  <th scope="row">Capacité</th>
+                  <td className="note">Débit nominal maximal de la station (palier Q6 du plan d&apos;essais SOLREM).</td>
+                  <td>{nombre(CAPACITE_STATION_M3H)} m³/h</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="carte-note">
+            Si le bassin risque de déborder avec le débit conseillé, il faut arbitrer entre la qualité du rejet et le risque de surverse : cela relève de PENA, pas d&apos;un calcul automatique.
+            {referentiel === "Proposition Antea vA" && " La proposition Antea vA (non validée) ne comporte pas de VLE en flux : choisissez un autre référentiel pour le plafond qualité."}
+          </p>
+        </section>
+
+        <section className="bloc" aria-labelledby="t-consigne">
+          <h2 id="t-consigne">Appliquer la consigne (phase 3)</h2>
+          <p>
+            L&apos;application <strong>propose</strong> un débit ; l&apos;opérateur le valide. La commande et les sécurités restent dans l&apos;automate SOLREM :
+            niveau haut, recirculation automatique en cas de non-conformité. Chaque validation sera tracée : date, auteur, débit conseillé et débit appliqué.
+          </p>
+        </section>
+      </main>
+    </>
+  );
+}
