@@ -92,11 +92,12 @@ describe("vue d'ensemble", () => {
     expect(construireVueEnsemble(donnees, "VLE au 01/01/2027", true).analyse?.id).toBe("s26");
   });
 
-  it("eaux recirculées : pas de flux rejeté ni de débit conseillé", () => {
+  it("eaux recirculées : ni conformité, ni flux rejeté, ni débit conseillé", () => {
     const d2 = { ...donnees, prelevements: donnees.prelevements.filter((p) => !["s25", "s26"].includes(p.id)) };
     const v2 = construireVueEnsemble(d2, "VLE au 01/01/2027", false);
     expect(v2.recircule).toBe(true);
     expect(v2.lignes.find((l) => l.parametre.id === "cu")?.etatFlux).toBe("pas_de_rejet");
+    expect(v2.lignes.every((l) => !["conforme", "non_conforme", "non_interpretable"].includes(l.etatConcentration))).toBe(true);
     expect(v2.debitMax).toBeNull();
   });
 });

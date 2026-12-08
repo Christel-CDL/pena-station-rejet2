@@ -9,7 +9,7 @@ import { REFERENTIELS, cleDuReferentiel, type Referentiel } from "@/lib/conformi
 const ONGLETS: { libelle: string; href?: string }[] = [
   { libelle: "Vue d'ensemble", href: "/" },
   { libelle: "Résultats", href: "/resultats" },
-  { libelle: "Efficacité" },
+  { libelle: "Efficacité", href: "/efficacite" },
   { libelle: "Flux" },
   { libelle: "Exploitation" },
   { libelle: "Passages", href: "/passages" },

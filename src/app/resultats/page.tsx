@@ -225,7 +225,7 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
                     </table>
                   </div>
                   <p className="explication">
-                    Métaux en µg/L. <span className="depasse">Orange gras avec carré</span> : au-dessus du seuil « {referentiel} ».
+                    Métaux en µg/L. <span className="depasse">Orange gras avec carré</span> : au-dessus du seuil « {referentiel} », pour une eau rejetée au milieu ou dont le devenir est à confirmer. Eaux recirculées : pas de rejet, donc pas de conformité jugée ; ces analyses servent à vérifier l&apos;efficacité du traitement.
                     « &lt; » : inférieur à la limite de quantification (valeur = LQ, jamais 0). ▲ : accréditation retirée par le laboratoire.
                     # : délai de mise en analyse dépassé. ⚠ : limite de quantification supérieure au seuil, résultat non interprétable.
                     « Rejet au milieu » : renseigné par SOLREM, corrigeable par l&apos;administratrice ; il conditionne le calcul du flux rejeté (eaux recirculées : pas de flux).
@@ -258,7 +258,8 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
                   </thead>
                   <tbody>
                     {r.releves.map((v) => {
-                      const phHors = v.phSortie !== null && (v.phSortie < 5.5 || v.phSortie > 8.5);
+                      // Sans rejet au milieu, pas de signalement : la mesure sert au pilotage, pas à la conformité.
+                      const phHors = v.etat !== "Recirculation" && v.etat !== "Pas de rejet" && v.phSortie !== null && (v.phSortie < 5.5 || v.phSortie > 8.5);
                       const n = (x: number | null) => (x === null ? "—" : nombre(x));
                       return (
                         <tr key={v.id}>
@@ -278,7 +279,7 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
               </div>
             )}
             <p className="explication">
-              Mesures de terrain, indicatives : elles ne remplacent pas les analyses du laboratoire. pH sortie hors 5,5 – 8,5 signalé en orange gras (mesure de terrain, pas un constat de non-conformité).
+              Mesures de terrain, indicatives : elles ne remplacent pas les analyses du laboratoire. pH sortie hors 5,5 – 8,5 signalé en orange gras quand le rejet n&apos;est ni en recirculation ni fermé (mesure de terrain, pas un constat de non-conformité).
             </p>
           </section>
         )}

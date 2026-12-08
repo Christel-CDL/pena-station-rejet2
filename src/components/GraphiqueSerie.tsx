@@ -16,6 +16,7 @@ const G = 44; // marge gauche
 const D = 28;
 const HAUT = 16;
 const BAS = 44;
+export const ROUGE_SEUIL = "#B91C1C"; // contraste 6,5:1 sur blanc
 
 /**
  * Série temporelle en SVG, rendue côté serveur (aucun script). Les valeurs < LQ sont tracées
@@ -62,9 +63,17 @@ export function GraphiqueSerie({
   return (
     <figure className="graphique">
       <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label={`${titre} : voir le tableau des valeurs sous le graphique`}>
-        {zones.map((z, i) => (
-          <rect key={i} x={Math.max(G, x(z.debut) - demi)} y={HAUT} width={Math.min(L - D, x(z.fin) + demi) - Math.max(G, x(z.debut) - demi)} height={hauteur} fill="#e4e6e1" />
-        ))}
+        {zones.map((z, i) => {
+          const x0 = Math.max(G, x(z.debut) - demi);
+          const largeurZone = Math.min(L - D, x(z.fin) + demi) - x0;
+          return (
+            <g key={i}>
+              <rect x={x0} y={HAUT} width={largeurZone} height={hauteur} fill="#e4e6e1" />
+              {/* Libellé dans la zone : le fond gris se lit sans légende. */}
+              <text x={x0 + 6} y={HAUT + 18} fontSize="15" fontWeight="600" fill="#3f4540">{largeurZone > 260 ? "Eaux recirculées (pas de rejet)" : "Recirculé"}</text>
+            </g>
+          );
+        })}
         {bande && <rect x={G} y={y(bande.max)} width={largeur} height={y(bande.min) - y(bande.max)} fill="#dfeee6" />}
         {graduations.map((g) => (
           <g key={g}>
@@ -74,8 +83,9 @@ export function GraphiqueSerie({
         ))}
         {lignes.filter((l) => l.valeur <= yMax).map((l) => (
           <g key={l.libelle}>
-            <line x1={G} x2={L - D} y1={y(l.valeur)} y2={y(l.valeur)} stroke="#13302d" strokeWidth="1.5" strokeDasharray={l.tirets ? "5 4" : undefined} />
-            <text x={L - D - 4} y={y(l.valeur) - 4} textAnchor="end" fontSize="11" fill="#13302d">{l.libelle}</text>
+            {/* Seuils en rouge (demande de Christel, 08/12/2026) pour les distinguer de la courbe. */}
+            <line x1={G} x2={L - D} y1={y(l.valeur)} y2={y(l.valeur)} stroke={ROUGE_SEUIL} strokeWidth="2" strokeDasharray={l.tirets ? "6 4" : undefined} />
+            <text x={L - D - 4} y={y(l.valeur) - 5} textAnchor="end" fontSize="11" fontWeight="600" fill={ROUGE_SEUIL}>{l.libelle}</text>
           </g>
         ))}
         <polyline points={traces} fill="none" stroke="#0b5e5a" strokeWidth="2" />

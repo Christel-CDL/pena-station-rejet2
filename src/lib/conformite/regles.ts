@@ -95,6 +95,14 @@ export function fluxDuJour(mesure: Mesure | null, volume: Volume | null, recircu
   return { type: "valeur", gj: mesure.valeur * volume.m3 };
 }
 
+/**
+ * Sans rejet au milieu (eaux recirculées vers le bassin), aucune conformité n'est jugée :
+ * ces analyses servent seulement à vérifier l'efficacité du traitement (décision de C. Lacome, 08/12/2026).
+ */
+export function conformiteSelonRejet(etat: Etat, recircule: boolean): Etat {
+  return recircule && (etat === "conforme" || etat === "non_conforme" || etat === "non_interpretable") ? "pas_de_rejet" : etat;
+}
+
 export function conformiteFlux(flux: Flux | null, seuil: Seuil | null): Etat {
   if (flux?.type === "pas_de_rejet") return "pas_de_rejet";
   if (!seuil || seuil.fluxMax === null) return "sans_seuil";

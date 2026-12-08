@@ -3,7 +3,7 @@ import type { DonneesMesures } from "@/lib/airtable/mesures";
 import type { EvenementJournal, Parametre, Prelevement, Resultat } from "@/lib/airtable/mesures-regles";
 import {
   abattement,
-  conformiteConcentration,
+  conformiteConcentration, conformiteSelonRejet,
   conformiteFlux,
   debitMaxConseille,
   fluxDuJour,
@@ -117,7 +117,7 @@ export function construireVueEnsemble(
         mesure: r.mesure,
         reserves: reserves(r.mesure.valeurRapportee),
         seuil,
-        etatConcentration: conformiteConcentration(r.mesure, seuil),
+        etatConcentration: conformiteSelonRejet(conformiteConcentration(r.mesure, seuil), recircule),
         flux: seuil?.fluxMax != null || flux?.type === "pas_de_rejet" ? flux : null,
         etatFlux: conformiteFlux(flux, seuil),
       });

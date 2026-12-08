@@ -30,3 +30,8 @@ Exemple : Cu 36,2 µg/L → 11 ÷ 0,0362 ÷ 24 = 12,7 m³/h.
 - Conforme : point vert #1F8A4C ; non conforme : carré orange #C2410C ; non interprétable : cercle gris creux.
 - Pas de « × n » de dépassement.
 - Les trois référentiels sont sélectionnables ; le référentiel Antea est signalé « proposition non validée ».
+
+## Eaux recirculées (décision du 08/12/2026, C. Lacome)
+- Sans rejet au milieu (devenir « Recirculé vers le bassin »), aucune conformité n'est jugée : ni voyant, ni orange, ni ⚠. Ces analyses servent seulement à vérifier l'efficacité du traitement.
+- Devenir « À confirmer » : jugé comme s'il y avait eu rejet (prudence), jusqu'à confirmation par SOLREM.
+- Relevés in situ en « Recirculation » ou « Pas de rejet » : pH sortie hors plage non signalé dans le tableau (l'alerte de terrain à la saisie reste).

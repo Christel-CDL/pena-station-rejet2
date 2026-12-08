@@ -139,3 +139,8 @@ td.depasse, span.depasse { color: #A3360A; font-weight: 700; }
 .reperes { color: #5a605b; font-weight: 400; }
 .form-ligne { display: flex; gap: 6px; align-items: center; }
 .form-ligne select { font: inherit; min-height: 44px; padding: 0 6px; border: 1px solid #9aa39d; border-radius: 6px; }
+
+/* Efficacité */
+.svg-plein { width: 100%; height: auto; display: block; }
+td.contexte { color: #3f4540; font-size: 0.85rem; min-width: 260px; white-space: normal; }
+table.resultats th[scope="row"] { white-space: nowrap; }
