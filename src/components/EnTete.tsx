@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { clearSessionCookie } from "@/lib/auth/session";
+import type { Utilisateur } from "@/lib/airtable/utilisateurs";
+import { REFERENTIELS, cleDuReferentiel, type Referentiel } from "@/lib/conformite/regles";
+
+// Onglets de la maquette Main.dc.html. Seuls les écrans livrés sont des liens.
+const ONGLETS: { libelle: string; href?: string }[] = [
+  { libelle: "Vue d'ensemble", href: "/" },
+  { libelle: "Résultats" },
+  { libelle: "Efficacité" },
+  { libelle: "Flux" },
+  { libelle: "Exploitation" },
+  { libelle: "Passages" },
+  { libelle: "Météo et débit" },
+];
+
+async function deconnexion() {
+  "use server";
+  await clearSessionCookie();
+  redirect("/login");
+}
+
+export function EnTete({
+  utilisateur,
+  actif,
+  referentiel,
+  parametresUrl = {},
+}: {
+  utilisateur: Utilisateur;
+  actif: string;
+  referentiel?: Referentiel;
+  parametresUrl?: Record<string, string>;
+}) {
+  const lien = (r: Referentiel) => `?${new URLSearchParams({ ...parametresUrl, ref: cleDuReferentiel(r) })}`;
+  return (
+    <header className="entete">
+      <div className="entete-haut">
+        <div>
+          <p className="entete-titre">Station du rejet 2 (ex-BV4a)</p>
+          <p className="entete-sous">PENA Métaux, Mérignac · unité de finition exploitée par SOLREM</p>
+        </div>
+        <div className="entete-compte">
+          <span>{utilisateur.nom} · {utilisateur.role}</span>
+          <form action={deconnexion}>
+            <button type="submit" className="bouton-clair">Se déconnecter</button>
+          </form>
+        </div>
+      </div>
+      {referentiel && (
+        <nav aria-label="Référentiel de comparaison" className="referentiels">
+          <span>Comparer à :</span>
+          {REFERENTIELS.map((r) => (
+            <Link key={r} href={lien(r)} aria-current={r === referentiel ? "true" : undefined} className="pastille">
+              {r === "Proposition Antea vA" ? "Proposition Antea vA (non validée)" : r}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <nav aria-label="Écrans" className="onglets">
+        {ONGLETS.map((o) =>
+          o.href ? (
+            <Link key={o.libelle} href={o.href} aria-current={o.libelle === actif ? "page" : undefined}>{o.libelle}</Link>
+          ) : (
+            <span key={o.libelle} className="onglet-futur" title="Écran à venir (phase 1)">{o.libelle}</span>
+          ),
+        )}
+      </nav>
+    </header>
+  );
+}
