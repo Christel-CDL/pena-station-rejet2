@@ -36,3 +36,28 @@ export async function listRecords(tableId: string): Promise<AirtableRecord[]> {
   } while (offset);
   return enregistrements;
 }
+
+async function ecrire(methode: "POST" | "PATCH", chemin: string, corps: unknown): Promise<AirtableRecord> {
+  const pat = process.env.AIRTABLE_PAT;
+  if (!pat) throw new Error("AIRTABLE_PAT manquant (variable d'environnement serveur).");
+  // En écriture, returnFieldsByFieldId se passe dans le corps de la requête.
+  const reponse = await fetch(`${API}/${BASE_ID}/${chemin}`, {
+    method: methode,
+    headers: { Authorization: `Bearer ${pat}`, "Content-Type": "application/json" },
+    // Champs adressés par ID ; pas de typecast : une valeur hors liste doit échouer, pas créer une option.
+    body: JSON.stringify({ ...(corps as object), returnFieldsByFieldId: true }),
+    cache: "no-store",
+  });
+  if (!reponse.ok) throw new Error(`Airtable ${chemin.split("/")[0]} : écriture HTTP ${reponse.status}`);
+  return (await reponse.json()) as AirtableRecord;
+}
+
+/** Crée un enregistrement. Les droits sont vérifiés par l'appelant (Server Action). */
+export function createRecord(tableId: string, fields: Record<string, unknown>): Promise<AirtableRecord> {
+  return ecrire("POST", tableId, { fields });
+}
+
+/** Modifie les seuls champs fournis d'un enregistrement. */
+export function updateRecord(tableId: string, recordId: string, fields: Record<string, unknown>): Promise<AirtableRecord> {
+  return ecrire("PATCH", `${tableId}/${recordId}`, { fields });
+}

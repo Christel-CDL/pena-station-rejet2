@@ -32,7 +32,8 @@ Seuil `fldd1vnQKIBcRo0h8` · Référentiel `fld9RXqJcN26L29lN` (VLE en vigueur `
 
 POSTES DU CONTRAT `tblRMY3WmsnwBC1L8`, SITUATIONS `tblyofkdgSgfCdJS0`, LIGNES DE SITUATION `tblV0UNeOvhiqdKEi`, ENGAGEMENTS `tblRV34BBtu5Zkacc`. Hors périmètre de l'app V1 (suivi contractuel par Christel) ; ne pas exposer à SOLREM ni à PENA sans accord.
 
+- **PASSAGES** `tblE2pNZ8kYx8SyWI` (créée le 08/12/2026) : Passage `fldFGeXvRxn3lZJ7U` (libellé calculé par l'app) · Date `fldpuZRJ44ilihELs` · Créneau `fld1S1DPrSOgqygkl` (Matin, Après-midi, Journée) · Intervenant `fldqJ5VhUqN4mABQp` (lien UTILISATEURS) · Motif `fld0M8hnrnj591ull` (Pluie · mesures in situ, Prélèvement laboratoire, Entretien / intervention, Point sur site) · Statut `fldmnWuYnmcPsFDuC` (Prévu, Réalisé, Non réalisé, Annulé) · Imprévu `fldi3XivgVB2SpXxB` · Planifié par `fldLALg7wFgsAZew1` (lien UTILISATEURS) · Relevé `fldKFh4i1GI7xDmKI` (lien RELEVÉS) · Observations `fldvA7F0wEz7oXm04`.
+
 ## À créer
 
-- **PASSAGES** : date prévue, intervenant (lien UTILISATEURS), statut (prévu / réalisé / non réalisé), lien vers RELEVÉS.
 - **UTILISATEURS** (si l'auth n'est pas gérée par l'app) : nom, organisation, rôle, date de fin d'accès. Pas de téléphone.

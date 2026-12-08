@@ -79,3 +79,18 @@ export const JOURNAL_FIELDS = {
   STATUT: "fldBQH1WNYlU0BXjU",
   SOURCE: "fldFCEXHB5cmauA5z",
 } as const;
+
+// Planning des passages (créée le 08/12/2026).
+export const TABLE_PASSAGES = "tblE2pNZ8kYx8SyWI";
+export const PASSAGES_FIELDS = {
+  LIBELLE: "fldFGeXvRxn3lZJ7U",
+  DATE: "fldpuZRJ44ilihELs",
+  CRENEAU: "fld1S1DPrSOgqygkl",
+  INTERVENANT: "fldqJ5VhUqN4mABQp",
+  MOTIF: "fld0M8hnrnj591ull",
+  STATUT: "fldmnWuYnmcPsFDuC",
+  IMPREVU: "fldi3XivgVB2SpXxB",
+  PLANIFIE_PAR: "fldLALg7wFgsAZew1",
+  RELEVE: "fldKFh4i1GI7xDmKI",
+  OBSERVATIONS: "fldvA7F0wEz7oXm04",
+} as const;
