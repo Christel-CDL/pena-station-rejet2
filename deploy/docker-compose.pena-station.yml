@@ -1,0 +1,35 @@
+# Projet Docker « pena-station » (hPanel → VPS → Docker), séparé du projet « root » (Traefik, n8n)
+# et du projet « pena-suivi ». Un « Deploy » ici ne met à jour que la Station du rejet 2.
+# Rejoint le réseau de Traefik (root_default).
+#
+# Variables à renseigner dans la section « Environnement » du projet :
+#   DOMAIN_NAME, STATION_SUBDOMAIN, STATION_AIRTABLE_PAT, STATION_AUTH_SECRET,
+#   STATION_SMTP_HOST, STATION_SMTP_PORT, STATION_SMTP_USER, STATION_SMTP_PASS, STATION_SMTP_FROM
+# Jamais de valeur secrète dans ce fichier (il est versionné dans Git).
+services:
+  station-app:
+    image: ghcr.io/christel-cdl/pena-station-rejet2:latest
+    restart: always
+    networks:
+      - root_default
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=root_default"
+      - "traefik.http.routers.pena-station.rule=Host(`${STATION_SUBDOMAIN}.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.pena-station.tls=true"
+      - "traefik.http.routers.pena-station.entrypoints=web,websecure"
+      - "traefik.http.routers.pena-station.tls.certresolver=mytlschallenge"
+      - "traefik.http.services.pena-station.loadbalancer.server.port=3000"
+    environment:
+      - AIRTABLE_PAT=${STATION_AIRTABLE_PAT}
+      - AUTH_SECRET=${STATION_AUTH_SECRET}
+      - APP_URL=https://${STATION_SUBDOMAIN}.${DOMAIN_NAME}
+      - SMTP_HOST=${STATION_SMTP_HOST}
+      - SMTP_PORT=${STATION_SMTP_PORT}
+      - SMTP_USER=${STATION_SMTP_USER}
+      - SMTP_PASS=${STATION_SMTP_PASS}
+      - SMTP_FROM=${STATION_SMTP_FROM}
+
+networks:
+  root_default:
+    external: true

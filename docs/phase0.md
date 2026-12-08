@@ -1,66 +1,62 @@
 # Phase 0 – squelette, authentification et rôles
 
-État au 08/12/2026. Objectif (PASSATION.md § 6) : valider la pile, créer le squelette, l'authentification et les rôles.
+État au 08/12/2026. Pile alignée sur `pena-suivi-app` (décision de Christel Lacome du 08/12/2026, option 1).
 
 ## 1. Ce qui est fait
 
 | Élément | Fichier |
 |---|---|
-| Serveur Express 5 (Node 22), en-têtes de sécurité, erreurs sans détail technique | `src/server.js` |
-| Configuration par variables d'environnement, aucun secret dans le code | `src/config.js`, `.env.example` |
-| Rôles et matrice de permissions (source unique) | `src/roles.js` |
-| Mots de passe scrypt, session signée HMAC-SHA256 en cookie httpOnly / SameSite=Strict, limitation des échecs de connexion | `src/auth.js` |
-| Comptes (fichier JSON local, écriture atomique), date de fin d'accès | `src/users.js` |
-| Création de compte par l'administratrice (mot de passe saisi sans écho) | `src/cli/add-user.js` |
-| Écran de connexion (français, cibles ≥ 44 px, libellés explicites) | `public/index.html` |
-| Tests automatisés (18, `npm test`) | `test/` |
+| Next.js 16 (App Router), React 19, TypeScript, sortie `standalone` | `next.config.ts`, `tsconfig.json` |
+| Authentification par lien magique (jeton 15 min), cookie de session httpOnly contenant seulement l'e-mail | `src/lib/auth/magic-link.ts`, `session.ts`, `src/app/login/`, `src/app/api/auth/callback/` |
+| Garde d'accès légère (Edge) ; droits revérifiés côté serveur à chaque requête | `src/proxy.ts`, `session.ts` (`getCurrentUser`) |
+| Rôles et matrice de permissions (module pur) | `src/lib/auth/roles.ts` |
+| Date de fin d'accès (module pur) | `src/lib/auth/acces.ts` |
+| Lecture des utilisateurs : **stub**, renvoie `null` tant que la table UTILISATEURS n'existe pas | `src/lib/airtable/utilisateurs.ts` |
+| Envoi du lien par SMTP | `src/lib/auth/mailer.ts` |
+| Accueil minimal : nom, rôle, permissions, déconnexion | `src/app/page.tsx` |
+| Image Docker, projet hPanel, CI de publication GHCR | `Dockerfile`, `deploy/docker-compose.pena-station.yml`, `.github/workflows/docker-publish.yml` |
+| Tests unitaires (9, vitest) | `src/lib/auth/*.test.ts` |
 
-Routes : `GET /api/sante`, `POST /api/connexion`, `POST /api/deconnexion`, `GET /api/moi`, `GET /api/admin/comptes` (permission `gerer_comptes`).
+Le squelette Express précédent (mots de passe locaux, fichier JSON) est retiré : il ne suivait pas les conventions de `pena-suivi-app`.
 
-## 2. Matrice des rôles (PASSATION.md § 3)
+## 2. Matrice des rôles (PASSATION § 3 et § 5 bis)
 
 | Permission | admin | pilotage | prestataire | lecture |
 |---|:-:|:-:|:-:|:-:|
 | consulter_suivis | ✔ | ✔ | ✔ | ✔ |
-| consulter_contrat | ✔ | ✔ | | |
-| exporter | ✔ | ✔ | | |
+| consulter_contrat, exporter | ✔ | ✔ | | |
 | saisir_passage, planifier_passage | ✔ | | ✔ | |
 | deposer_rapport | ✔ | ✔ | ✔ | |
 | valider_prelevement, corriger_saisie, commenter_analyse, gerer_comptes | ✔ | | | |
 
-Les permissions `valider_prelevement`, `corriger_saisie`, `commenter_analyse` sont réservées à l'administratrice (PASSATION § 5 bis et § 4). `deposer_rapport` est ouvert au pilotage, au prestataire et à l'admin (PASSATION § 5 bis), validé par Christel Lacome le 08/12/2026.
+Le dépôt de rapport est ouvert au pilotage (validé par Christel Lacome le 08/12/2026).
 
-## 3. Décisions techniques provisoires
+## 3. Décisions
 
-- **Pile** : Node 22, Express 5, JavaScript ES modules, sans étape de build. Front statique en HTML/CSS/JS.
-- **Authentification** : gérée par l'application (pas de service tiers), comptes créés par l'administratrice. Identifiant de connexion choisi, **pas d'adresse e-mail** (RGPD, minimisation).
-- **Stockage des comptes** : fichier JSON hors dépôt (`USERS_FILE`, dossier `data/`, ignoré par git). Prévu pour migrer vers la table UTILISATEURS d'Airtable en phase 1 si l'on garde Airtable comme source.
-- **Clé Airtable** : pas encore utilisée ; elle restera côté serveur uniquement (phase 1).
+- **Pile** : identique à `pena-suivi-app` (Next.js 16, jose, nodemailer, Airtable, Docker derrière Traefik, déploiement dans hPanel).
+- **Authentification** : lien magique par e-mail, sans mot de passe, comme `pena-suivi-app`. Les comptes sont gérés dans Airtable (table UTILISATEURS à créer) : pas d'adresse e-mail hors d'Airtable.
+- **Refus par défaut** : tant que `findUtilisateurByEmail` renvoie `null`, aucun lien n'est envoyé et aucune session ne peut être créée.
+- **Clé Airtable** : variable `AIRTABLE_PAT`, côté serveur uniquement, jeton limité à la base `appn5Gtbi8ZiiSiLX` (créé par Christel).
 
-## 4. Points à valider (non résolus en phase 0)
+## 4. Points à valider
 
-1. **Pile de `suivi-pena`** : le dépôt de l'application de suivi n'a pas pu être lu depuis cette session (accès GitHub limité à `christel-cdl/pena-station-rejet2`). La pile ci-dessus est donc **proposée, non alignée** sur `suivi-pena`. À confirmer ou corriger après lecture de ce dépôt (auth, déploiement, accès Airtable).
-2. ~~Droit de dépôt de rapport~~ : tranché le 08/12/2026, le pilotage peut déposer.
-3. **Hébergement** : VPS Hostinger `srv1102696.hstgr.cloud`, sous-domaine `station-pena` (validé le 08/12/2026), derrière HTTPS. Déploiement à faire après lecture de `suivi-pena`. `COOKIE_SECURE=true` par défaut.
-4. **Stockage de la session et des comptes** : mémoire du processus pour le limiteur d'échecs ; un redémarrage le remet à zéro. Acceptable en phase 0, à revoir si plusieurs instances.
+1. **Table UTILISATEURS** dans la base `appn5Gtbi8ZiiSiLX` : à créer (champs : nom, e-mail, rôle, statut Actif/Suspendu, fin d'accès, organisation). Je ne la crée pas sans votre accord écrit.
+2. **Dépôt `pena-suivi-app`** : désormais privé. Ma session n'y a qu'un accès de lecture (clone réalisé avant le passage en privé) ; à réattacher si je dois le lire à nouveau.
+3. **Déploiement** : à faire par Christel dans hPanel, après la première publication de l'image (`main` → GitHub Actions). Variables à renseigner : `STATION_*` (voir le fichier compose).
+4. **Limitation des tentatives de connexion** : non implémentée en phase 0 (la suite de `pena-suivi-app` ne la documente pas). À décider.
+5. **Hébergement** : VPS Hostinger, sous-domaine `station-pena` (validé le 08/12/2026).
 
 ## 5. Mise en route locale
 
 ```bash
-npm install
-cp .env.example .env          # puis renseigner SESSION_SECRET (32 caractères minimum)
+npm ci
+cp .env.example .env     # renseigner AUTH_SECRET (openssl rand -base64 32), APP_URL, SMTP_*
 npm test
-npm run user:add -- --identifiant cdesforges --nom "Cédric Desforges" --organisation PENA --role pilotage
-npm start
+npm run lint
+npm run build
+npm run dev
 ```
 
 ## 6. Hors périmètre de la phase 0
 
-Lecture Airtable, calculs de conformité (concentration et flux), écrans métier (Main, Résultats, Efficacité, Flux, Exploitation, Passages), saisie mobile, dépôt de rapports, export PDF. Ces éléments relèvent de la phase 1.
-
-## 7. Contrôles de conformité aux règles de CLAUDE.md
-
-- Aucun e-mail ni téléphone dans le code ni dans les comptes.
-- Journaux : seulement la méthode, la route et le type d'erreur ; pas d'identifiant ni de donnée personnelle.
-- Mot de passe : scrypt, jamais renvoyé ; le hash n'apparaît dans aucune réponse (testé).
-- Message de connexion identique pour compte inconnu, mauvais mot de passe ou accès expiré (testé).
+Lecture et écriture Airtable (sauf le stub d'utilisateurs), calculs de conformité, écrans métier, saisie mobile, dépôt de rapports, exports PDF. Ces éléments relèvent de la phase 1.
