@@ -1,0 +1,32 @@
+# Règles de calcul et d'affichage (validées avec Christel le 08/12/2026)
+
+## Conformité en concentration
+- Valeur mesurée ≤ VLE (et ≥ borne basse pour le pH) → conforme.
+- Valeur < LQ : conforme si LQ ≤ VLE ; sinon « non interprétable (LQ > seuil) ».
+- Aucun seuil chargé → « sans seuil ».
+- Unités : convertir en mg/L avant comparaison (Eurofins rend les métaux en mg/L sur les rejets 1 à 4, en µg/L à partir du rejet 5).
+
+## Conformité en flux
+- Flux du jour (g/j) = concentration (mg/L) × volume du jour (m³).
+- Volume du jour :
+  1. dès qu'il existe : volume réellement rejeté sur 24 h (écart d'index compteur, ou volume mesuré 24 h du laboratoire) ;
+  2. à défaut : débit de traitement lors de la mesure × 24 h (méthode demandée par Christel le 08/12/2026).
+- Comparer à la VLE flux de l'AP (pas à un recalcul).
+- Eaux recirculées : flux rejeté nul ; afficher « Pas de rejet ».
+- Valeur < LQ : flux affiché « < LQ × volume ».
+
+Exemple de contrôle (rejet 7, 25/11/2026) : Cu 36,2 µg/L × 600 m³/j = 21,7 g/j > 11 g/j → non conforme en flux ; Zn 45 µg/L × 600 = 27 g/j < 86 g/j → conforme.
+
+## Débit maximal conseillé (qualité)
+Débit max (m³/h) = VLE flux (g/j) ÷ concentration (mg/L = g/m³) ÷ 24, pour le paramètre le plus limitant.
+Exemple : Cu 36,2 µg/L → 11 ÷ 0,0362 ÷ 24 = 12,7 m³/h.
+
+## Abattement
+- (entrée − sortie) ÷ entrée, sur un même jour.
+- Sortie < LQ : afficher « > x % » calculé avec la LQ.
+- Les rejets 1 à 5 (mise en route, résine neuve) sont à distinguer visuellement.
+
+## Affichage
+- Conforme : point vert #1F8A4C ; non conforme : carré orange #C2410C ; non interprétable : cercle gris creux.
+- Pas de « × n » de dépassement.
+- Les trois référentiels sont sélectionnables ; le référentiel Antea est signalé « proposition non validée ».

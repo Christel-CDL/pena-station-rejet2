@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tableau de bord station du rejet 2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F4F5F2}
+a{color:#0B5E5A}a:hover{color:#073F3C}
+</style>
+</helmet>
+<div style="font-family: Inter, sans-serif; color: #18211F; background: #F4F5F2; min-height: 100%">
+<header style="background: #13302D; color: #FFFFFF; padding: 16px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7FD1C9" stroke-width="2" aria-hidden="true"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"></path></svg>
+<div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Station du rejet 2 (ex-BV4a) – PENA Métaux</div>
+<div style="font-size: 13px; color: #B9D3CF">Rejet 2 · traitement de finition SOLREM · Mérignac</div>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<label for="ref" style="font-size: 13px; color: #B9D3CF">Seuils affichés</label>
+<select id="ref" style="font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 0; min-height: 40px">
+<option>VLE au 01/01/2027</option>
+<option>VLE en vigueur (AP 23/01/2023)</option>
+<option>Proposition Antea</option>
+</select>
+<a href="#" style="color: #FFFFFF; font-size: 14px; padding: 10px 14px; border: 1px solid #4E7A75; border-radius: 8px; text-decoration: none">Exporter le rapport PDF</a>
+</div>
+</header>
+<nav aria-label="Rubriques" style="background: #FFFFFF; border-bottom: 1px solid #DCE1DD; padding: 0 32px; display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html" style="padding: 14px 12px; font-size: 14px; font-weight: 600; color: #0B5E5A; border-bottom: 3px solid #0B5E5A; text-decoration: none">Vue d'ensemble</a>
+<a href="Resultats.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Résultats</a>
+<a href="Efficacite.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Efficacité</a>
+<a href="Flux.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Flux</a>
+<a href="Exploitation.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Exploitation</a>
+<a href="Passages.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Passages</a>
+<a href="Meteo.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Météo et débit</a>
+<a href="Contrat.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Contrat</a>
+</nav>
+<main style="max-width: 1376px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+<section style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+<div style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 18px 20px">
+<div style="font-size: 13px; color: #5B6663">État du rejet</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600; margin-top: 6px">[Ouvert / Recirculation]</div>
+<div style="font-size: 13px; color: #5B6663; margin-top: 6px">Saisi à chaque passage, puis automatique (vannes)</div>
+</div>
+<div style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 18px 20px">
+<div style="font-size: 13px; color: #5B6663">Dernière analyse laboratoire</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600; margin-top: 6px">25/11 · 25 m³/h</div>
+<div style="font-size: 13px; color: #5B6663; margin-top: 6px">Eurofins 26E212985 · prélèvement ponctuel</div>
+</div>
+<div style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 18px 20px">
+<div style="font-size: 13px; color: #5B6663">Volume traité cumulé</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600; margin-top: 6px">1 554 m³</div>
+<div style="font-size: 13px; color: #5B6663; margin-top: 6px">Relevé du 02/12 · bassin presque vide</div>
+</div>
+<div style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 18px 20px">
+<div style="font-size: 13px; color: #5B6663">Prochain passage SOLREM</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600; margin-top: 6px">[date]</div>
+<div style="font-size: 13px; color: #5B6663; margin-top: 6px">Suivi quotidien demandé par temps de pluie</div>
+</div>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Conformité de la dernière analyse – eaux traitées</h1>
+<div style="display: flex; gap: 16px; font-size: 13px; color: #4A5552; flex-wrap: wrap">
+<span style="display: flex; align-items: center; gap: 6px"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="#1F8A4C"></circle></svg>Conforme</span>
+<span style="display: flex; align-items: center; gap: 6px"><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" fill="#C2410C"></rect></svg>Non conforme</span>
+<span style="display: flex; align-items: center; gap: 6px"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="#6B7572" stroke-width="2"></circle></svg>&lt; LQ</span>
+</div>
+</div>
+<p style="margin: 8px 0 0; font-size: 13px; color: #4A5552">Double contrôle. En concentration : résultat face à la VLE. En flux : résultat × débit lors de la mesure × 24 h, soit 25 m³/h × 24 h = <span style="font-weight: 600">600 m³/j</span> le 25/11, face à la VLE en flux de l'AP du 23/01/2023 (art. 4.3.9.1, rejet 2).</p>
+<div style="overflow-x: auto; margin-top: 12px">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 860px">
+<thead><tr style="text-align: left; color: #5B6663; font-size: 12px"><th style="padding: 8px 6px; font-weight: 500">Paramètre</th><th style="padding: 8px 6px; font-weight: 500">Résultat 25/11</th><th style="padding: 8px 6px; font-weight: 500">VLE conc.</th><th style="padding: 8px 6px; font-weight: 500; text-align: center">Conc.</th><th style="padding: 8px 6px; font-weight: 500">Flux du jour (600 m³/j)</th><th style="padding: 8px 6px; font-weight: 500">VLE flux</th><th style="padding: 8px 6px; font-weight: 500; text-align: center">Flux</th></tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 10px 6px; font-weight: 600">pH</td><td style="padding: 10px 6px">7,2</td><td style="padding: 10px 6px">5,5 – 8,5</td><td style="padding: 10px 6px; text-align: center"><svg width="14" height="14" role="img" aria-label="Conforme"><circle cx="7" cy="7" r="7" fill="#1F8A4C"></circle></svg></td><td style="padding: 10px 6px; color: #5B6663">—</td><td style="padding: 10px 6px; color: #5B6663">—</td><td style="padding: 10px 6px; text-align: center; color: #5B6663">—</td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 10px 6px; font-weight: 600">MES</td><td style="padding: 10px 6px">&lt; 2 mg/L</td><td style="padding: 10px 6px">35 mg/L</td><td style="padding: 10px 6px; text-align: center"><svg width="14" height="14" role="img" aria-label="Conforme"><circle cx="7" cy="7" r="7" fill="#1F8A4C"></circle></svg></td><td style="padding: 10px 6px">&lt; 1,2 kg/j</td><td style="padding: 10px 6px">35,4 kg/j</td><td style="padding: 10px 6px; text-align: center"><svg width="14" height="14" role="img" aria-label="Conforme"><circle cx="7" cy="7" r="7" fill="#1F8A4C"></circle></svg></td></tr>
+<tr style="border-top: 1px solid #E4E8E5; background: #FFF4EC"><td style="padding: 10px 6px; font-weight: 600">Cuivre</td><td style="padding: 10px 6px">36,2 µg/L</td><td style="padding: 10px 6px">11 µg/L</td><td style="padding: 10px 6px; text-align: center"><svg width="14" height="14" role="img" aria-label="Non conforme"><rect width="14" height="14" rx="2" fill="#C2410C"></rect></svg></td><td style="padding: 10px 6px; font-weight: 600">21,7 g/j</td><td style="padding: 10px 6px">11 g/j</td><td style="padding: 10px 6px; text-align: center"><svg width="14" height="14" role="img" aria-label="Non conforme"><rect width="14" height="14" rx="2" fill="#C2410C"></rect></svg></td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 10px 6px; font-weight: 600">Zinc</td><td style="padding: 10px 6px">45 µg/L</td><td style="padding: 10px 6px">85 µg/L</td><td style="padding: 10px 6px; text-align: center"><svg width="14" height="14" role="img" aria-label="Conforme"><circle cx="7" cy="7" r="7" fill="#1F8A4C"></circle></svg></td><td style="padding: 10px 6px">27,0 g/j</td><td style="padding: 10px 6px">86 g/j</td><td style="padding: 10px 6px; text-align: center"><svg width="14" height="14" role="img" aria-label="Conforme"><circle cx="7" cy="7" r="7" fill="#1F8A4C"></circle></svg></td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 10px 6px; font-weight: 600">Plomb</td><td style="padding: 10px 6px">11,1 µg/L</td><td style="padding: 10px 6px">13 µg/L</td><td style="padding: 10px 6px; text-align: center"><svg width="14" height="14" role="img" aria-label="Conforme"><circle cx="7" cy="7" r="7" fill="#1F8A4C"></circle></svg></td><td style="padding: 10px 6px">6,7 g/j</td><td style="padding: 10px 6px">13 g/j</td><td style="padding: 10px 6px; text-align: center"><svg width="14" height="14" role="img" aria-label="Conforme"><circle cx="7" cy="7" r="7" fill="#1F8A4C"></circle></svg></td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 10px 6px; font-weight: 600">Nickel · Cadmium</td><td style="padding: 10px 6px">&lt; 4 · &lt; 0,4 µg/L</td><td style="padding: 10px 6px">44 · 1 µg/L</td><td style="padding: 10px 6px; text-align: center"><svg width="14" height="14" role="img" aria-label="Conforme"><circle cx="7" cy="7" r="7" fill="#1F8A4C"></circle></svg></td><td style="padding: 10px 6px">&lt; 2,4 · &lt; 0,24 g/j</td><td style="padding: 10px 6px">44 · 1 g/j</td><td style="padding: 10px 6px; text-align: center"><svg width="14" height="14" role="img" aria-label="Conforme"><circle cx="7" cy="7" r="7" fill="#1F8A4C"></circle></svg></td></tr>
+<tr style="border-top: 1px solid #E4E8E5; color: #5B6663"><td style="padding: 10px 6px; font-weight: 600">DCO · Fe + Al</td><td style="padding: 10px 6px" colspan="6">Non analysés · demandés à SOLREM le 08/12</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 10px 0 0; font-size: 12px; color: #5B6663">Quand les compteurs et le débitmètre seront en place, le flux sera calculé sur le volume réellement rejeté dans la journée. Les VLE en concentration et en flux s'appliquent toutes les deux, quelle que soit la méthode d'échantillonnage (AP, art. 4.3.9.1 et 9.2.4).</p>
+</section>
+<section style="display: flex; flex-wrap: wrap; gap: 24px">
+<div style="flex: 1 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Cuivre en sortie de station (µg/L)</h2>
+<p style="margin: 4px 0 12px; font-size: 13px; color: #5B6663">Les trois références sont tracées. VLE en vigueur : 250 µg/L, hors échelle.</p>
+<svg viewBox="0 0 640 250" style="width: 100%; height: auto" role="img" aria-label="Cuivre en sortie du 17/11 au 25/11, comparé aux VLE 2027 et Antea">
+<rect x="40" y="20" width="420" height="180" fill="#EEF0EC"></rect>
+<text x="250" y="38" font-size="11" fill="#5B6663" text-anchor="middle" font-family="Inter">Mise en route – eaux recirculées</text>
+<line x1="40" y1="200" x2="630" y2="200" stroke="#9AA4A1"></line>
+<line x1="40" y1="65" x2="630" y2="65" stroke="#7A5AA6" stroke-dasharray="6 4" stroke-width="2"></line>
+<text x="632" y="60" font-size="11" fill="#5E3F8A" text-anchor="end" font-family="Inter">Antea 60</text>
+<line x1="40" y1="175" x2="630" y2="175" stroke="#C2410C" stroke-dasharray="6 4" stroke-width="2"></line>
+<text x="632" y="170" font-size="11" fill="#A3360A" text-anchor="end" font-family="Inter">VLE 2027 · 11</text>
+<text x="34" y="204" font-size="11" fill="#5B6663" text-anchor="end" font-family="Inter">0</text>
+<text x="34" y="114" font-size="11" fill="#5B6663" text-anchor="end" font-family="Inter">40</text>
+<text x="34" y="24" font-size="11" fill="#5B6663" text-anchor="end" font-family="Inter">80</text>
+<polyline points="60,65 152,88 244,65 336,88 428,118 520,142 612,119" fill="none" stroke="#0B6E8C" stroke-width="2.5"></polyline>
+<circle cx="60" cy="65" r="5" fill="#0B6E8C"></circle><circle cx="152" cy="88" r="5" fill="#0B6E8C"></circle><circle cx="244" cy="65" r="5" fill="#0B6E8C"></circle><circle cx="336" cy="88" r="5" fill="#0B6E8C"></circle><circle cx="428" cy="118" r="5" fill="#0B6E8C"></circle><circle cx="520" cy="142" r="5" fill="#0B6E8C"></circle><circle cx="612" cy="119" r="5" fill="#0B6E8C"></circle>
+<g font-size="11" fill="#4A5552" text-anchor="middle" font-family="Inter">
+<text x="60" y="218">17/11</text><text x="152" y="218">18/11</text><text x="244" y="218">19/11 n°1</text><text x="336" y="218">19/11 n°2</text><text x="428" y="218">23/11</text><text x="520" y="218">24/11</text><text x="612" y="218">25/11</text>
+<text x="60" y="234">10 m³/h</text><text x="152" y="234">10</text><text x="244" y="234">15</text><text x="336" y="234">15</text><text x="428" y="234">20</text><text x="520" y="234">20</text><text x="612" y="234">25</text>
+</g>
+</svg>
+</div>
+<div style="flex: 1 1 400px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">pH en sortie</h2>
+<p style="margin: 4px 0 12px; font-size: 13px; color: #5B6663">La plage de 5,5 à 8,5 est en grisé. Le pH est revenu dans la plage à partir du 24/11.</p>
+<svg viewBox="0 0 440 250" style="width: 100%; height: auto" role="img" aria-label="pH en sortie du 17/11 au 25/11, comparé à la plage 5,5 à 8,5">
+<rect x="36" y="99" width="396" height="67" fill="#E3EFEF"></rect>
+<line x1="36" y1="200" x2="432" y2="200" stroke="#9AA4A1"></line>
+<text x="30" y="103" font-size="11" fill="#5B6663" text-anchor="end" font-family="Inter">8,5</text>
+<text x="30" y="170" font-size="11" fill="#5B6663" text-anchor="end" font-family="Inter">5,5</text>
+<text x="30" y="29" font-size="11" fill="#5B6663" text-anchor="end" font-family="Inter">12</text>
+<polyline points="56,25 118,58 180,58 242,63 304,79 366,137 428,128" fill="none" stroke="#0B6E8C" stroke-width="2.5"></polyline>
+<rect x="51" y="20" width="10" height="10" fill="#C2410C"></rect><rect x="113" y="53" width="10" height="10" fill="#C2410C"></rect><rect x="175" y="53" width="10" height="10" fill="#C2410C"></rect><rect x="237" y="58" width="10" height="10" fill="#C2410C"></rect><rect x="299" y="74" width="10" height="10" fill="#C2410C"></rect>
+<circle cx="366" cy="137" r="5" fill="#0B6E8C"></circle><circle cx="428" cy="128" r="5" fill="#0B6E8C"></circle>
+<g font-size="11" fill="#4A5552" text-anchor="middle" font-family="Inter"><text x="56" y="218">17/11</text><text x="118" y="218">18/11</text><text x="180" y="218">19/11</text><text x="242" y="218">19/11</text><text x="304" y="218">23/11</text><text x="366" y="218">24/11</text><text x="428" y="218">25/11</text></g>
+<text x="236" y="240" font-size="11" fill="#5B6663" text-anchor="middle" font-family="Inter">Du 17/11 au 23/11 : eaux recirculées, pas de rejet au milieu</text>
+</svg>
+</div>
+</section>
+<section style="display: flex; flex-wrap: wrap; gap: 24px">
+<div style="flex: 1 1 400px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px">
+<h2 style="margin: 0 0 4px; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Abattement de la station</h2>
+<p style="margin: 0 0 14px; font-size: 13px; color: #5B6663">Rejets 5 à 7 (après la mise en route) : rendement entrée → sortie</p>
+<div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+<div><div style="display: flex; justify-content: space-between"><span>Zinc</span><span style="font-weight: 600">81 – 90 %</span></div><div style="height: 12px; background: #EEF0EC; border-radius: 6px; margin-top: 6px"><div style="width: 86%; height: 12px; background: #0B6E8C; border-radius: 6px"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span>Cuivre</span><span style="font-weight: 600">50 – 65 %</span></div><div style="height: 12px; background: #EEF0EC; border-radius: 6px; margin-top: 6px"><div style="width: 58%; height: 12px; background: #0B6E8C; border-radius: 6px"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span>Ni, Cd</span><span style="font-weight: 600; color: #5B6663">sortie &lt; LQ</span></div><div style="height: 12px; background: #EEF0EC; border-radius: 6px; margin-top: 6px"></div></div>
+</div>
+</div>
+<div style="flex: 1 1 400px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px">
+<h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Passages et mesures in situ</h2>
+<table style="width: 100%; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; color: #5B6663; font-size: 12px"><th style="padding: 6px 4px; font-weight: 500">Date</th><th style="padding: 6px 4px; font-weight: 500">Intervenant</th><th style="padding: 6px 4px; font-weight: 500">pH sortie</th><th style="padding: 6px 4px; font-weight: 500">Statut</th></tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 8px 4px">[jj/mm]</td><td style="padding: 8px 4px">V. Lorcet</td><td style="padding: 8px 4px">[ ]</td><td style="padding: 8px 4px; color: #0B6E8C; font-weight: 600">Réalisé</td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 8px 4px">[jj/mm]</td><td style="padding: 8px 4px">V. Lorcet</td><td style="padding: 8px 4px">—</td><td style="padding: 8px 4px; color: #4A5552">Prévu</td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 8px 4px">[jj/mm]</td><td style="padding: 8px 4px">[remplaçant]</td><td style="padding: 8px 4px">—</td><td style="padding: 8px 4px; color: #4A5552">Prévu</td></tr>
+</tbody>
+</table>
+<p style="margin: 10px 0 0; font-size: 13px; color: #5B6663">Un passage prévu non réalisé déclenche une alerte.</p>
+</div>
+<div style="flex: 1 1 400px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px">
+<h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Journal d'exploitation</h2>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<li><span style="font-weight: 600">08/12</span> · 2ᵉ report de la cuve phase 2 : instrumentation repoussée aux semaines 2-3 de janvier</li>
+<li><span style="font-weight: 600">24/11</span> · pH revenu dans la plage (6,8)</li>
+<li><span style="font-weight: 600">17 – 23/11</span> · Mise en route : eaux recirculées vers le bassin</li>
+</ul>
+<div style="margin-top: 14px; padding: 10px 12px; background: #FFF4EC; border-radius: 8px; font-size: 13px; color: #7A2A08">Équipements phase 2 non livrés : sondes, pluviomètre, débitmètres, niveau, automate</div>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1660}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

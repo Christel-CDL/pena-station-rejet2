@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Utilisateurs et droits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F4F5F2}
+a{color:#0B5E5A}a:hover{color:#073F3C}
+</style>
+</helmet>
+<div style="font-family: Inter, sans-serif; color: #18211F; background: #F4F5F2; min-height: 100%">
+<header style="background: #13302D; color: #FFFFFF; padding: 18px 32px">
+<div style="font-size: 13px; color: #B9D3CF">Station du rejet 2 (ex-BV4a) – PENA Métaux · Administration</div>
+<h1 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Utilisateurs et droits</h1>
+</header>
+<main style="max-width: 1216px; margin: 0 auto; padding: 24px 32px 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 999 1 640px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px; overflow-x: auto">
+<h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Comptes actifs</h2>
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 600px">
+<thead><tr style="text-align: left; color: #5B6663; font-size: 12px"><th style="padding: 8px 6px; font-weight: 500">Nom</th><th style="padding: 8px 6px; font-weight: 500">Organisation</th><th style="padding: 8px 6px; font-weight: 500">Rôle</th><th style="padding: 8px 6px; font-weight: 500">Validité</th><th style="padding: 8px 6px; font-weight: 500"><span style="position: absolute; left: -9999px">Actions</span></th></tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 12px 6px; font-weight: 600">Christel Lacome</td><td style="padding: 12px 6px">CDL Expertises</td><td style="padding: 12px 6px"><span style="background: #13302D; color: #FFFFFF; padding: 4px 10px; border-radius: 999px; font-size: 12px">Administratrice</span></td><td style="padding: 12px 6px">Permanent</td><td style="padding: 12px 6px"></td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 12px 6px; font-weight: 600">Cédric Desforges</td><td style="padding: 12px 6px">PENA</td><td style="padding: 12px 6px"><span style="background: #E3F1F5; color: #0B4F66; padding: 4px 10px; border-radius: 999px; font-size: 12px">Pilotage</span></td><td style="padding: 12px 6px">Permanent</td><td style="padding: 12px 6px"><a href="#">Modifier</a></td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 12px 6px; font-weight: 600">Sylvie Recrosio</td><td style="padding: 12px 6px">PENA</td><td style="padding: 12px 6px"><span style="background: #E3F1F5; color: #0B4F66; padding: 4px 10px; border-radius: 999px; font-size: 12px">Pilotage</span></td><td style="padding: 12px 6px">Permanent</td><td style="padding: 12px 6px"><a href="#">Modifier</a></td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 12px 6px; font-weight: 600">Victor Lorcet</td><td style="padding: 12px 6px">SOLREM</td><td style="padding: 12px 6px"><span style="background: #FFF4EC; color: #7A2A08; padding: 4px 10px; border-radius: 999px; font-size: 12px">Prestataire</span></td><td style="padding: 12px 6px">Durée du contrat</td><td style="padding: 12px 6px"><a href="#">Modifier</a></td></tr>
+<tr style="border-top: 1px solid #E4E8E5; color: #5B6663"><td style="padding: 12px 6px; font-weight: 600">[Remplaçant SOLREM]</td><td style="padding: 12px 6px">SOLREM</td><td style="padding: 12px 6px"><span style="background: #FFF4EC; color: #7A2A08; padding: 4px 10px; border-radius: 999px; font-size: 12px">Prestataire</span></td><td style="padding: 12px 6px">Du [jj/mm] au [jj/mm]</td><td style="padding: 12px 6px"><a href="#">Modifier</a></td></tr>
+</tbody>
+</table>
+<p style="margin: 12px 0 0; font-size: 13px; color: #5B6663">Un accès temporaire se ferme seul à sa date de fin. Toute saisie reste signée du nom de son auteur.</p>
+</section>
+<aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 24px">
+<form style="background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Ajouter un utilisateur</h2>
+<label for="nom" style="font-size: 13px; font-weight: 600">Nom</label><input id="nom" type="text" style="font: inherit; padding: 10px; border: 1px solid #B8C1BD; border-radius: 8px; min-height: 44px; box-sizing: border-box">
+<label for="mail" style="font-size: 13px; font-weight: 600">Adresse e-mail</label><input id="mail" type="email" style="font: inherit; padding: 10px; border: 1px solid #B8C1BD; border-radius: 8px; min-height: 44px; box-sizing: border-box">
+<label for="role" style="font-size: 13px; font-weight: 600">Rôle</label><select id="role" style="font: inherit; padding: 10px; border: 1px solid #B8C1BD; border-radius: 8px; min-height: 44px"><option>Prestataire (SOLREM)</option><option>Pilotage (PENA)</option><option>Lecture seule</option></select>
+<label for="fin" style="font-size: 13px; font-weight: 600">Fin d'accès (facultatif)</label><input id="fin" type="text" value="[jj/mm/aaaa]" style="font: inherit; padding: 10px; border: 1px solid #B8C1BD; border-radius: 8px; min-height: 44px; box-sizing: border-box">
+<button type="submit" style="min-height: 48px; font: inherit; font-weight: 600; border: 0; border-radius: 8px; background: #0B5E5A; color: #FFFFFF">Envoyer l'invitation</button>
+</form>
+<div style="background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px; font-size: 14px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Ce que voit chaque rôle</h2>
+<div><span style="font-weight: 600">Prestataire (SOLREM)</span> : saisie des passages et planning ; consultation de tous les suivis (résultats, efficacité, flux, exploitation, météo). Pas d'accès au contrat ni aux exports.</div>
+<div><span style="font-weight: 600">Pilotage (PENA)</span> : tous les suivis, onglet Contrat, exports PDF, alertes.</div>
+<div><span style="font-weight: 600">Lecture seule</span> : suivis sans contrat ni export.</div>
+<div><span style="font-weight: 600">Administratrice</span> : tout, plus les comptes, les seuils, les commentaires d'analyse et les corrections de saisie.</div>
+<div style="font-size: 12px; color: #5B6663">Onglet Contrat : PENA et administratrice uniquement.</div>
+</div>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Base Airtable « PENA Métaux – Suivi traitement rejet 2 » (`appn5Gtbi8ZiiSiLX`)
+
+État au 08/12/2026. Unités de stockage : concentrations en **mg/L** (métaux compris), flux en g/j. Le texte du laboratoire est conservé dans « Valeur rapportée ».
+
+## Tables de mesure
+
+### PRÉLÈVEMENTS `tblfYCkleThIjB561` – un échantillon
+Prélèvement `fldWI1fOU291WrY0S` · Date `fldXcSo6UlomGAT2g` · Rejet `fldphG9cDx9rotESj` (Rejet 2, Rejet 1, Tertre, Historique BV1…BV4a) · Point de prélèvement `fldXp1QNWgg0hymQw` (Bassin (eaux brutes), Entrée unité, Après filtre à sable, Sortie résine (eaux traitées), Regard du rejet, Sortie décanteur (avant unité de finition), Boues décanteur) · Type `fldPXaGE27TFS0SXF` (Ponctuel, Moyen 24 h) · Cadre `fld8huOn6mpFHjlJA` (Suivi des performances SOLREM, Autosurveillance arrêté préfectoral, Études eaux et boues, Contrôle externe) · Laboratoire `fldJIdxNSoZ5ampsg` · N° de rapport `fldptjLg61tioOgjH` · Débit de traitement (m³/h) `fldwFnB0tYusB5Wmm` · Volume mesuré 24 h (m³) `fldFxBQmMdY08XqQp` · Volume théorique retenu par SOLREM (m³/j) `fldPifXwI9MDSs19A` · Source `fldvfbzw1qECwezYc` · Observations `fld6zHNo10Ls2p4wU` · Validé CDL `fldjGR3pNIBYHWOSB` · Poste du contrat `fldsQliDd244D0PnG` · RÉSULTATS `flddCjCXSbpiFwBo1`
+
+### RÉSULTATS `tbl830n0sDuNb4DDM` – un paramètre d'un échantillon
+Résultat `fldh9f0twrlmaggSE` · Valeur rapportée `fldcWIpDxhXeLgW2h` · Valeur numérique `fldo7bQucMjJ9VOFw` · Inférieur à la LQ `fld8voEnTFgduk9Nm` · LQ `fldZbfFd2V0NtnKYV` · Unité `fldGQxP15KTRRCfUE` · Fraction `fldNIBePbSNKErAx0` · Prélèvement `fldubeyNTHa4jdlqp` · Paramètre `fld4oCZTbZkWkiTS3`
+Rollups : Date `fldkLwH42a6CeUEBn`, Point `fldqdxVB6lcdcDT0i`, Paramètre (nom) `fld1nd0b5x6SqqouM`, Volume 24 h `fldb54OASzKFWVShV`, VLE 2027 `fldQ36tueLeBZyLOC`, Proposition Antea vA `fldkUBm9v2way923X`, VLE en vigueur `fldRhHwvnAePHdZrk`, Valeur minimale admise `fldzQsjnm2E3KPn5b`
+Formules : Conformité VLE 2027 `fldeVtvER9Kkvdave`, Conformité Antea `fldjkuxPBwIMcDLN9`, Conformité VLE en vigueur `fld5swRy677F22QJC`, Ratio à la VLE 2027 `fldkh4X6C1sF4oDKi`, Flux mesuré (g/j) `fld8I0U6D4KUJgVFj`, Écart à la VLE 2027 (%) `fldjncbgC8l83vLLv`, Voyant VLE 2027 `fldI5nNACWE1pvqGJ`
+
+### PARAMÈTRES `tblPTP1WvM3nJeXnt` – référentiel (22 paramètres)
+Paramètre `fldceE15Hi6JsOuhk` · Symbole `fldfrm7SCctVIyp5f` · Unité `fldHZNH7Uoop9mWLQ` · Famille `fldUQvgJDGMk9zZUN` · Suivi dans l'arrêté `fldpUdmZBNbQT7lG4` · RÉSULTATS · SEUILS `fldWoCBqBe9Uneckl` · rollups VLE 2027 `fldbHYVgQ4pqEjSy2`, Antea `fldJhZSvqQnlhpX44`, VLE en vigueur `fldumM8psahS4Pd1V`, Valeur minimale `fldejLgEB217Ioj8O`
+
+### SEUILS `tblrtqMhmQB729vqX` – un seuil par paramètre et référentiel
+Seuil `fldd1vnQKIBcRo0h8` · Référentiel `fld9RXqJcN26L29lN` (VLE en vigueur `selqdu4ZuCPGo0t2l`, VLE au 01/01/2027 `selmuTGtVYOYAuJXr`, Proposition Antea vA `sel0of6VUkGXms0fh`) · Rejet `fld2eaua5gJCjAo4x` · Concentration maximale `fldMjw8Ujaizc8rOB` · Concentration minimale `fldVpengC2u4cIXzW` · Unité `fldminPAcVDeKGsj2` · Flux maximal (g/j) `fldEikSGPKmc0DtM9` · Débit de référence `fld5x65IUntb2Cg5H` · Source `fldrHteothB3ofvhz` · Statut `fldeB20sNbueynkyN` · Paramètre `fldIUzGkI7iygsnoF`
+⚠ Flux 2027 à aligner sur l'AP (voir `reglementation.md`).
+
+## Tables d'exploitation
+
+- **RELEVÉS D'EXPLOITATION** `tbl5W2VKd0w2URv1o` – cible du formulaire de saisie terrain : Relevé, Date, Index compteur (m³), Volume traité du jour, Débit de traitement, Hauteur d'eau bassin (cm), pH / conductivité / MES entrée et sortie, Auteur, Organisme, Origine, Observations, Validé CDL. À compléter : heure, température entrée/sortie, turbidité, état du rejet (ouvert / recirculation), n° d'échantillon, photo.
+- **MÉTÉO** `tbleVvU0M08VjWlzj` – une ligne par jour : pluie Mérignac (Météo-France 33281001), pluie site, prévisions J+1 à J+3.
+- **JOURNAL** `tblAC67rgxLywTdNt` – événements : date, type, description, incidence, présence SOLREM, statut.
+- **ÉQUIPEMENTS** `tblrOLy9WVcVGsGsZ` – matériels SOLREM, date de pose, étalonnage, état (phase 2 « Non livré »).
+- **PLANNING** `tblR0O9IHtyY8GrqL` – jalons du contrat (prévu, recalé, réel, cause).
+- **BOUES** `tblahfb5LGX3uxuuY` – essais floculation / déshydratation.
+
+## Tables contrat
+
+POSTES DU CONTRAT `tblRMY3WmsnwBC1L8`, SITUATIONS `tblyofkdgSgfCdJS0`, LIGNES DE SITUATION `tblV0UNeOvhiqdKEi`, ENGAGEMENTS `tblRV34BBtu5Zkacc`. Hors périmètre de l'app V1 (suivi contractuel par Christel) ; ne pas exposer à SOLREM ni à PENA sans accord.
+
+## À créer
+
+- **PASSAGES** : date prévue, intervenant (lien UTILISATEURS), statut (prévu / réalisé / non réalisé), lien vers RELEVÉS.
+- **UTILISATEURS** (si l'auth n'est pas gérée par l'app) : nom, organisation, rôle, date de fin d'accès. Pas de téléphone.
