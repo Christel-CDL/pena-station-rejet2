@@ -11,7 +11,7 @@ const ONGLETS: { libelle: string; href?: string }[] = [
   { libelle: "Résultats", href: "/resultats" },
   { libelle: "Efficacité", href: "/efficacite" },
   { libelle: "Flux", href: "/flux" },
-  { libelle: "Exploitation" },
+  { libelle: "Exploitation", href: "/exploitation" },
   { libelle: "Passages", href: "/passages" },
   { libelle: "Météo et débit" },
 ];
