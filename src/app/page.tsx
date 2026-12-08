@@ -7,6 +7,7 @@ import { construireVueEnsemble, type Ligne } from "@/lib/vue-ensemble";
 import { referentielDepuisCle, type Referentiel } from "@/lib/conformite/regles";
 import { concentration, dateCourte, dateLongue, flux, nombre, pourcent } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
+import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
 import { Legende, Voyant } from "@/components/Voyant";
 import { GraphiqueSerie } from "@/components/GraphiqueSerie";
 import { lirePassages } from "@/lib/airtable/passages";
@@ -322,6 +323,7 @@ export default async function VueEnsemblePage({
           )}
           <p className="note">Un passage prévu sans saisie à 18 h s&apos;affiche « Non réalisé ». <Link href="/passages">Voir le planning</Link></p>
         </section>
+        <CommentairesAnalyse ecran="Vue d'ensemble" utilisateur={utilisateur} />
       </main>
     </>
   );

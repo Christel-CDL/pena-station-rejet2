@@ -150,3 +150,17 @@ export const RELEVES_FIELDS = {
   PASSAGES: "fldUdD4NNRIwmXtu9",
   SAISI_PAR: "fld0ZGijbCPyD49xc",
 } as const;
+
+// Commentaires d'analyse signés (table créée le 08/12/2026).
+export const TABLE_COMMENTAIRES = "tblm4fJizANHxDVLQ";
+export const COMMENTAIRES_FIELDS = {
+  TITRE: "fldl80cBGuCDgwWpo",
+  ECRAN: "fld3Aus2HTPXTcbG2",
+  TEXTE: "fldWVMFBUTWwPM5XI",
+  REDIGE_PAR: "fldcsEBS1y9xjofkd",
+  DATE: "fldz7Mlpr2jxxmD6m",
+  STATUT: "fld1qcWpo2OH7hzPd",
+  DIFFUSION: "fldipdRZfD7v4tcus",
+  VALIDE_LE: "fldupRp4xm7WcW8Ex",
+  SAISI_PAR: "fldFiNiJxhztluAno",
+} as const;
