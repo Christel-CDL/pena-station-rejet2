@@ -1,0 +1,173 @@
+// Modèle de l'écran « Résultats » (maquettes/Resultats.dc.html), calculé sans accès réseau.
+import type { DonneesMesures } from "@/lib/airtable/mesures";
+import type { Devenir, Parametre, Prelevement } from "@/lib/airtable/mesures-regles";
+import type { Releve } from "@/lib/airtable/releves-regles";
+import { conformiteConcentration, reserves, type Etat, type Mesure, type Referentiel, type Seuil } from "@/lib/conformite/regles";
+import { POINTS_SORTIE, estRetenu, libellesParDate, rang, trierParDate } from "@/lib/vue-ensemble";
+
+export const PERIODES = { tout: "Depuis la mise en route", "30j": "30 derniers jours", mois: "Mois en cours" } as const;
+export type Periode = keyof typeof PERIODES;
+export const SOURCES = { tout: "Laboratoire + in situ", labo: "Laboratoire", insitu: "In situ" } as const;
+export type Source = keyof typeof SOURCES;
+
+export const periodeDepuis = (v: string | undefined): Periode => (v && v in PERIODES ? (v as Periode) : "tout");
+export const sourceDepuis = (v: string | undefined): Source => (v && v in SOURCES ? (v as Source) : "tout");
+
+/** Première date incluse dans la période (null = pas de borne). */
+export function debutPeriode(periode: Periode, aujourdhui: string): string | null {
+  if (periode === "mois") return `${aujourdhui.slice(0, 7)}-01`;
+  if (periode === "30j") {
+    const d = new Date(`${aujourdhui}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - 29);
+    return d.toISOString().slice(0, 10);
+  }
+  return null;
+}
+
+export type Cellule = { mesure: Mesure; etat: Etat; reserves: string[] };
+
+export type LigneResultat = {
+  prelevement: Prelevement;
+  libelle: string; // « 19/11 n°1 »
+  cellules: Map<string, Cellule>; // par id de paramètre
+};
+
+export type Serie = {
+  parametre: Parametre;
+  seuil: Seuil | null;
+  points: { libelle: string; mesure: Mesure; recircule: boolean }[];
+};
+
+export type Resultats = {
+  colonnes: Parametre[];
+  lignes: LigneResultat[];
+  series: Serie[];
+  releves: Releve[];
+  nonValides: number;
+  relevesNonValides: number;
+};
+
+export const estMetal = (p: Parametre) => p.famille === "Métaux";
+
+/**
+ * Résultats des eaux traitées du rejet 2, comparés au référentiel choisi. Seules les analyses
+ * « Validé CDL » sont retenues, sauf aperçu administratrice. Les relevés in situ suivent la même règle.
+ */
+export function construireResultats(
+  d: DonneesMesures,
+  releves: Releve[],
+  referentiel: Referentiel,
+  inclureNonValides: boolean,
+  periode: Periode,
+  aujourdhui: string,
+): Resultats {
+  const debut = debutPeriode(periode, aujourdhui);
+  const dansPeriode = (date: string) => (debut === null || date >= debut) && date <= aujourdhui;
+  const parametres = new Map(d.parametres.map((p) => [p.id, p]));
+  const seuilDe = (parametreId: string) => d.seuils.find((s) => s.parametreId === parametreId && s.referentiel === referentiel)?.seuil ?? null;
+
+  const sortiesRejet2 = d.prelevements.filter((p) => p.rejet === "Rejet 2" && POINTS_SORTIE.includes(p.point));
+  // Libellés calculés sur tous les prélèvements retenus, pour qu'un « n°2 » ne change pas avec la période.
+  const retenus = trierParDate(sortiesRejet2.filter((p) => estRetenu(p, inclureNonValides)));
+  const libelles = libellesParDate(retenus);
+  const affiches = retenus.filter((p) => dansPeriode(p.date));
+
+  const lignes: LigneResultat[] = affiches.map((p) => {
+    const cellules = new Map<string, Cellule>();
+    for (const r of d.resultats.filter((x) => x.prelevementId === p.id)) {
+      if (!parametres.has(r.parametreId)) continue;
+      cellules.set(r.parametreId, { mesure: r.mesure, etat: conformiteConcentration(r.mesure, seuilDe(r.parametreId)), reserves: reserves(r.mesure.valeurRapportee) });
+    }
+    return { prelevement: p, libelle: libelles.get(p.id) ?? p.date, cellules };
+  });
+
+  const presents = new Set(lignes.flatMap((l) => [...l.cellules.keys()]));
+  const colonnes = [...presents]
+    .map((id) => parametres.get(id) as Parametre)
+    .sort((a, b) => rang(a.nom) - rang(b.nom) || a.nom.localeCompare(b.nom));
+
+  // Une courbe par paramètre réglementé dans le référentiel choisi et mesuré au moins une fois.
+  const series: Serie[] = colonnes
+    .filter((p) => seuilDe(p.id) !== null)
+    .map((p) => ({
+      parametre: p,
+      seuil: seuilDe(p.id),
+      points: lignes.flatMap((l) => {
+        const c = l.cellules.get(p.id);
+        return c ? [{ libelle: l.libelle, mesure: c.mesure, recircule: l.prelevement.devenir === "Recirculé vers le bassin" }] : [];
+      }),
+    }))
+    .filter((s) => s.points.length > 0);
+
+  const relevesRetenus = releves
+    .filter((r) => (r.valide || inclureNonValides) && dansPeriode(r.date))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure));
+
+  return {
+    colonnes,
+    lignes,
+    series,
+    releves: relevesRetenus,
+    nonValides: sortiesRejet2.filter((p) => !p.valide && dansPeriode(p.date)).length,
+    relevesNonValides: releves.filter((r) => !r.valide && dansPeriode(r.date)).length,
+  };
+}
+
+/** Graduation haute « ronde » couvrant les valeurs et le seuil, avec 15 % de marge. */
+export function echelleHaute(valeurs: number[]): number {
+  const max = Math.max(0, ...valeurs.filter((v) => Number.isFinite(v)));
+  if (max <= 0) return 1;
+  const brut = max * 1.15;
+  const puissance = 10 ** Math.floor(Math.log10(brut));
+  for (const f of [1, 2, 2.5, 5, 10]) if (f * puissance >= brut) return f * puissance;
+  return 10 * puissance;
+}
+
+export const DEVENIRS: Exclude<Devenir, "">[] = ["Rejeté au milieu", "Recirculé vers le bassin", "À confirmer"];
+
+/** Libellé court de la colonne « Rejet au milieu » (maquette : « Non · recirculé », « Oui · à confirmer »…). */
+export function libelleDevenir(d: Devenir): string {
+  if (d === "Rejeté au milieu") return "Oui";
+  if (d === "Recirculé vers le bassin") return "Non · recirculé";
+  if (d === "À confirmer") return "À confirmer";
+  return "Non renseigné";
+}
+
+/**
+ * Qui peut changer « Rejet au milieu » : l'administratrice toujours (correction) ; SOLREM
+ * seulement tant que la valeur n'est pas arrêtée (vide ou « À confirmer »).
+ */
+export function peutChangerDevenir(actuel: Devenir, peutSaisir: boolean, peutCorriger: boolean): boolean {
+  if (peutCorriger) return true;
+  return peutSaisir && (actuel === "" || actuel === "À confirmer");
+}
+
+/** Cellule CSV : séparateur « ; » et virgule décimale (Excel en français) ; guillemets échappés. */
+export function celluleCsv(v: string): string {
+  // Neutralise les formules (=, +, -, @) qu'Excel exécuterait à l'ouverture.
+  const sur = /^[=+\-@]/.test(v) && !/^-?\d/.test(v) ? `'${v}` : v;
+  return /[;"\n\r]/.test(sur) ? `"${sur.replace(/"/g, '""')}"` : sur;
+}
+
+/** Valeur d'une cellule, sans unité : métaux en µg/L, autres paramètres dans leur unité ; < LQ conservé, jamais 0. */
+export function valeurCellule(m: Mesure, metal: boolean, format: (n: number) => string): string {
+  const base = m.inferieurLQ ? m.lq : m.valeur;
+  if (base === null) return m.inferieurLQ ? "< LQ" : "—";
+  const v = metal && m.unite === "mg/L" ? base * 1000 : base;
+  return `${m.inferieurLQ ? "< " : ""}${format(v)}`;
+}
+
+/** Repères de la cellule : ▲ accréditation retirée, # délai dépassé, ⚠ non interprétable (LQ > VLE). */
+export function reperesCellule(c: Cellule): string {
+  const r: string[] = [];
+  if (c.reserves.includes("accréditation retirée")) r.push("▲");
+  if (c.reserves.includes("délai d'analyse dépassé")) r.push("#");
+  if (c.etat === "non_interpretable") r.push("⚠");
+  return r.join(" ");
+}
+
+/** Unité d'affichage d'une colonne. */
+export function uniteColonne(p: Parametre): string {
+  if (estMetal(p) && (p.unite === "mg/L" || p.unite === "")) return "µg/L";
+  return p.unite === "unité pH" ? "" : p.unite;
+}

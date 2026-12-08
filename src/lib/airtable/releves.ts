@@ -2,6 +2,7 @@ import "server-only";
 import { createRecord, listRecords, updateRecord } from "./client";
 import { PASSAGES_FIELDS as P, RELEVES_FIELDS as R, TABLE_PASSAGES, TABLES_MESURE } from "./constants";
 import type { Utilisateur } from "./utilisateurs-regles";
+import { versReleve, type Releve } from "./releves-regles";
 import { libellePassage } from "@/lib/passages-regles";
 import { creneauDepuisHeure, libelleReleve, organismeDepuis, type CleMesure, type Saisie } from "@/lib/saisie-regles";
 
@@ -18,6 +19,12 @@ const CHAMP_MESURE: Record<CleMesure, string> = {
   debit: R.DEBIT,
   hauteur: R.HAUTEUR_BASSIN,
 };
+
+/** Tous les relevés d'exploitation (écran Résultats, source « in situ »). */
+export async function lireReleves(): Promise<Releve[]> {
+  const enregistrements = await listRecords(TABLES_MESURE.RELEVES);
+  return enregistrements.map((e) => versReleve(e.id, e.fields)).filter((r): r is Releve => r !== null);
+}
 
 /** Dates et index compteur des relevés, pour le contrôle « index croissant ». */
 export async function lireIndexReleves(): Promise<{ date: string; index: number | null }[]> {
