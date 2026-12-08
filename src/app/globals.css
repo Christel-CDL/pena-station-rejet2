@@ -144,3 +144,7 @@ td.depasse, span.depasse { color: #A3360A; font-weight: 700; }
 .svg-plein { width: 100%; height: auto; display: block; }
 td.contexte { color: #3f4540; font-size: 0.85rem; min-width: 260px; white-space: normal; }
 table.resultats th[scope="row"] { white-space: nowrap; }
+
+/* Flux */
+.cellule-voyant { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+tr.ligne-recirculee td, tr.ligne-recirculee th { background: #eef0ec; color: #3f4540; }

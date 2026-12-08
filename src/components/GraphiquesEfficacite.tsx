@@ -10,12 +10,25 @@ export type Barre = { serie: string; pourcent: number | null; texte: string };
 export type Groupe = { libelle: string; barres: Barre[] };
 
 /** Barres groupées : abattement (%) par paramètre, une barre par prélèvement. Un abattement négatif est posé à 0 et écrit tel quel. */
-export function BarresAbattement({ groupes, series, description }: { groupes: Groupe[]; series: string[]; description: string }) {
+export function BarresAbattement({
+  groupes,
+  series,
+  description,
+  yMax = 100,
+  reference,
+}: {
+  groupes: Groupe[];
+  series: string[];
+  description: string;
+  yMax?: number; // haut de l'échelle (%), 100 pour l'abattement
+  reference?: string; // libellé de la ligne rouge à 100 % (VLE)
+}) {
   const L = 640, G = 50, D = 10, HAUT = 20, BASE = 200;
   const hauteur = BASE - HAUT;
   const largeurGroupe = (L - G - D) / Math.max(1, groupes.length);
   const larg = Math.min(30, (largeurGroupe - 16) / Math.max(1, series.length));
-  const y = (p: number) => BASE - (Math.max(0, Math.min(100, p)) / 100) * hauteur;
+  const y = (p: number) => BASE - (Math.max(0, Math.min(yMax, p)) / yMax) * hauteur;
+  const graduations = reference ? Array.from({ length: Math.round(yMax / 100) }, (_, i) => (i + 1) * 100) : [yMax / 2, yMax];
   return (
     <>
       <div className="legende">
@@ -25,13 +38,19 @@ export function BarresAbattement({ groupes, series, description }: { groupes: Gr
       </div>
       <svg viewBox={`0 0 ${L} 244`} className="svg-plein" role="img" aria-label={description}>
         <line x1={G} y1={BASE} x2={L - D} y2={BASE} stroke="#9AA4A1" />
-        {[50, 100].map((v) => (
+        {graduations.map((v) => (
           <g key={v}>
             <line x1={G} y1={y(v)} x2={L - D} y2={y(v)} stroke="#E4E8E5" />
-            <text x={G - 6} y={y(v) + 4} fontSize="11" fill="#4A5552" textAnchor="end">{v}</text>
+            <text x={G - 6} y={y(v) + 4} fontSize="11" fill="#4A5552" textAnchor="end">{v}{reference ? " %" : ""}</text>
           </g>
         ))}
         <text x={G - 6} y={BASE + 4} fontSize="11" fill="#4A5552" textAnchor="end">0</text>
+        {reference && (
+          <g>
+            <line x1={G} y1={y(100)} x2={L - D} y2={y(100)} stroke={ROUGE_SEUIL} strokeWidth="2" strokeDasharray="6 4" />
+            <text x={L - D} y={y(100) - 5} fontSize="11" fontWeight="600" fill={ROUGE_SEUIL} textAnchor="end">{reference}</text>
+          </g>
+        )}
         {groupes.map((g, gi) => {
           const x0 = G + gi * largeurGroupe + (largeurGroupe - larg * g.barres.length - 6 * (g.barres.length - 1)) / 2;
           const centre = G + gi * largeurGroupe + largeurGroupe / 2;
