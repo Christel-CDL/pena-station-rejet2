@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { can, isRole, permissionsDuRole, PERMISSIONS } from "./roles";
+
+describe("matrice des rôles (PASSATION § 3)", () => {
+  it("admin possède toutes les permissions", () => {
+    expect([...permissionsDuRole("admin")].sort()).toEqual([...PERMISSIONS].sort());
+  });
+
+  it("prestataire (SOLREM) : suivis, saisie, planning, dépôt ; ni Contrat ni exports", () => {
+    expect(can("prestataire", "consulter_suivis")).toBe(true);
+    expect(can("prestataire", "saisir_passage")).toBe(true);
+    expect(can("prestataire", "consulter_contrat")).toBe(false);
+    expect(can("prestataire", "exporter")).toBe(false);
+    expect(can("prestataire", "gerer_comptes")).toBe(false);
+  });
+
+  it("pilotage (PENA) : Contrat, exports et dépôt de rapport ; pas de correction ni de comptes", () => {
+    expect(can("pilotage", "consulter_contrat")).toBe(true);
+    expect(can("pilotage", "exporter")).toBe(true);
+    expect(can("pilotage", "deposer_rapport")).toBe(true);
+    expect(can("pilotage", "valider_prelevement")).toBe(false);
+    expect(can("pilotage", "corriger_saisie")).toBe(false);
+    expect(can("pilotage", "gerer_comptes")).toBe(false);
+  });
+
+  it("lecture seule : suivis uniquement", () => {
+    expect(permissionsDuRole("lecture")).toEqual(["consulter_suivis"]);
+  });
+
+  it("rôle inconnu : aucune permission", () => {
+    expect(permissionsDuRole("inconnu")).toEqual([]);
+    expect(can("", "consulter_suivis")).toBe(false);
+    expect(isRole("inconnu")).toBe(false);
+    expect(isRole("admin")).toBe(true);
+  });
+});

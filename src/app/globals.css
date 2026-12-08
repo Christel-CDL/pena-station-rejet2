@@ -1,0 +1,13 @@
+:root {
+  --fond: #f4f5f2;
+  --entete: #13302d;
+  --accent: #0b5e5a;
+  --texte: #1d1d1b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--fond); color: var(--texte); }
+main { max-width: 640px; margin: 0 auto; padding: 24px 20px; }
+button, input { font: inherit; }
+button { min-height: 44px; }
+input { min-height: 44px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

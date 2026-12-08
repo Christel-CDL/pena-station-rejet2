@@ -2,10 +2,17 @@
 
 Application de pilotage de l'unité de traitement de finition du **rejet 2 (ex-BV4a)** de PENA Métaux (Mérignac), exploitée par SOLREM. Lire `PASSATION.md` avant toute chose.
 
+Pile alignée sur `pena-suivi-app` (décision du 08/12/2026) : Next.js 16 (App Router), React 19, TypeScript, Airtable comme seule source de données, authentification par lien magique, image Docker publiée sur GHCR puis déployée par Christel dans hPanel. **Lire `AGENTS.md` : cette version de Next.js a des changements d'API ; consulter `node_modules/next/dist/docs/` avant d'utiliser une API incertaine.**
+
+## Commandes
+
+- `npm run dev` — serveur local. Copier `.env.example` en `.env` d'abord.
+- `npm test` (vitest), `npm run lint`, `npm run build` — doivent passer avant chaque commit.
+
 ## Règles métier non négociables
 
 - Conformité = **concentration ET flux** (AP du 23/01/2023, art. 4.3.9.1). Les deux voyants s'affichent séparément.
-- Flux du jour = concentration × volume du jour. Tant qu'il n'y a pas de débitmètre : volume du jour = débit de traitement lors de la mesure × 24 h. Ensuite : volume réellement rejeté (écart d'index sur 24 h).
+- Flux du jour = concentration × volume du jour. Tant qu'il n'y a pas de débitmètre : volume du jour = débit de traitement lors de la mesure × 24 h.
 - VLE flux = valeurs de l'AP pour le rejet 2 (débit de référence 1 012,17 m³/j), pas un recalcul.
 - Valeur < LQ : conservée comme « < LQ », **jamais 0**. Conforme si LQ ≤ VLE, sinon « non interprétable ».
 - pH : plage 5,5 – 8,5.
@@ -14,7 +21,6 @@ Application de pilotage de l'unité de traitement de finition du **rejet 2 (ex-B
 - Eaux recirculées : pas de flux rejeté.
 - Vocabulaire : « rejet 2 », jamais « BV4a » seul. Les prélèvements sont repérés par leur date, jamais « Rejet n » ou « Rn ».
 - Règles réglementaires (fixes, sourcées) et commentaires d'analyse (évolutifs, signés auteur + date + statut) toujours affichés séparément.
-- Onglet Contrat : rôles admin et pilotage uniquement.
 
 ## Affichage
 
@@ -24,10 +30,16 @@ Application de pilotage de l'unité de traitement de finition du **rejet 2 (ex-B
 
 ## Sécurité et confidentialité
 
-- Clé Airtable et secrets uniquement côté serveur, dans des variables d'environnement, jamais commités.
-- Rôles : admin, pilotage, prestataire, lecture seule. Le rôle « prestataire » (SOLREM) saisit les passages et consulte tous les suivis, sans Contrat ni exports.
-- Données confidentielles (RGPD) : pas de téléphone ni d'e-mail en dur, pas de données personnelles dans les logs.
+- Clé Airtable (`AIRTABLE_PAT`) et secrets uniquement côté serveur, dans des variables d'environnement, jamais commités.
+- Le cookie de session ne contient que l'e-mail ; rôle, statut et fin d'accès sont relus dans Airtable à chaque requête (`getCurrentUser`). Les droits sont revérifiés dans chaque Server Action, jamais seulement masqués dans l'interface.
+- Rôles : admin, pilotage, prestataire (SOLREM), lecture (`src/lib/auth/roles.ts`). Le prestataire saisit les passages et consulte les suivis, sans Contrat ni exports.
+- Données confidentielles (RGPD) : pas de téléphone ni d'e-mail en dur, pas de données personnelles dans les logs (seulement le type d'erreur).
 - L'app propose un débit, elle ne commande pas les pompes.
+
+## Points d'attention
+
+- `findUtilisateurByEmail` (`src/lib/airtable/utilisateurs.ts`) renvoie `null` tant que la table UTILISATEURS n'est pas créée et branchée : personne ne peut se connecter (refus par défaut).
+- Toute requête Airtable doit inclure `returnFieldsByFieldId=true` et adresser les champs par ID (voir `pena-suivi-app`, `src/lib/airtable/client.ts`).
 
 ## Sources
 

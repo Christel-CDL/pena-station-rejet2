@@ -1,0 +1,38 @@
+// Rôles et permissions (PASSATION.md § 3). Module pur : aucune dépendance serveur,
+// donc testable. Toute vérification d'accès passe par can() côté serveur.
+
+export const ROLES = ["admin", "pilotage", "prestataire", "lecture"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const PERMISSIONS = [
+  "consulter_suivis",
+  "consulter_contrat",
+  "exporter",
+  "saisir_passage",
+  "planifier_passage",
+  "deposer_rapport",
+  "valider_prelevement",
+  "corriger_saisie",
+  "commenter_analyse",
+  "gerer_comptes",
+] as const;
+export type Permission = (typeof PERMISSIONS)[number];
+
+const MATRICE: Record<Role, readonly Permission[]> = {
+  admin: PERMISSIONS,
+  pilotage: ["consulter_suivis", "consulter_contrat", "exporter", "deposer_rapport"],
+  prestataire: ["consulter_suivis", "saisir_passage", "planifier_passage", "deposer_rapport"],
+  lecture: ["consulter_suivis"],
+};
+
+export function permissionsDuRole(role: string): Permission[] {
+  return [...(MATRICE[role as Role] ?? [])];
+}
+
+export function can(role: string, permission: Permission): boolean {
+  return permissionsDuRole(role).includes(permission);
+}
+
+export function isRole(valeur: unknown): valeur is Role {
+  return typeof valeur === "string" && (ROLES as readonly string[]).includes(valeur);
+}
