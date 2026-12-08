@@ -40,4 +40,5 @@ En cas d'erreur, toutes les valeurs saisies sont conservées dans le formulaire.
 
 - Photo (pièce jointe Airtable via l'API d'envoi de fichiers) : à arbitrer, attention aux personnes visibles sur les photos (RGPD).
 - Alerte automatique (e-mail) sur pH hors plage et sur passage non réalisé à 18 h.
-- Correction d'une saisie par l'administratrice dans l'app (aujourd'hui : directement dans Airtable).
+
+La correction d'une saisie par l'administratrice est livrée : voir `docs/corrections-saisie.md`.

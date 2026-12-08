@@ -34,7 +34,11 @@ export function EnTete({
   parametresUrl?: Record<string, string>;
 }) {
   // Onglet de saisie visible seulement pour qui peut saisir ; le droit est revérifié dans la page et l'action.
-  const onglets = can(utilisateur.role, "saisir_passage") ? [...ONGLETS, { libelle: "Saisie terrain", href: "/saisie" }] : ONGLETS;
+  const onglets = [
+    ...ONGLETS,
+    ...(can(utilisateur.role, "saisir_passage") ? [{ libelle: "Saisie terrain", href: "/saisie" }] : []),
+    ...(can(utilisateur.role, "corriger_saisie") ? [{ libelle: "Corrections", href: "/corrections" }] : []),
+  ];
   const lien = (r: Referentiel) => `?${new URLSearchParams({ ...parametresUrl, ref: cleDuReferentiel(r) })}`;
   return (
     <header className="entete">

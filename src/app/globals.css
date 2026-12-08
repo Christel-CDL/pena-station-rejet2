@@ -189,3 +189,10 @@ td.etat-equipement { white-space: normal; min-width: 150px; }
 .commentaire-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .commentaires-analyse details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #0B5E5A; }
 .commentaires-analyse fieldset { border: 0; padding: 0; margin: 0; }
+
+/* Corrections de saisie (administratrice) */
+.fiche { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.5rem 0; }
+.fiche dt { font-weight: 600; }
+.fiche dd { margin: 0; }
+.historique { padding-left: 1.25rem; }
+.historique li { margin-bottom: 0.4rem; }

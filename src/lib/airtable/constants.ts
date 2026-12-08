@@ -149,6 +149,9 @@ export const RELEVES_FIELDS = {
   VALIDE_CDL: "fldtuKLy9PpZs2IEt",
   PASSAGES: "fldUdD4NNRIwmXtu9",
   SAISI_PAR: "fld0ZGijbCPyD49xc",
+  // Correction par l'administratrice dans l'application (champs créés le 08/12/2026).
+  HISTORIQUE_CORRECTIONS: "fldPR3uEHCPzqXWYm",
+  CORRIGE_LE: "fldgbRrzGCZOfK3aX",
 } as const;
 
 // Commentaires d'analyse signés (table créée le 08/12/2026).
