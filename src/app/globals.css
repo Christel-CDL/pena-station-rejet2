@@ -69,3 +69,36 @@ table.conformite { border-collapse: collapse; width: 100%; min-width: 760px; fon
 .journal li { display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid #e4e6e1; font-size: 0.9rem; }
 .journal-date { color: #3f4540; }
 .etiquette { margin-left: 6px; font-size: 0.75rem; border: 1px solid #C2410C; color: #8a3a0c; border-radius: 10px; padding: 1px 7px; }
+
+/* ---- Passages ---- */
+.titre-page { font-size: 1.2rem; margin: 0 0 12px; }
+.etapes { margin: 0; padding-left: 20px; font-size: 0.92rem; }
+.etapes li { margin: 4px 0; }
+.etapes em { color: #3f4540; }
+.barre-mois { display: flex; align-items: center; gap: 12px; }
+.barre-mois h2 { margin: 0; text-transform: capitalize; min-width: 160px; text-align: center; }
+.bouton-secondaire { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid #9aa39d; border-radius: 6px; background: #fff; color: var(--texte); text-decoration: none; cursor: pointer; }
+table.calendrier { border-collapse: collapse; width: 100%; min-width: 620px; table-layout: fixed; }
+.calendrier th { font-size: 0.8rem; color: #3f4540; padding: 4px; }
+.calendrier td { border: 1px solid #e4e6e1; height: 78px; vertical-align: top; padding: 4px; }
+.calendrier td.hors-mois { background: #f7f8f5; color: #8a908b; }
+.calendrier td.aujourdhui { outline: 2px solid var(--accent); outline-offset: -2px; }
+.num-jour { display: block; font-size: 0.8rem; }
+.puce { display: inline-block; font-size: 0.75rem; border-radius: 10px; padding: 1px 7px; margin: 2px 4px 0 0; border: 1px solid; }
+.st-prevu { border-color: #0b5e5a; color: #0b5e5a; background: #fff; }
+.st-realise { border-color: #1F8A4C; color: #fff; background: #1F8A4C; }
+.st-non { border-color: #C2410C; color: #fff; background: #C2410C; }
+.st-annule { border-color: #8a908b; color: #3f4540; background: #eef0ec; text-decoration: line-through; }
+.formulaire { display: grid; gap: 12px; }
+.formulaire label { display: grid; gap: 4px; font-size: 0.92rem; }
+.formulaire input, .formulaire select, .formulaire textarea { font: inherit; padding: 8px; border: 1px solid #9aa39d; border-radius: 6px; min-height: 44px; }
+.formulaire fieldset { border: 0; padding: 0; margin: 0; }
+.formulaire legend { font-size: 0.92rem; margin-bottom: 4px; }
+.choix { display: flex; gap: 8px; flex-wrap: wrap; }
+.choix-option { display: inline-flex !important; grid-auto-flow: column; align-items: center; gap: 6px !important; min-height: 44px; padding: 0 12px; border: 1px solid #9aa39d; border-radius: 6px; }
+.choix-option input { min-height: auto; }
+.bouton:disabled { opacity: 0.6; }
+button.bouton { border: 0; cursor: pointer; }
+.message-erreur { color: #8a3a0c; margin: 0; }
+.message-ok { color: #1F8A4C; margin: 0; }
+.formulaire-carte { max-width: 640px; }

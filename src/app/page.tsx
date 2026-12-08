@@ -9,6 +9,9 @@ import { concentration, dateCourte, dateLongue, flux, nombre, pourcent } from "@
 import { EnTete } from "@/components/EnTete";
 import { Legende, Voyant } from "@/components/Voyant";
 import { GraphiqueSerie } from "@/components/GraphiqueSerie";
+import { lirePassages } from "@/lib/airtable/passages";
+import { listerUtilisateurs } from "@/lib/airtable/utilisateurs";
+import { maintenantParis, prochainPassage, statutAffiche, type Passage } from "@/lib/passages-regles";
 
 const estMetal = (l: Ligne) => l.parametre.famille === "Métaux";
 
@@ -42,9 +45,12 @@ export default async function VueEnsemblePage({
   const peutValider = can(utilisateur.role, "valider_prelevement");
   const apercu = peutValider && sp.apercu === "1";
 
-  let vue;
+  let vue, passages: Passage[], noms: Map<string, string>;
   try {
-    vue = construireVueEnsemble(await lireMesures(), referentiel, apercu);
+    const [mesures, ps, us] = await Promise.all([lireMesures(), lirePassages(), listerUtilisateurs()]);
+    vue = construireVueEnsemble(mesures, referentiel, apercu);
+    passages = ps;
+    noms = new Map(us.map((u) => [u.id, u.nom]));
   } catch (e) {
     console.error("[vue-ensemble] lecture Airtable impossible :", e instanceof Error ? e.message : "erreur inconnue");
     return (
@@ -56,6 +62,12 @@ export default async function VueEnsemblePage({
   }
 
   const { analyse, volume, lignes } = vue;
+  const maintenant = maintenantParis();
+  const prochain = prochainPassage(passages, maintenant);
+  const nomsDe = (p: Passage) => p.intervenantIds.map((id) => noms.get(id) ?? "Compte retiré").join(", ") || "—";
+  // Passages autour d'aujourd'hui : les trois derniers et les trois suivants.
+  const tries = [...passages].sort((a, b) => a.date.localeCompare(b.date));
+  const recents = [...tries.filter((p) => p.date < maintenant.date).slice(-3), ...tries.filter((p) => p.date >= maintenant.date).slice(0, 3)];
   const parametresUrl: Record<string, string> = apercu ? { apercu: "1" } : {};
   const ref = typeof sp.ref === "string" ? sp.ref : undefined;
   const lienApercu = (actif: boolean) => `?${new URLSearchParams({ ...(ref ? { ref } : {}), ...(actif ? { apercu: "1" } : {}) })}`;
@@ -122,8 +134,17 @@ export default async function VueEnsemblePage({
               </section>
               <section className="carte">
                 <h2>Prochain passage SOLREM</h2>
-                <p className="chiffre">À planifier</p>
-                <p className="note">Le planning des passages arrive avec l&apos;écran Passages (table PASSAGES à créer).</p>
+                {prochain ? (
+                  <>
+                    <p className="chiffre">{dateLongue(prochain.date)}{prochain.creneau && ` · ${prochain.creneau.toLowerCase()}`}</p>
+                    <p className="note">{nomsDe(prochain)}{prochain.motif && ` · ${prochain.motif}`}</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="chiffre">Aucun prévu</p>
+                    <p className="note"><Link href="/passages">Planning des passages</Link></p>
+                  </>
+                )}
               </section>
             </div>
 
@@ -276,6 +297,31 @@ export default async function VueEnsemblePage({
             </div>
           </>
         )}
+
+        <section className="carte" aria-labelledby="t-passages">
+          <h2 id="t-passages">Passages</h2>
+          {recents.length === 0 ? (
+            <p className="vide">Aucun passage enregistré.</p>
+          ) : (
+            <div className="defilement" tabIndex={0} role="region" aria-label="Passages récents et à venir">
+              <table className="conformite">
+                <thead><tr><th scope="col">Date</th><th scope="col">Créneau</th><th scope="col">Intervenant</th><th scope="col">Motif</th><th scope="col">Statut</th></tr></thead>
+                <tbody>
+                  {recents.map((p) => (
+                    <tr key={p.id}>
+                      <th scope="row">{dateCourte(p.date)}</th>
+                      <td>{p.creneau || "—"}</td>
+                      <td>{nomsDe(p)}</td>
+                      <td>{p.motif || "—"}</td>
+                      <td>{statutAffiche(p, maintenant)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="note">Un passage prévu sans saisie à 18 h s&apos;affiche « Non réalisé ». <Link href="/passages">Voir le planning</Link></p>
+        </section>
       </main>
     </>
   );

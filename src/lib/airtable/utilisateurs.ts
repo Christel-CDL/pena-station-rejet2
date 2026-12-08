@@ -18,3 +18,9 @@ export async function findUtilisateurByEmail(email: string) {
   }
   return null;
 }
+
+/** Tous les comptes valides de la table UTILISATEURS (pour les listes d'intervenants). */
+export async function listerUtilisateurs() {
+  const enregistrements = await listRecords(TABLES.UTILISATEURS);
+  return enregistrements.map((r) => versUtilisateur(r.id, r.fields)).filter((u) => u !== null);
+}
