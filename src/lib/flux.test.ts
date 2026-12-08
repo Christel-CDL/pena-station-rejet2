@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import { construireFlux, regrouper } from "./flux";
+import type { DonneesMesures } from "./airtable/mesures";
+import type { Prelevement } from "./airtable/mesures-regles";
+
+const S = "Sortie résine (eaux traitées)";
+const prel = (id: string, date: string, debit: number | null, devenir: Prelevement["devenir"], extra: Partial<Prelevement> = {}): Prelevement => ({
+  id, nom: id, date, rejet: "Rejet 2", point: S, type: "Ponctuel", cadre: "", laboratoire: "Eurofins Saverne",
+  numeroRapport: "", debitM3h: debit, volume24h: null, observations: "", valide: true, devenir, ...extra,
+});
+const res = (prelevementId: string, parametreId: string, valeur: number | null, lq: number | null = null) => ({
+  id: `${prelevementId}-${parametreId}`, prelevementId, parametreId,
+  mesure: { valeur, inferieurLQ: valeur === null, lq, unite: "mg/L", valeurRapportee: "" },
+});
+const seuil = (parametreId: string, referentiel: "VLE au 01/01/2027" | "Proposition Antea vA", concMax: number, fluxMax: number | null) => ({
+  parametreId, referentiel, seuil: { concMax, concMin: null, fluxMax, unite: "mg/L", source: "AP", statut: "" },
+});
+
+const d: DonneesMesures = {
+  prelevements: [
+    prel("s17", "2026-11-17", 10, "Recirculé vers le bassin"), prel("s18", "2026-11-18", 10, "Recirculé vers le bassin"),
+    prel("s24", "2026-11-24", 20, "À confirmer"), prel("s25", "2026-11-25", 25, "Rejeté au milieu"),
+    prel("s26", "2026-11-26", 25, "Rejeté au milieu", { volume24h: 300 }),
+    prel("nv", "2026-11-27", 25, "Rejeté au milieu", { valide: false }),
+  ],
+  resultats: [
+    res("s17", "cu", 0.06), res("s18", "cu", 0.05), res("s24", "cu", 0.0256), res("s24", "zn", 0.03),
+    res("s25", "cu", 0.0362), res("s25", "zn", 0.045), res("s25", "ni", null, 0.004), res("s25", "ph", 7.2),
+    res("s26", "cu", 0.03), res("nv", "cu", 1),
+  ],
+  parametres: [
+    { id: "cu", nom: "Cuivre", symbole: "Cu", unite: "mg/L", famille: "Métaux", suiviArrete: true },
+    { id: "zn", nom: "Zinc", symbole: "Zn", unite: "mg/L", famille: "Métaux", suiviArrete: true },
+    { id: "ni", nom: "Nickel", symbole: "Ni", unite: "mg/L", famille: "Métaux", suiviArrete: true },
+    { id: "ph", nom: "pH", symbole: "pH", unite: "unité pH", famille: "Physico-chimie", suiviArrete: true },
+  ],
+  seuils: [seuil("cu", "VLE au 01/01/2027", 0.011, 11), seuil("zn", "VLE au 01/01/2027", 0.085, 86), seuil("ni", "VLE au 01/01/2027", 0.044, 44), seuil("cu", "Proposition Antea vA", 0.06, null)],
+  journal: [],
+};
+
+describe("flux", () => {
+  const f = construireFlux(d, "VLE au 01/01/2027", false);
+  const ligne = (id: string) => f.lignes.find((l) => l.prelevement.id === id)!;
+
+  it("exemple de contrôle du 25/11 (docs/regles-calcul.md)", () => {
+    const cu = ligne("s25").cellules.get("cu")!;
+    expect(cu.flux).toEqual({ type: "valeur", gj: expect.closeTo(21.72, 2) });
+    expect(cu.etat).toBe("non_conforme");
+    expect(ligne("s25").cellules.get("zn")?.etat).toBe("conforme");
+    expect(ligne("s25").debitMax?.m3h).toBeCloseTo(12.66, 1);
+    expect(ligne("s25").debitMax?.parametre).toBe("Cuivre");
+  });
+
+  it("< LQ : flux majorant avec la LQ, jamais 0", () => {
+    expect(ligne("s25").cellules.get("ni")).toMatchObject({ flux: { type: "inferieur", gj: expect.closeTo(2.4, 5) }, etat: "conforme" });
+  });
+
+  it("eaux recirculées : pas de rejet, ni conformité ni débit conseillé", () => {
+    expect(ligne("s17").cellules.get("cu")).toEqual({ flux: { type: "pas_de_rejet" }, etat: "pas_de_rejet", pourcent: null });
+    expect(ligne("s17").debitMax).toBeNull();
+    expect(ligne("s17").recircule).toBe(true);
+  });
+
+  it("à confirmer : calculé comme rejeté, et signalé", () => {
+    expect(ligne("s24").aConfirmer).toBe(true);
+    expect(ligne("s24").cellules.get("cu")?.etat).toBe("non_conforme");
+    expect(ligne("s25").aConfirmer).toBe(false);
+  });
+
+  it("volume mesuré sur 24 h prioritaire sur débit × 24 h", () => {
+    expect(ligne("s26").volume).toEqual({ m3: 300, methode: "mesure_24h" });
+    expect(ligne("s25").volume).toEqual({ m3: 600, methode: "debit_x_24h" });
+    expect(ligne("s26").cellules.get("cu")?.pourcent).toBeCloseTo(81.8, 1);
+  });
+
+  it("colonnes : paramètres avec VLE flux seulement ; validés seulement", () => {
+    expect(f.colonnes.map((c) => c.parametre.id)).toEqual(["cu", "zn", "ni"]);
+    expect(f.lignes.map((l) => l.prelevement.id)).not.toContain("nv");
+    expect(f.nonValides).toBe(1);
+  });
+
+  it("Antea sans VLE flux : aucune colonne", () => {
+    expect(construireFlux(d, "Proposition Antea vA", false).colonnes).toEqual([]);
+  });
+
+  it("regroupement des recirculations consécutives", () => {
+    expect(regrouper(f.lignes).map((g) => (g.type === "recircule" ? g.lignes.length : g.ligne.libelle))).toEqual([2, "24/11", "25/11", "26/11"]);
+  });
+});

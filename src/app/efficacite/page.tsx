@@ -40,10 +40,17 @@ function graphiqueEntreeSortie(e: Efficacite, parametreId: string) {
     libelle: `${COURT[s.referentiel]} · ${nombre(s.concMax * echelleSeuil)}`,
     ...STYLE_REPERE[s.referentiel],
   }));
-  // Un seuil très au-dessus des mesures écraserait le graphique : il est écrit sous le graphique, hors échelle.
+  // Un seuil très au-dessus des mesures (plus de 3 fois la plus forte) écraserait le graphique : il est écrit dessous, hors échelle.
   const maxDonnees = Math.max(0, ...lignes.flatMap((l) => [l.entree ?? 0, l.sortie ?? 0]));
-  const dansEchelle = reperes.filter((r) => maxDonnees === 0 || r.valeur <= 1.5 * maxDonnees);
-  const horsEchelle = reperes.filter((r) => !dansEchelle.includes(r));
+  // Seuils de même valeur (ex. MES 35 mg/L dans les trois référentiels) : une seule ligne, libellés réunis.
+  const fusionnes: Repere[] = [];
+  for (const r of reperes) {
+    const meme = fusionnes.find((f) => f.valeur === r.valeur);
+    if (meme) meme.libelle = `${meme.libelle.split(" · ")[0]}, ${r.libelle}`;
+    else fusionnes.push({ ...r });
+  }
+  const dansEchelle = fusionnes.filter((r) => maxDonnees === 0 || r.valeur <= 3 * maxDonnees);
+  const horsEchelle = fusionnes.filter((r) => !dansEchelle.includes(r));
   return { p, lignes, reperes: dansEchelle, horsEchelle, unite };
 }
 
@@ -151,7 +158,7 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
                   {es.horsEchelle.length > 0 && (
                     <p className="carte-note">Hors échelle (très au-dessus des mesures) : {es.horsEchelle.map((r) => `${r.libelle}${es.unite ? ` ${es.unite}` : ""}`).join(" ; ")}.</p>
                   )}
-                  {[...es.reperes, ...es.horsEchelle].some((r) => r.libelle.startsWith("Antea")) && <p className="carte-note">Antea vA : proposition non validée, affichée pour comparaison.</p>}
+                  {[...es.reperes, ...es.horsEchelle].some((r) => r.libelle.includes("Antea")) && <p className="carte-note">Antea vA : proposition non validée, affichée pour comparaison.</p>}
                 </section>
               )}
             </div>
@@ -169,14 +176,33 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
                     </tr>
                   </thead>
                   <tbody>
-                    {e.paliers.map((pa) => (
+                    {e.paliers.map((pa, i) => (
                       <tr key={String(pa.debitM3h)}>
                         <th scope="row">{pa.debitM3h === null ? "Débit non renseigné" : `${nombre(pa.debitM3h)} m³/h`}</th>
                         <td>{pa.paires.map((x) => x.libelle).join(" · ")}</td>
                         {e.parametres.map((p) => (
                           <td key={p.id}>{pa.paires.map((x) => texteAbattement(x.mesures.get(p.id)?.abattement)).join(" · ")}</td>
                         ))}
-                        <td className="contexte">{pa.contexte.join(". ")}</td>
+                        <td className="contexte">
+                          {pa.contexte.length === 0 ? "—" : (
+                            <>
+                              <span>{pa.contexte[0]}</span>
+                              {pa.contexte.length > 1 && (
+                                <>
+                                  {" "}
+                                  <button type="button" className="lien-contexte" popoverTarget={`ctx-${i}`}>
+                                    Détail ({pa.contexte.length})
+                                  </button>
+                                  <div id={`ctx-${i}`} popover="auto" className="fenetre-contexte" role="dialog" aria-label={`Contexte du palier ${pa.debitM3h === null ? "sans débit" : `${nombre(pa.debitM3h)} m³/h`}`}>
+                                    <h3>Contexte · {pa.debitM3h === null ? "débit non renseigné" : `${nombre(pa.debitM3h)} m³/h`}</h3>
+                                    <ul>{pa.contexte.map((c) => <li key={c}>{c}</li>)}</ul>
+                                    <button type="button" className="bouton-secondaire" popoverTarget={`ctx-${i}`} popoverTargetAction="hide">Fermer</button>
+                                  </div>
+                                </>
+                              )}
+                            </>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
