@@ -40,11 +40,11 @@ Le dépôt de rapport est ouvert au pilotage (validé par Christel Lacome le 08/
 
 ## 4. Points à valider
 
-1. **Table UTILISATEURS** dans la base `appn5Gtbi8ZiiSiLX` : à créer (champs : nom, e-mail, rôle, statut Actif/Suspendu, fin d'accès, organisation). Je ne la crée pas sans votre accord écrit.
+1. **Table UTILISATEURS** créée le 08/12/2026 dans la base `appn5Gtbi8ZiiSiLX` (identifiant `tbl71ipJDEZ6IjBHJ`). Champs : E-mail (principal), Nom, Organisation, Rôle, Statut (Actif / Suspendu), Fin d'accès. Table vide. Unicité de l'e-mail à vérifier dans le code : Airtable ne l'impose pas. Le stub `findUtilisateurByEmail` n'est pas encore branché.
 2. **Dépôt `pena-suivi-app`** : désormais privé. Ma session n'y a qu'un accès de lecture (clone réalisé avant le passage en privé) ; à réattacher si je dois le lire à nouveau.
 3. **Déploiement** : à faire par Christel dans hPanel, après la première publication de l'image (`main` → GitHub Actions). Variables à renseigner : `STATION_*` (voir le fichier compose).
 4. **Limitation des tentatives de connexion** : non implémentée en phase 0 (la suite de `pena-suivi-app` ne la documente pas). À décider.
-5. **Hébergement** : VPS Hostinger, sous-domaine `station-pena` (validé le 08/12/2026).
+5. **Hébergement** : VPS Hostinger, sous-domaine `station-pena` (validé le 08/12/2026). Test ultérieur sur Hostinger Web Apps (plan Business, connecté à GitHub) si l'intérêt se confirme : Next.js 16 et les variables d'environnement à vérifier avant tout transfert.
 
 ## 5. Mise en route locale
 
