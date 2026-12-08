@@ -4,6 +4,7 @@ import { PASSAGES_FIELDS as P, RELEVES_FIELDS as R, TABLE_PASSAGES, TABLES_MESUR
 import type { Utilisateur } from "./utilisateurs-regles";
 import { versReleve, type Releve } from "./releves-regles";
 import { libellePassage } from "@/lib/passages-regles";
+import { historiqueComplete, versReleveCorrigeable, type Correction, type ReleveCorrigeable } from "@/lib/correction-saisie";
 import { creneauDepuisHeure, libelleReleve, organismeDepuis, type CleMesure, type RepereReleve, type Saisie } from "@/lib/saisie-regles";
 
 const CHAMP_MESURE: Record<CleMesure, string> = {
@@ -91,4 +92,25 @@ export async function enregistrerSaisie(s: Saisie, saisisseur: Utilisateur, inte
     console.error("[saisie] relevé enregistré, passage non mis à jour :", e instanceof Error ? e.message : "erreur inconnue");
     return { passageMisAJour: false };
   }
+}
+
+/** Relevés avec les champs utiles à la correction (organisme, origine, échantillons, historique). */
+export async function lireRelevesCorrigeables(): Promise<ReleveCorrigeable[]> {
+  const enregistrements = await listRecords(TABLES_MESURE.RELEVES);
+  return enregistrements.map((e) => versReleveCorrigeable(e.id, e.fields)).filter((r): r is ReleveCorrigeable => r !== null);
+}
+
+/**
+ * Applique la correction de l'administratrice : valeurs corrigées, libellé recalculé si la date ou l'heure change,
+ * ligne ajoutée à l'historique (jamais réécrit), date de correction. L'auteur et le compte qui a saisi restent inchangés.
+ */
+export async function appliquerCorrection(avant: ReleveCorrigeable, c: Correction, ligne: string, aujourdhui: string): Promise<void> {
+  const date = typeof c.champs[R.DATE] === "string" ? (c.champs[R.DATE] as string) : avant.date;
+  const heure = typeof c.champs[R.HEURE] === "string" ? (c.champs[R.HEURE] as string) : avant.heure;
+  await updateRecord(TABLES_MESURE.RELEVES, avant.id, {
+    ...c.champs,
+    ...(date !== avant.date || heure !== avant.heure ? { [R.NOM]: libelleReleve(date, heure) } : {}),
+    [R.HISTORIQUE_CORRECTIONS]: historiqueComplete(avant.historique, ligne),
+    [R.CORRIGE_LE]: aujourdhui,
+  });
 }
