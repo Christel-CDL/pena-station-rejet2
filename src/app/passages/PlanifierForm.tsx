@@ -15,7 +15,7 @@ export function PlanifierForm({
 }) {
   const [etat, action, enCours] = useActionState<EtatPlanification, FormData>(planifierPassage, { statut: "repos" });
   if (intervenants.length === 0) {
-    return <p className="vide">Aucun intervenant possible : ajoutez le compte SOLREM (rôle « prestataire ») dans la table UTILISATEURS.</p>;
+    return <p className="vide">Aucun intervenant possible : ajoutez le compte de l&apos;intervenant (rôle « prestataire », organisation SOLREM ou PENA Métaux) dans la table UTILISATEURS.</p>;
   }
   return (
     <form action={action} className="formulaire">

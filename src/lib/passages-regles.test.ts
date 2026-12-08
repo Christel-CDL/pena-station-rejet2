@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   grilleMois,
   intervenantsPossibles,
+  intervenantsPour,
   libellePassage,
+  organisationCourte,
+  peutAnnuler,
   maintenantParis,
   moisDepuisParametre,
   moisVoisin,
@@ -67,6 +70,19 @@ describe("intervenants", () => {
   const u = (id: string, role: Utilisateur["role"], actif = true): Utilisateur => ({ id, nom: id, email: `${id}@x`, organisation: "", role, actif, finAcces: null });
   it("prestataires et administratrice actifs seulement", () => {
     expect(intervenantsPossibles([u("b", "prestataire"), u("a", "admin"), u("c", "pilotage"), u("d", "prestataire", false)]).map((x) => x.id)).toEqual(["a", "b"]);
+  });
+  it("pilotage : planifie et annule pour le personnel PENA seulement", () => {
+    const pena = { ...u("p", "prestataire"), organisation: "PENA Métaux" };
+    const solrem = { ...u("s", "prestataire"), organisation: "SOLREM" };
+    const tous = [pena, solrem, u("a", "admin")];
+    expect(intervenantsPour("pilotage", tous).map((x) => x.id)).toEqual(["p"]);
+    expect(intervenantsPour("prestataire", tous).map((x) => x.id)).toEqual(["a", "p", "s"]);
+    expect(peutAnnuler("pilotage", { intervenantIds: ["p"] }, tous)).toBe(true);
+    expect(peutAnnuler("pilotage", { intervenantIds: ["s"] }, tous)).toBe(false);
+    expect(peutAnnuler("pilotage", { intervenantIds: [] }, tous)).toBe(false);
+    expect(peutAnnuler("admin", { intervenantIds: ["s"] }, tous)).toBe(true);
+    expect(organisationCourte("PENA Métaux")).toBe("PENA");
+    expect(organisationCourte("SOLREM")).toBe("SOLREM");
   });
 });
 

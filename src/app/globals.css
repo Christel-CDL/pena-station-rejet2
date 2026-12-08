@@ -154,3 +154,7 @@ table.resultats th[scope="row"] { white-space: nowrap; }
 /* Flux */
 .cellule-voyant { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 tr.ligne-recirculee td, tr.ligne-recirculee th { background: #eef0ec; color: #3f4540; }
+
+/* Passages : attribution visible dans le calendrier */
+.puce-passage { display: block; }
+.puce-passage .attribue { display: block; font-weight: 600; }

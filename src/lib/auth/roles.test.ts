@@ -18,6 +18,8 @@ describe("matrice des rôles (PASSATION § 3)", () => {
     expect(can("pilotage", "consulter_contrat")).toBe(true);
     expect(can("pilotage", "exporter")).toBe(true);
     expect(can("pilotage", "deposer_rapport")).toBe(true);
+    expect(can("pilotage", "planifier_passage")).toBe(true);
+    expect(can("pilotage", "saisir_passage")).toBe(false);
     expect(can("pilotage", "valider_prelevement")).toBe(false);
     expect(can("pilotage", "corriger_saisie")).toBe(false);
     expect(can("pilotage", "gerer_comptes")).toBe(false);

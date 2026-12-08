@@ -32,7 +32,7 @@ Pile alignée sur `pena-suivi-app` (décision du 08/12/2026) : Next.js 16 (App R
 
 - Clé Airtable (`AIRTABLE_PAT`) et secrets uniquement côté serveur, dans des variables d'environnement, jamais commités.
 - Le cookie de session ne contient que l'e-mail ; rôle, statut et fin d'accès sont relus dans Airtable à chaque requête (`getCurrentUser`). Les droits sont revérifiés dans chaque Server Action, jamais seulement masqués dans l'interface.
-- Rôles : admin, pilotage, prestataire (SOLREM), lecture (`src/lib/auth/roles.ts`). Le prestataire saisit les passages et consulte les suivis, sans Contrat ni exports.
+- Rôles : admin, pilotage, prestataire, lecture (`src/lib/auth/roles.ts`). Le prestataire (SOLREM, ou personnel PENA dédié à la surveillance avec l'organisation « PENA Métaux ») saisit ses passages et consulte les suivis, sans Contrat ni exports. Le pilotage dépose des rapports et planifie les passages du personnel PENA seulement (décision du 08/12/2026).
 - Données confidentielles (RGPD) : pas de téléphone ni d'e-mail en dur, pas de données personnelles dans les logs (seulement le type d'erreur).
 - L'app propose un débit, elle ne commande pas les pompes.
 
