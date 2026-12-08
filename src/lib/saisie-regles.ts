@@ -2,7 +2,7 @@
 // Tout vient du formulaire : rien n'est supposé, chaque valeur est bornée et contrôlée côté serveur.
 import { MOTIFS, type Motif, type Passage } from "@/lib/passages-regles";
 
-export const ETATS_REJET = ["Rejet ouvert", "Recirculation"] as const;
+export const ETATS_REJET = ["Rejet ouvert", "Recirculation", "Pas de rejet"] as const;
 export type EtatRejet = (typeof ETATS_REJET)[number];
 
 /** Retard de saisie admis (jours) : un passage oublié peut être saisi le lendemain, pas un mois après. */
@@ -156,6 +156,7 @@ export function alertesTerrain(phSortie: number | null | undefined, etat: string
   if (etat === "Rejet ouvert") {
     return ["pH sortie hors de la plage 5,5 – 8,5 avec le rejet ouvert : passer en recirculation et prévenir l'administratrice."];
   }
+  if (etat === "Pas de rejet") return ["pH sortie hors de la plage 5,5 – 8,5 : ne pas ouvrir le rejet avant retour dans la plage."];
   return ["pH sortie hors de la plage 5,5 – 8,5 : maintenir la recirculation."];
 }
 
