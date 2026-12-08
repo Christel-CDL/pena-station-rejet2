@@ -14,12 +14,14 @@ function getTransport() {
   });
 }
 
-export async function sendMagicLinkEmail(to: string, loginUrl: string) {
+/** Renvoie le nombre de destinataires acceptés et refusés par le serveur SMTP (sans les adresses). */
+export async function sendMagicLinkEmail(to: string, loginUrl: string): Promise<{ accepte: number; refuse: number }> {
   const from = process.env.SMTP_FROM || process.env.SMTP_USER;
-  await getTransport().sendMail({
+  const info = await getTransport().sendMail({
     from,
     to,
     subject: "Votre lien de connexion — Station du rejet 2",
     text: `Bonjour,\n\nVoici votre lien de connexion à l'application Station du rejet 2 (valable 15 minutes) :\n${loginUrl}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.`,
   });
+  return { accepte: info.accepted.length, refuse: info.rejected.length };
 }

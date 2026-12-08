@@ -15,16 +15,21 @@ export async function demanderLienConnexion(_prev: EtatLien, formData: FormData)
   if (!email || !email.includes("@")) {
     return { status: "error", message: "Merci de saisir une adresse e-mail valide." };
   }
+  // Traces de diagnostic sans donnée personnelle : ni adresse, ni nom, ni contenu de réponse.
+  console.info("[connexion] demande de lien reçue");
   try {
     const user = await findUtilisateurByEmail(email);
+    console.info(`[connexion] compte reconnu : ${user ? "oui" : "non"}${user && !user.actif ? " (inactif)" : ""}`);
     if (user && user.actif) {
       const token = await createMagicLinkToken(user.email);
       const baseUrl = process.env.APP_URL || "http://localhost:3000";
-      await sendMagicLinkEmail(user.email, `${baseUrl}/api/auth/callback?token=${encodeURIComponent(token)}`);
+      const resultat = await sendMagicLinkEmail(user.email, `${baseUrl}/api/auth/callback?token=${encodeURIComponent(token)}`);
+      console.info(`[connexion] SMTP : ${resultat.accepte} acceptée(s), ${resultat.refuse} refusée(s)`);
     }
   } catch (err) {
-    // Journal sans donnée personnelle : seulement le type d'erreur.
-    console.error("Échec d'envoi du lien magique :", err instanceof Error ? err.name : "inconnu");
+    // Journal sans donnée personnelle : type et message d'erreur technique uniquement.
+    const message = err instanceof Error ? `${err.name} : ${err.message}` : "inconnu";
+    console.error("[connexion] échec :", message.replace(/[^\s@]+@[^\s@]+/g, "[adresse]"));
     return { status: "error", message: "Une erreur est survenue. Réessayez dans un instant." };
   }
   return {
