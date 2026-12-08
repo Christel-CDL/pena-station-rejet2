@@ -70,6 +70,7 @@ describe("validation", () => {
     expect(validerSaisie({ ...base, date: "2026-12-03", passage: "imprevu", motif: "Point sur site" }, ctx).ok).toBe(true);
     expect(validerSaisie({ ...base, heure: "25:00" }, ctx).ok).toBe(false);
     expect(validerSaisie({ ...base, etat: "" }, ctx).ok).toBe(false);
+    expect(validerSaisie({ ...base, etat: "Pas de rejet" }, ctx).ok).toBe(true);
   });
   it("bornes physiques et texte non numérique", () => {
     const v = validerSaisie({ ...base, phEntree: "15", debit: "abc" }, ctx);
@@ -91,6 +92,7 @@ describe("contrôles terrain", () => {
     expect(alertesTerrain(5.5, "Rejet ouvert")).toEqual([]);
     expect(alertesTerrain(9, "Rejet ouvert")[0]).toMatch(/passer en recirculation/);
     expect(alertesTerrain(4, "Recirculation")[0]).toMatch(/maintenir la recirculation/);
+    expect(alertesTerrain(9, "Pas de rejet")[0]).toMatch(/ne pas ouvrir le rejet/);
     expect(alertesTerrain(null, "Rejet ouvert")).toEqual([]);
   });
 });

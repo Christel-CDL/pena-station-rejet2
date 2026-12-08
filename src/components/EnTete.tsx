@@ -8,7 +8,7 @@ import { REFERENTIELS, cleDuReferentiel, type Referentiel } from "@/lib/conformi
 // Onglets de la maquette Main.dc.html. Seuls les écrans livrés sont des liens.
 const ONGLETS: { libelle: string; href?: string }[] = [
   { libelle: "Vue d'ensemble", href: "/" },
-  { libelle: "Résultats" },
+  { libelle: "Résultats", href: "/resultats" },
   { libelle: "Efficacité" },
   { libelle: "Flux" },
   { libelle: "Exploitation" },

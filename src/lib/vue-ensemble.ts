@@ -27,7 +27,7 @@ const ORDRE = [
   "Cuivre", "Zinc", "Plomb", "Nickel", "Cadmium", "Chrome total", "Chrome hexavalent", "Mercure",
   "Arsenic", "Manganèse", "Étain", "Fer + Aluminium", "Cyanures libres", "Conductivité",
 ];
-const rang = (nom: string) => {
+export const rang = (nom: string) => {
   const i = ORDRE.indexOf(nom);
   return i === -1 ? ORDRE.length : i;
 };
@@ -82,7 +82,7 @@ export function libellesParDate(prelevements: Prelevement[]): Map<string, string
   return libelles;
 }
 
-function trierParDate(ps: Prelevement[]): Prelevement[] {
+export function trierParDate(ps: Prelevement[]): Prelevement[] {
   // Même date : ordre du n° de rapport puis du nom, stable d'un affichage à l'autre.
   return [...ps].sort((a, b) => a.date.localeCompare(b.date) || a.numeroRapport.localeCompare(b.numeroRapport) || a.nom.localeCompare(b.nom));
 }
