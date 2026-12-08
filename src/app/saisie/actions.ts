@@ -5,19 +5,58 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { can } from "@/lib/auth/roles";
 import { lirePassages } from "@/lib/airtable/passages";
 import { enregistrerSaisie, lireIndexReleves } from "@/lib/airtable/releves";
-import { maintenantParis } from "@/lib/passages-regles";
-import { CLES_MESURES, alertesTerrain, passagesOuverts, validerSaisie, type Erreur } from "@/lib/saisie-regles";
+import { listerUtilisateurs, type Utilisateur } from "@/lib/airtable/utilisateurs";
+import { ajouterEvenement } from "@/lib/airtable/exploitation";
+import { proposerAuSuivi } from "@/lib/airtable/suivi";
+import { aRemonterAuSuivi, evenementsDeSaisie } from "@/lib/journal-auto";
+import { intervenantsPour, maintenantParis } from "@/lib/passages-regles";
+import {
+  CLES_MESURES,
+  alertesTerrain,
+  etatPrecedent,
+  organismeDepuis,
+  passagesSaisissables,
+  validerSaisie,
+  type Erreur,
+  type Saisie,
+} from "@/lib/saisie-regles";
 
 export type EtatSaisie = {
   statut: "repos" | "ok" | "erreur";
   message?: string;
   erreurs?: Erreur[];
   alertes?: string[];
+  journal?: string[]; // événements ajoutés automatiquement au journal
   valeurs?: Record<string, string>; // pour ne rien perdre de la saisie en cas d'erreur
   envoi?: number; // change à chaque réponse : le formulaire reprend les valeurs renvoyées, ou se vide après réussite
 };
 
-const CHAMPS = ["date", "heure", "etat", "passage", "motif", "echantillons", "refEchantillons", "observations", ...CLES_MESURES];
+const CHAMPS = ["date", "heure", "etat", "passage", "motif", "intervenant", "echantillons", "refEchantillons", "observations", "panne", ...CLES_MESURES];
+
+/**
+ * Recirculation et panne : événement au journal de l'application, puis proposition à l'app de suivi PENA.
+ * Le relevé est déjà enregistré : un échec ici est signalé, il n'annule rien.
+ */
+async function journaliser(s: Saisie, precedent: string | null, organisme: string | null): Promise<string[]> {
+  const notes: string[] = [];
+  for (const ev of evenementsDeSaisie(s, precedent, organisme)) {
+    try {
+      await ajouterEvenement(ev, "créé automatiquement depuis la saisie terrain");
+      notes.push(`« ${ev.titre} » ajouté au journal d'exploitation.`);
+    } catch (e) {
+      console.error("[saisie] événement non ajouté au journal :", e instanceof Error ? e.message : "erreur inconnue");
+      notes.push(`« ${ev.titre} » n'a pas pu être ajouté au journal : prévenez l'administratrice.`);
+      continue;
+    }
+    if (!aRemonterAuSuivi(ev)) continue;
+    try {
+      if ((await proposerAuSuivi(ev)) === "propose") notes.push("Proposé à l'app de suivi PENA (à valider par l'administratrice).");
+    } catch (e) {
+      console.error("[saisie] proposition au suivi impossible :", e instanceof Error ? e.message : "erreur inconnue");
+    }
+  }
+  return notes;
+}
 
 /** Enregistrer une saisie terrain. Droits revérifiés ici, jamais seulement masqués dans l'interface. */
 export async function enregistrerPassage(_prec: EtatSaisie, formData: FormData): Promise<EtatSaisie> {
@@ -26,21 +65,33 @@ export async function enregistrerPassage(_prec: EtatSaisie, formData: FormData):
     return { statut: "erreur", message: "Vous n'avez pas le droit d'enregistrer une saisie terrain." };
   }
   const brut = Object.fromEntries(CHAMPS.map((k) => [k, String(formData.get(k) ?? "")]));
+  const pourAutrui = utilisateur.role === "pilotage";
   let passageMisAJour: boolean;
   let alertes: string[];
+  let saisie: Saisie;
+  let precedent: string | null;
+  let intervenant: Utilisateur | null = null;
   try {
     const aujourdhui = maintenantParis().date;
-    const [passages, releves] = await Promise.all([lirePassages(), lireIndexReleves()]);
-    const ouverts = passagesOuverts(passages, aujourdhui, utilisateur.id, can(utilisateur.role, "corriger_saisie"));
-    const v = validerSaisie(brut, { aujourdhui, ouverts, releves });
+    const [passages, releves, utilisateurs] = await Promise.all([lirePassages(), lireIndexReleves(), listerUtilisateurs()]);
+    const ouverts = passagesSaisissables(passages, aujourdhui, utilisateur, utilisateurs, can(utilisateur.role, "corriger_saisie"));
+    const autorises = intervenantsPour("pilotage", utilisateurs);
+    const v = validerSaisie(brut, { aujourdhui, ouverts, releves, ...(pourAutrui ? { pourAutrui: { intervenantIds: autorises.map((u) => u.id) } } : {}) });
     if (!v.ok) return { statut: "erreur", message: "La saisie n'est pas enregistrée : corrigez les points signalés.", erreurs: v.erreurs, valeurs: brut, envoi: Date.now() };
-    alertes = alertesTerrain(v.valeur.mesures.phSortie, v.valeur.etat);
-    ({ passageMisAJour } = await enregistrerSaisie(v.valeur, utilisateur));
+    saisie = v.valeur;
+    if (pourAutrui) {
+      intervenant = utilisateurs.find((u) => u.id === saisie.intervenantId) ?? null;
+      if (!intervenant) return { statut: "erreur", message: "Intervenant introuvable : la saisie n'est pas enregistrée.", valeurs: brut, envoi: Date.now() };
+    }
+    precedent = etatPrecedent(releves, saisie.date, saisie.heure);
+    alertes = alertesTerrain(saisie.mesures.phSortie, saisie.etat);
+    ({ passageMisAJour } = await enregistrerSaisie(saisie, utilisateur, intervenant));
     console.info("[saisie] relevé enregistré");
   } catch (e) {
     console.error("[saisie] enregistrement impossible :", e instanceof Error ? e.message : "erreur inconnue");
     return { statut: "erreur", message: "Enregistrement impossible pour le moment. Vos valeurs sont conservées : réessayez dans quelques minutes.", valeurs: brut, envoi: Date.now() };
   }
+  const journal = await journaliser(saisie, precedent, organismeDepuis((intervenant ?? utilisateur).organisation));
   refresh();
   return {
     statut: "ok",
@@ -48,6 +99,7 @@ export async function enregistrerPassage(_prec: EtatSaisie, formData: FormData):
       ? "Saisie enregistrée. Le passage est marqué « Réalisé »."
       : "Saisie enregistrée, mais le passage n'a pas pu être marqué « Réalisé ». Prévenez l'administratrice.",
     alertes,
+    journal,
     envoi: Date.now(),
   };
 }

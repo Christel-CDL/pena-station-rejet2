@@ -4,7 +4,7 @@ import { PASSAGES_FIELDS as P, RELEVES_FIELDS as R, TABLE_PASSAGES, TABLES_MESUR
 import type { Utilisateur } from "./utilisateurs-regles";
 import { versReleve, type Releve } from "./releves-regles";
 import { libellePassage } from "@/lib/passages-regles";
-import { creneauDepuisHeure, libelleReleve, organismeDepuis, type CleMesure, type Saisie } from "@/lib/saisie-regles";
+import { creneauDepuisHeure, libelleReleve, organismeDepuis, type CleMesure, type RepereReleve, type Saisie } from "@/lib/saisie-regles";
 
 const CHAMP_MESURE: Record<CleMesure, string> = {
   phEntree: R.PH_ENTREE,
@@ -26,13 +26,16 @@ export async function lireReleves(): Promise<Releve[]> {
   return enregistrements.map((e) => versReleve(e.id, e.fields)).filter((r): r is Releve => r !== null);
 }
 
-/** Dates et index compteur des relevés, pour le contrôle « index croissant ». */
-export async function lireIndexReleves(): Promise<{ date: string; index: number | null }[]> {
+/** Dates, heures, index compteur et état du rejet des relevés (index croissant, début de recirculation). */
+export async function lireIndexReleves(): Promise<RepereReleve[]> {
   const enregistrements = await listRecords(TABLES_MESURE.RELEVES);
+  const texte = (v: unknown) => (typeof v === "string" ? v : v && typeof v === "object" && "name" in v ? String((v as { name: unknown }).name) : "");
   return enregistrements
     .map((e) => ({
       date: typeof e.fields[R.DATE] === "string" ? (e.fields[R.DATE] as string) : "",
+      heure: texte(e.fields[R.HEURE]),
       index: typeof e.fields[R.INDEX_COMPTEUR] === "number" ? (e.fields[R.INDEX_COMPTEUR] as number) : null,
+      etat: texte(e.fields[R.ETAT_REJET]),
     }))
     .filter((r) => r.date !== "");
 }
@@ -43,15 +46,19 @@ export async function lireIndexReleves(): Promise<{ date: string; index: number 
  * Le relevé n'est jamais marqué « Validé CDL » ici : la validation reste à l'administratrice.
  * Renvoie false si le relevé est enregistré mais que la mise à jour du passage a échoué.
  */
-export async function enregistrerSaisie(s: Saisie, auteur: Utilisateur): Promise<{ passageMisAJour: boolean }> {
+export async function enregistrerSaisie(s: Saisie, saisisseur: Utilisateur, intervenant: Utilisateur | null = null): Promise<{ passageMisAJour: boolean }> {
+  // Saisie pour le compte d'autrui (pilotage, fiche papier) : l'auteur des mesures est l'intervenant,
+  // le compte qui saisit reste tracé dans « Saisi par » et dans le libellé de l'auteur.
+  const auteur = intervenant ?? saisisseur;
   const organisme = organismeDepuis(auteur.organisation);
+  const nomAuteur = auteur.nom || "Compte sans nom";
   const champs: Record<string, unknown> = {
     [R.NOM]: libelleReleve(s.date, s.heure),
     [R.DATE]: s.date,
     [R.HEURE]: s.heure,
     [R.ETAT_REJET]: s.etat,
-    [R.AUTEUR]: auteur.nom || "Compte sans nom",
-    [R.SAISI_PAR]: [auteur.id],
+    [R.AUTEUR]: intervenant ? `${nomAuteur} (fiche de terrain saisie par ${saisisseur.nom || "un compte sans nom"})` : nomAuteur,
+    [R.SAISI_PAR]: [saisisseur.id],
     [R.ORIGINE]: "Formulaire",
     ...(organisme ? { [R.ORGANISME]: organisme } : {}),
     ...(s.echantillons ? { [R.ECHANTILLONS]: true } : {}),
