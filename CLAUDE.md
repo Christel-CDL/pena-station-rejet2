@@ -35,7 +35,7 @@ Pile alignée sur `pena-suivi-app` (décision du 08/12/2026) : Next.js 16 (App R
 - Rôles : admin, pilotage, prestataire, lecture (`src/lib/auth/roles.ts`). Le prestataire (SOLREM, ou personnel PENA dédié à la surveillance avec l'organisation « PENA Métaux ») saisit ses passages et consulte les suivis, sans Contrat ni exports. Le pilotage dépose des rapports, planifie les passages du personnel PENA seulement, voit tous les passages et saisit, pour le compte de l'intervenant (SOLREM ou PENA), les relevés remis sur fiche papier et complète le journal d'exploitation (décisions du 08/12/2026).
 - Données confidentielles (RGPD) : pas de téléphone ni d'e-mail en dur, pas de données personnelles dans les logs (seulement le type d'erreur).
 - L'app propose un débit, elle ne commande pas les pompes.
-- Recirculations (début) et pannes : ajoutées au journal d'exploitation, puis proposées à l'app de suivi PENA dans « Entrées à valider » (jamais directement dans son journal), avec le jeton distinct `SUIVI_AIRTABLE_PAT`, sans nom de personne.
+- Recirculations (début) et pannes : ajoutées au journal d'exploitation. Remontée à l'app de suivi PENA **en attente** (décision du 08/12/2026, `REMONTEE_SUIVI_ACTIVE = false` dans `src/lib/airtable/suivi.ts`) ; si elle est réactivée, proposition dans « Entrées à valider » (jamais directement dans son journal), avec le jeton distinct `SUIVI_AIRTABLE_PAT`, sans nom de personne.
 
 ## Points d'attention
 

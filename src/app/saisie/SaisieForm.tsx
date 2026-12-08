@@ -238,7 +238,7 @@ function Champs({
       </section>
 
       <button type="submit" className="bouton bouton-large" disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer le passage"}</button>
-      <p className="aide">Une recirculation (début) ou une panne signalée est ajoutée automatiquement au journal d&apos;exploitation et proposée à l&apos;app de suivi PENA.</p>
+      <p className="aide">Une recirculation (début) ou une panne signalée est ajoutée automatiquement au journal d&apos;exploitation.</p>
       <p><Link href="/passages">Voir le planning des passages</Link></p>
     </form>
   );
