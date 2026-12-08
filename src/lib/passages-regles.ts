@@ -80,6 +80,36 @@ export function intervenantsPossibles(utilisateurs: Utilisateur[]): Utilisateur[
   return utilisateurs.filter((u) => u.actif && (u.role === "prestataire" || u.role === "admin")).sort((a, b) => a.nom.localeCompare(b.nom));
 }
 
+/** Compte du personnel PENA (rôle « prestataire », organisation PENA Métaux). */
+export function estPena(u: Pick<Utilisateur, "organisation">): boolean {
+  return u.organisation.toLowerCase().includes("pena");
+}
+
+/** Organisation en abrégé pour le planning : « SOLREM », « PENA », « CDL ». */
+export function organisationCourte(organisation: string): string {
+  const o = organisation.toLowerCase();
+  if (o.includes("solrem")) return "SOLREM";
+  if (o.includes("pena")) return "PENA";
+  if (o.includes("cdl")) return "CDL";
+  return organisation.trim();
+}
+
+/**
+ * Intervenants qu'un planificateur peut choisir : tous pour l'administratrice et SOLREM ;
+ * le pilotage PENA ne planifie que pour le personnel PENA (décision de C. Lacome, 08/12/2026).
+ */
+export function intervenantsPour(role: string, utilisateurs: Utilisateur[]): Utilisateur[] {
+  const possibles = intervenantsPossibles(utilisateurs);
+  return role === "pilotage" ? possibles.filter((u) => u.role === "prestataire" && estPena(u)) : possibles;
+}
+
+/** Annulation : le pilotage n'annule que les passages dont tous les intervenants sont du personnel PENA. */
+export function peutAnnuler(role: string, passage: Pick<Passage, "intervenantIds">, utilisateurs: Utilisateur[]): boolean {
+  if (role !== "pilotage") return true;
+  const autorises = new Set(intervenantsPour(role, utilisateurs).map((u) => u.id));
+  return passage.intervenantIds.length > 0 && passage.intervenantIds.every((id) => autorises.has(id));
+}
+
 export type Planification = { date: string; creneau: Creneau; motif: Motif; intervenantId: string; observations: string };
 
 /**

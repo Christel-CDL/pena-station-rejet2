@@ -20,7 +20,8 @@ export type Permission = (typeof PERMISSIONS)[number];
 
 const MATRICE: Record<Role, readonly Permission[]> = {
   admin: PERMISSIONS,
-  pilotage: ["consulter_suivis", "consulter_contrat", "exporter", "deposer_rapport"],
+  // Pilotage PENA : planifie les passages de son personnel (restriction appliquée dans passages-regles).
+  pilotage: ["consulter_suivis", "consulter_contrat", "exporter", "deposer_rapport", "planifier_passage"],
   prestataire: ["consulter_suivis", "saisir_passage", "planifier_passage", "deposer_rapport"],
   lecture: ["consulter_suivis"],
 };

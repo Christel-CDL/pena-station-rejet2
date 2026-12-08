@@ -6,8 +6,10 @@ import { listerUtilisateurs } from "@/lib/airtable/utilisateurs";
 import { lirePassages } from "@/lib/airtable/passages";
 import {
   grilleMois,
-  intervenantsPossibles,
+  intervenantsPour,
   maintenantParis,
+  organisationCourte,
+  peutAnnuler,
   moisDepuisParametre,
   moisVoisin,
   statutAffiche,
@@ -44,8 +46,16 @@ export default async function PassagesPage({ searchParams }: { searchParams: Pro
       </>
     );
   }
-  const noms = new Map(utilisateurs.map((u) => [u.id, u.nom]));
-  const intervenants = intervenantsPossibles(utilisateurs).map((u) => ({ id: u.id, nom: u.nom, organisation: u.organisation }));
+  // Intervenant affiché avec son organisation (SOLREM ou personnel PENA), dans le calendrier comme dans la liste.
+  const parId = new Map(utilisateurs.map((u) => [u.id, u]));
+  const attribution = (ids: string[]) =>
+    ids.map((id) => {
+      const u = parId.get(id);
+      if (!u) return "Compte retiré";
+      const org = organisationCourte(u.organisation);
+      return org ? `${u.nom} (${org})` : u.nom;
+    }).join(", ") || "Non attribué";
+  const intervenants = intervenantsPour(utilisateur.role, utilisateurs).map((u) => ({ id: u.id, nom: u.nom, organisation: u.organisation }));
   const duMois = passages
     .filter((p) => p.date.startsWith(prefixe))
     .map((p) => ({ ...p, affiche: statutAffiche(p, maintenant) }))
@@ -62,9 +72,9 @@ export default async function PassagesPage({ searchParams }: { searchParams: Pro
         <section className="carte" aria-labelledby="t-regles">
           <h2 id="t-regles">Fonctionnement</h2>
           <ol className="etapes">
-            <li><strong>Planifier.</strong> SOLREM ou l&apos;administratrice crée le passage : date, créneau, intervenant, motif.</li>
+            <li><strong>Planifier.</strong> SOLREM ou l&apos;administratrice crée le passage : date, créneau, intervenant (SOLREM ou personnel PENA dédié à la surveillance), motif. Le pilotage PENA planifie les passages de son personnel.</li>
             <li><strong>Prévenir.</strong> Rappel la veille à l&apos;intervenant ; alerte si un jour de pluie est prévu sans passage. <em>À venir (envoi des rappels et météo).</em></li>
-            <li><strong>Confirmer sur place.</strong> L&apos;intervenant enregistre ses mesures sur son téléphone : le passage passe « Réalisé ». <em>À venir (saisie mobile).</em></li>
+            <li><strong>Confirmer sur place.</strong> L&apos;intervenant (SOLREM ou PENA) enregistre ses mesures sur son téléphone, onglet « Saisie terrain » : le passage passe « Réalisé ».</li>
             <li><strong>Contrôler.</strong> À 18 h, un passage prévu sans saisie s&apos;affiche « Non réalisé ». <em>L&apos;alerte à PENA et à CDL Expertises est à venir.</em></li>
           </ol>
         </section>
@@ -88,7 +98,10 @@ export default async function PassagesPage({ searchParams }: { searchParams: Pro
                       <td key={j.date} className={`${j.dansLeMois ? "" : "hors-mois"} ${j.date === maintenant.date ? "aujourdhui" : ""}`}>
                         <span className="num-jour">{j.jour}</span>
                         {(parJour.get(j.date) ?? []).map((p) => (
-                          <span key={p.id} className={`puce ${CLASSE_STATUT[p.affiche]}`}>{p.creneau || "—"} · {p.affiche}</span>
+                          <span key={p.id} className={`puce puce-passage ${CLASSE_STATUT[p.affiche]}`}>
+                            {p.creneau || "—"} · {p.affiche}
+                            <span className="attribue">{attribution(p.intervenantIds)}</span>
+                          </span>
                         ))}
                       </td>
                     ))}
@@ -106,18 +119,18 @@ export default async function PassagesPage({ searchParams }: { searchParams: Pro
             ) : (
               <div className="defilement" tabIndex={0} role="region" aria-label="Liste des passages">
                 <table className="conformite">
-                  <thead><tr><th scope="col">Date</th><th scope="col">Créneau</th><th scope="col">Intervenant</th><th scope="col">Motif</th><th scope="col">Statut</th>{peutPlanifier && <th scope="col">Action</th>}</tr></thead>
+                  <thead><tr><th scope="col">Date</th><th scope="col">Créneau</th><th scope="col">Attribué à</th><th scope="col">Motif</th><th scope="col">Statut</th>{peutPlanifier && <th scope="col">Action</th>}</tr></thead>
                   <tbody>
                     {duMois.map((p) => (
                       <tr key={p.id}>
                         <th scope="row">{dateCourte(p.date)}</th>
                         <td>{p.creneau || "—"}</td>
-                        <td>{p.intervenantIds.map((id) => noms.get(id) ?? "Compte retiré").join(", ") || "—"}</td>
+                        <td>{attribution(p.intervenantIds)}</td>
                         <td>{p.motif || "—"}{p.imprevu ? " (imprévu)" : ""}</td>
                         <td><span className={`puce ${CLASSE_STATUT[p.affiche]}`}>{p.affiche}</span></td>
                         {peutPlanifier && (
                           <td>
-                            {p.affiche === "Prévu" && (
+                            {p.affiche === "Prévu" && peutAnnuler(utilisateur.role, p, utilisateurs) && (
                               <form action={annulerPassage}>
                                 <input type="hidden" name="id" value={p.id} />
                                 <button type="submit" className="bouton-secondaire">Annuler</button>

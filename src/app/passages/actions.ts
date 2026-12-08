@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { can } from "@/lib/auth/roles";
 import { listerUtilisateurs } from "@/lib/airtable/utilisateurs";
 import { creerPassage, lirePassages, marquerAnnule } from "@/lib/airtable/passages";
-import { intervenantsPossibles, maintenantParis, validerPlanification } from "@/lib/passages-regles";
+import { intervenantsPour, maintenantParis, peutAnnuler, validerPlanification } from "@/lib/passages-regles";
 
 export type EtatPlanification = { statut: "repos" | "ok" | "erreur"; message?: string };
 
@@ -16,7 +16,7 @@ export async function planifierPassage(_prec: EtatPlanification, formData: FormD
     return { statut: "erreur", message: "Vous n'avez pas le droit de planifier un passage." };
   }
   try {
-    const autorises = intervenantsPossibles(await listerUtilisateurs()).map((u) => u.id);
+    const autorises = intervenantsPour(utilisateur.role, await listerUtilisateurs()).map((u) => u.id);
     const saisie = Object.fromEntries(["date", "creneau", "motif", "intervenant", "observations"].map((k) => [k, String(formData.get(k) ?? "")]));
     const v = validerPlanification(saisie, autorises, maintenantParis().date);
     if (!v.ok) return { statut: "erreur", message: v.erreur };
@@ -36,8 +36,10 @@ export async function annulerPassage(formData: FormData): Promise<void> {
   if (!utilisateur || !can(utilisateur.role, "planifier_passage")) return;
   const id = String(formData.get("id") ?? "");
   try {
-    const passage = (await lirePassages()).find((p) => p.id === id);
+    const [passages, utilisateurs] = await Promise.all([lirePassages(), listerUtilisateurs()]);
+    const passage = passages.find((p) => p.id === id);
     if (!passage || passage.statut !== "Prévu" || passage.date < maintenantParis().date) return;
+    if (!peutAnnuler(utilisateur.role, passage, utilisateurs)) return;
     await marquerAnnule(id);
     console.info("[passages] passage annulé");
   } catch (e) {
