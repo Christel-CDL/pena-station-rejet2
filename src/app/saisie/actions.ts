@@ -9,7 +9,7 @@ import { listerUtilisateurs, type Utilisateur } from "@/lib/airtable/utilisateur
 import { ajouterEvenement } from "@/lib/airtable/exploitation";
 import { proposerAuSuivi } from "@/lib/airtable/suivi";
 import { aRemonterAuSuivi, evenementsDeSaisie } from "@/lib/journal-auto";
-import { intervenantsPour, maintenantParis } from "@/lib/passages-regles";
+import { intervenantsPossibles, maintenantParis } from "@/lib/passages-regles";
 import {
   CLES_MESURES,
   alertesTerrain,
@@ -74,8 +74,8 @@ export async function enregistrerPassage(_prec: EtatSaisie, formData: FormData):
   try {
     const aujourdhui = maintenantParis().date;
     const [passages, releves, utilisateurs] = await Promise.all([lirePassages(), lireIndexReleves(), listerUtilisateurs()]);
-    const ouverts = passagesSaisissables(passages, aujourdhui, utilisateur, utilisateurs, can(utilisateur.role, "corriger_saisie"));
-    const autorises = intervenantsPour("pilotage", utilisateurs);
+    const ouverts = passagesSaisissables(passages, aujourdhui, utilisateur, can(utilisateur.role, "corriger_saisie"));
+    const autorises = intervenantsPossibles(utilisateurs).filter((u) => u.role === "prestataire");
     const v = validerSaisie(brut, { aujourdhui, ouverts, releves, ...(pourAutrui ? { pourAutrui: { intervenantIds: autorises.map((u) => u.id) } } : {}) });
     if (!v.ok) return { statut: "erreur", message: "La saisie n'est pas enregistrée : corrigez les points signalés.", erreurs: v.erreurs, valeurs: brut, envoi: Date.now() };
     saisie = v.valeur;

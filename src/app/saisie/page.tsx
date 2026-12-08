@@ -5,7 +5,7 @@ import { can } from "@/lib/auth/roles";
 import { lirePassages } from "@/lib/airtable/passages";
 import { lireIndexReleves } from "@/lib/airtable/releves";
 import { listerUtilisateurs } from "@/lib/airtable/utilisateurs";
-import { intervenantsPour, libellePassage, maintenantParis, organisationCourte } from "@/lib/passages-regles";
+import { intervenantsPossibles, libellePassage, maintenantParis, organisationCourte } from "@/lib/passages-regles";
 import { RETARD_MAX_JOURS, decalerJours, heureParis, indexPrecedent, passagesSaisissables } from "@/lib/saisie-regles";
 import { dateCourte } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
@@ -37,9 +37,9 @@ export default async function SaisiePage() {
     );
   }
 
-  // Pilotage : saisie, pour le compte du personnel PENA, des relevés remis sur fiche papier.
+  // Pilotage : saisie, pour le compte de l'intervenant (SOLREM ou personnel PENA), des relevés remis sur fiche papier.
   const pourAutrui = utilisateur.role === "pilotage";
-  const ouverts = passagesSaisissables(passages, maintenant.date, utilisateur, utilisateurs, can(utilisateur.role, "corriger_saisie"));
+  const ouverts = passagesSaisissables(passages, maintenant.date, utilisateur, can(utilisateur.role, "corriger_saisie"));
   const nomDe = (id: string | undefined) => utilisateurs.find((u) => u.id === id)?.nom || "intervenant non précisé";
   const duJour = ouverts.find((p) => p.date === maintenant.date);
   const options = ouverts.map((p) => ({
@@ -47,7 +47,7 @@ export default async function SaisiePage() {
     libelle: `${p.date === maintenant.date ? "Aujourd'hui" : dateCourte(p.date)} · ${p.creneau ? p.creneau.toLowerCase() : "créneau non précisé"} · ${p.motif || "motif non précisé"}${pourAutrui ? ` · ${nomDe(p.intervenantIds[0])}` : ""}`,
   }));
   const intervenants = pourAutrui
-    ? intervenantsPour("pilotage", utilisateurs).map((u) => ({ id: u.id, libelle: `${u.nom || "Compte sans nom"} (${organisationCourte(u.organisation)})` }))
+    ? intervenantsPossibles(utilisateurs).filter((u) => u.role === "prestataire").map((u) => ({ id: u.id, libelle: `${u.nom || "Compte sans nom"} (${organisationCourte(u.organisation)})` }))
     : null;
   const dernier = indexPrecedent(releves, maintenant.date);
 
@@ -58,7 +58,7 @@ export default async function SaisiePage() {
         <h1 className="titre-page">Nouveau passage</h1>
         {pourAutrui && (
           <p className="carte-info">
-            <strong>Saisie d&apos;une fiche de terrain</strong> · vous enregistrez les relevés d&apos;un passage du personnel PENA de surveillance.
+            <strong>Saisie d&apos;une fiche de terrain</strong> · vous enregistrez les relevés d&apos;un passage de SOLREM ou du personnel PENA de surveillance.
             Les mesures restent attribuées à la personne qui a fait le passage ; votre compte est tracé comme auteur de la saisie.
           </p>
         )}

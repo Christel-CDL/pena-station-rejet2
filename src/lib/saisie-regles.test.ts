@@ -12,7 +12,6 @@ import {
   validerSaisie,
 } from "./saisie-regles";
 import type { Passage } from "./passages-regles";
-import type { Utilisateur } from "./airtable/utilisateurs-regles";
 
 const p = (id: string, date: string, extra: Partial<Passage> = {}): Passage => ({
   id, date, creneau: "Matin", intervenantIds: ["u1"], motif: "Point sur site", statut: "Prévu", imprevu: false, releveIds: [], observations: "", ...extra,
@@ -20,7 +19,6 @@ const p = (id: string, date: string, extra: Partial<Passage> = {}): Passage => (
 const AUJ = "2026-12-10";
 const base = { date: AUJ, heure: "09:30", etat: "Rejet ouvert", passage: "a", phSortie: "7,2" };
 const ctx = { aujourdhui: AUJ, ouverts: [p("a", AUJ), p("b", "2026-12-08")], releves: [{ date: "2026-12-05", index: 1200 }] };
-const compte = (id: string, role: Utilisateur["role"], organisation: string): Utilisateur => ({ id, nom: id, email: `${id}@x`, organisation, role, actif: true, finAcces: null });
 
 describe("nombres saisis", () => {
   it("virgule ou point, vide, texte", () => {
@@ -121,11 +119,10 @@ describe("divers", () => {
 });
 
 describe("saisie par le pilotage (fiche de terrain du personnel PENA)", () => {
-  const comptes = [compte("pena1", "prestataire", "PENA Métaux"), compte("sol1", "prestataire", "SOLREM"), compte("pil", "pilotage", "PENA Métaux")];
   const liste = [p("pena", AUJ, { intervenantIds: ["pena1"] }), p("solrem", AUJ, { intervenantIds: ["sol1"] }), p("vide", AUJ, { intervenantIds: [] })];
-  it("le pilotage ne voit que les passages du personnel PENA", () => {
-    expect(passagesSaisissables(liste, AUJ, { id: "pil", role: "pilotage" }, comptes, false).map((x) => x.id)).toEqual(["pena"]);
-    expect(passagesSaisissables(liste, AUJ, { id: "sol1", role: "prestataire" }, comptes, false).map((x) => x.id)).toEqual(["solrem"]);
+  it("le pilotage voit les passages SOLREM et PENA ; le prestataire, les siens", () => {
+    expect(passagesSaisissables(liste, AUJ, { id: "pil", role: "pilotage" }, false).map((x) => x.id).sort()).toEqual(["pena", "solrem", "vide"]);
+    expect(passagesSaisissables(liste, AUJ, { id: "sol1", role: "prestataire" }, false).map((x) => x.id)).toEqual(["solrem"]);
   });
   it("passage prévu : l'intervenant est celui du passage", () => {
     const v = validerSaisie({ ...base, passage: "pena" }, { ...ctx, ouverts: [liste[0]], pourAutrui: { intervenantIds: ["pena1"] } });

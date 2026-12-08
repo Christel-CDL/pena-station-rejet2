@@ -1,7 +1,6 @@
 // Saisie terrain SOLREM (maquette Saisie.dc.html) : règles pures, testées.
 // Tout vient du formulaire : rien n'est supposé, chaque valeur est bornée et contrôlée côté serveur.
-import { MOTIFS, peutAnnuler, type Motif, type Passage } from "@/lib/passages-regles";
-import type { Utilisateur } from "@/lib/airtable/utilisateurs-regles";
+import { MOTIFS, type Motif, type Passage } from "@/lib/passages-regles";
 
 export const ETATS_REJET = ["Rejet ouvert", "Recirculation", "Pas de rejet"] as const;
 export type EtatRejet = (typeof ETATS_REJET)[number];
@@ -80,18 +79,16 @@ export function passagesOuverts(passages: Passage[], aujourdhui: string, utilisa
 }
 
 /**
- * Passages que ce compte peut saisir : l'administratrice voit tout ; le pilotage, les passages
- * de son personnel PENA (relevés remis sur papier) ; les autres, leurs propres passages.
+ * Passages que ce compte peut saisir : l'administratrice et le pilotage voient tous les passages ouverts
+ * (SOLREM et personnel PENA : relevés remis sur papier, décision du 08/12/2026) ; les autres, leurs propres passages.
  */
 export function passagesSaisissables(
   passages: Passage[],
   aujourdhui: string,
   compte: { id: string; role: string },
-  utilisateurs: Utilisateur[],
   voitTout: boolean,
 ): Passage[] {
-  if (compte.role === "pilotage") return passagesOuverts(passages, aujourdhui, compte.id, true).filter((p) => peutAnnuler("pilotage", p, utilisateurs));
-  return passagesOuverts(passages, aujourdhui, compte.id, voitTout);
+  return passagesOuverts(passages, aujourdhui, compte.id, voitTout || compte.role === "pilotage");
 }
 
 export type RepereReleve = { date: string; heure: string; index: number | null; etat: string };
