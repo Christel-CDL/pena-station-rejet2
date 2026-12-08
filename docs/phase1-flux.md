@@ -18,4 +18,4 @@ Maquette : `maquettes/Flux.dc.html`. Route : `/flux` (permission `consulter_suiv
 3. Tableau des flux journaliers avec voyants, volume, débit maximal conseillé et rejet au milieu.
 
 ## Reste à faire
-- Commentaire d'analyse signé (auteur, date, statut), commun aux écrans.
+- (Fait) Commentaire d'analyse signé, commun aux écrans : docs/commentaires-analyse.md.

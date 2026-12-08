@@ -26,6 +26,7 @@ import {
 } from "@/lib/resultats";
 import { dateCourte, nombre } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
+import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
 import { GraphiqueSerie } from "@/components/GraphiqueSerie";
 import { Voyant } from "@/components/Voyant";
 import { changerDevenir } from "./actions";
@@ -283,6 +284,7 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
             </p>
           </section>
         )}
+        <CommentairesAnalyse ecran="Résultats" utilisateur={utilisateur} />
       </main>
     </>
   );

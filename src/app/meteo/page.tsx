@@ -20,6 +20,7 @@ import {
 } from "@/lib/meteo-debit";
 import { dateCourte, dateLongue, nombre, pourcent } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
+import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
 
 const A_RENSEIGNER = "à renseigner";
 const texteOuManque = (v: number | null, unite: string) => (v === null ? A_RENSEIGNER : `${nombre(v)} ${unite}`);
@@ -161,6 +162,7 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
             niveau haut, recirculation automatique en cas de non-conformité. Chaque validation sera tracée : date, auteur, débit conseillé et débit appliqué.
           </p>
         </section>
+        <CommentairesAnalyse ecran="Météo et débit" utilisateur={utilisateur} />
       </main>
     </>
   );

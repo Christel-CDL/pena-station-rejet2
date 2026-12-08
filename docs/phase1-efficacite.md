@@ -17,4 +17,4 @@ Maquette : `maquettes/Efficacite.dc.html`. Route : `/efficacite` (permission `co
 3. Tableau par palier de débit (débit lors du prélèvement) avec une colonne « Contexte » : mise en route, nombre de prélèvements, faits datés du JOURNAL avec leur source.
 
 ## Reste à faire
-- Commentaire d'analyse (auteur, date, statut « à valider », administratrice seule) : non construit.
+- Commentaire d'analyse : construit, commun aux écrans (docs/commentaires-analyse.md).

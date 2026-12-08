@@ -9,6 +9,7 @@ import { construireFlux, regrouper, type CelluleFlux, type DonneesFlux } from "@
 import { libelleDevenir } from "@/lib/resultats";
 import { dateCourte, flux as texteGj, nombre, pourcent } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
+import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
 import { Legende, Voyant } from "@/components/Voyant";
 import { BarresAbattement } from "@/components/GraphiquesEfficacite";
 
@@ -196,6 +197,7 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
             </section>
           </>
         )}
+        <CommentairesAnalyse ecran="Flux" utilisateur={utilisateur} />
       </main>
     </>
   );

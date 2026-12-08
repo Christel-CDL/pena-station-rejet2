@@ -34,6 +34,8 @@ POSTES DU CONTRAT `tblRMY3WmsnwBC1L8`, SITUATIONS `tblyofkdgSgfCdJS0`, LIGNES DE
 
 - **PASSAGES** `tblE2pNZ8kYx8SyWI` (créée le 08/12/2026) : Passage `fldFGeXvRxn3lZJ7U` (libellé calculé par l'app) · Date `fldpuZRJ44ilihELs` · Créneau `fld1S1DPrSOgqygkl` (Matin, Après-midi, Journée) · Intervenant `fldqJ5VhUqN4mABQp` (lien UTILISATEURS) · Motif `fld0M8hnrnj591ull` (Pluie · mesures in situ, Prélèvement laboratoire, Entretien / intervention, Point sur site) · Statut `fldmnWuYnmcPsFDuC` (Prévu, Réalisé, Non réalisé, Annulé) · Imprévu `fldi3XivgVB2SpXxB` · Planifié par `fldLALg7wFgsAZew1` (lien UTILISATEURS) · Relevé `fldKFh4i1GI7xDmKI` (lien RELEVÉS) · Observations `fldvA7F0wEz7oXm04`.
 
+- **COMMENTAIRES D'ANALYSE** `tblm4fJizANHxDVLQ` (créée le 08/12/2026) : Titre `fldl80cBGuCDgwWpo` · Écran `fld3Aus2HTPXTcbG2` (Vue d'ensemble, Résultats, Efficacité, Flux, Exploitation, Météo et débit) · Texte `fldWVMFBUTWwPM5XI` · Rédigé par `fldcsEBS1y9xjofkd` · Date `fldz7Mlpr2jxxmD6m` · Statut `fld1qcWpo2OH7hzPd` (À valider, Validé, Retiré) · Diffusion `fldipdRZfD7v4tcus` (Sans SOLREM, Tous les comptes) · Validé le `fldupRp4xm7WcW8Ex` · Saisi par `fldFiNiJxhztluAno` (lien UTILISATEURS). Voir `docs/commentaires-analyse.md`.
+
 ## À créer
 
 - **UTILISATEURS** (si l'auth n'est pas gérée par l'app) : nom, organisation, rôle, date de fin d'accès. Pas de téléphone.

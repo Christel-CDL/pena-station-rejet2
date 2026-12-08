@@ -9,6 +9,7 @@ import { FIN_MISE_EN_ROUTE, construireEfficacite, texteAbattement, type Efficaci
 import { estMetal, uniteColonne } from "@/lib/resultats";
 import { dateCourte, nombre } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
+import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
 import { BarresAbattement, HalteresEntreeSortie, ROUGE, type Repere } from "@/components/GraphiquesEfficacite";
 
 const COURT = { "VLE en vigueur": "VLE en vigueur", "VLE au 01/01/2027": "VLE 2027", "Proposition Antea vA": "Antea vA (non validée)" } as const;
@@ -217,6 +218,7 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
           </>
         )}
         <p className="carte-note">Mise à jour : {dateCourte(maintenantParis().date)}.</p>
+        <CommentairesAnalyse ecran="Efficacité" utilisateur={utilisateur} />
       </main>
     </>
   );
