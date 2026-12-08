@@ -158,3 +158,19 @@ tr.ligne-recirculee td, tr.ligne-recirculee th { background: #eef0ec; color: #3f
 /* Passages : attribution visible dans le calendrier */
 .puce-passage { display: block; }
 .puce-passage .attribue { display: block; font-weight: 600; }
+
+/* Exploitation */
+.note-ligne { display: block; font-weight: 400; font-size: 0.82rem; color: #4A5552; margin-top: 2px; white-space: normal; }
+th.equipement { white-space: normal; min-width: 220px; font-weight: 600; }
+td.etat-equipement { white-space: normal; min-width: 150px; }
+.etat-ok { color: #1F8A4C; }
+.etat-attention { color: #8A6D00; }
+.etat-ko { color: #C2410C; }
+.etat-attente { color: #6b706c; }
+.journal-expl { list-style: none; margin: 0; padding: 0; }
+.journal-expl li { border-top: 1px solid #E4E8E5; padding: 8px 0; }
+.journal-entete { font-size: 0.8rem; color: #4A5552; }
+.journal-titre { font-weight: 600; }
+.journal-source { font-size: 0.8rem; color: #4A5552; margin-top: 2px; }
+.journal-expl details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #0B5E5A; }
+.graphique-exploitation { max-width: 920px; }

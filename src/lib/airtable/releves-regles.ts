@@ -17,6 +17,7 @@ export type Releve = {
   debit: number | null;
   hauteur: number | null;
   index: number | null;
+  volumeJour: number | null;
   auteur: string;
   observations: string;
   valide: boolean;
@@ -44,6 +45,7 @@ export function versReleve(id: string, c: Record<string, unknown>): Releve | nul
     debit: n(c[R.DEBIT]),
     hauteur: n(c[R.HAUTEUR_BASSIN]),
     index: n(c[R.INDEX_COMPTEUR]),
+    volumeJour: n(c[R.VOLUME_JOUR]),
     auteur: t(c[R.AUTEUR]),
     observations: t(c[R.OBSERVATIONS]),
     valide: c[R.VALIDE_CDL] === true,

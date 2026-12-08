@@ -14,6 +14,7 @@ export const PERMISSIONS = [
   "valider_prelevement",
   "corriger_saisie",
   "commenter_analyse",
+  "ajouter_evenement", // journal d'exploitation : administratrice seule (08/12/2026)
   "gerer_comptes",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

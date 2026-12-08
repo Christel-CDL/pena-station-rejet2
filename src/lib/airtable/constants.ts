@@ -78,6 +78,33 @@ export const JOURNAL_FIELDS = {
   INCIDENCE: "fldvMFjRy2DBGrOPB",
   STATUT: "fldBQH1WNYlU0BXjU",
   SOURCE: "fldFCEXHB5cmauA5z",
+  PRESENCE_SOLREM: "fldxvLAvlmcmvc8vb",
+} as const;
+
+// Exploitation (écran Exploitation).
+export const TABLE_METEO = "tbleVvU0M08VjWlzj";
+export const METEO_FIELDS = {
+  JOUR: "fldpx36D2QzNQRcDF",
+  DATE: "fldIZlKzjYlToBpZ9",
+  PLUIE_MERIGNAC: "fldlGGt2GvBMvMqSu",
+  PLUIE_SITE: "fldCxgXlq0bqzCN7n",
+  PREVISION_J1: "flduJ3fevfNQTcfZL",
+  PREVISION_J2: "fldOrMT2oBzd6nkef",
+  PREVISION_J3: "fldkPqhpoJUky98VN",
+  SOURCE: "fldnJW3alXV4PcrYP",
+} as const;
+
+export const TABLE_EQUIPEMENTS = "tblrOLy9WVcVGsGsZ";
+export const EQUIPEMENTS_FIELDS = {
+  NOM: "fldSpXTPoqMzw8Ym8",
+  QUANTITE: "fld66hTZvEi15FKRk",
+  FONCTION: "fldV74z2Mr8j78yHe",
+  PARAMETRE: "fldeLDZ6W4l13UEAL",
+  DATE_POSE: "fldBhob0r7Fg0RW4O",
+  ETALONNAGE: "fldkZSQMASAs7k2PA",
+  ETAT: "fldv2ZTHGWGZg5kuf",
+  CONSTAT: "fld0zrVa5iHfJs8Mz",
+  POSTE: "fldXAAiXze5dpvD5T",
 } as const;
 
 // Planning des passages (créée le 08/12/2026).
