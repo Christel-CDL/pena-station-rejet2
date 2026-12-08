@@ -21,6 +21,11 @@ test('le pilotage (PENA) voit le Contrat et exporte, sans gérer les comptes', (
   assert.equal(can(ROLES.PILOTAGE, PERMISSIONS.CORRIGER_SAISIE), false);
 });
 
+test('le pilotage peut déposer un bulletin LPL (PASSATION § 5 bis)', () => {
+  assert.equal(can(ROLES.PILOTAGE, PERMISSIONS.DEPOSER_RAPPORT), true);
+  assert.equal(can(ROLES.PILOTAGE, PERMISSIONS.VALIDER_PRELEVEMENT), false);
+});
+
 test('la lecture seule ne consulte que les suivis', () => {
   assert.deepEqual(permissionsDuRole(ROLES.LECTURE), [PERMISSIONS.CONSULTER_SUIVIS]);
 });

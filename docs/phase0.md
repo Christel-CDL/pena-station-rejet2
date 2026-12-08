@@ -24,10 +24,11 @@ Routes : `GET /api/sante`, `POST /api/connexion`, `POST /api/deconnexion`, `GET 
 | consulter_suivis | ✔ | ✔ | ✔ | ✔ |
 | consulter_contrat | ✔ | ✔ | | |
 | exporter | ✔ | ✔ | | |
-| saisir_passage, planifier_passage, deposer_rapport | ✔ | | ✔ | |
+| saisir_passage, planifier_passage | ✔ | | ✔ | |
+| deposer_rapport | ✔ | ✔ | ✔ | |
 | valider_prelevement, corriger_saisie, commenter_analyse, gerer_comptes | ✔ | | | |
 
-Les permissions `valider_prelevement`, `corriger_saisie`, `commenter_analyse` sont réservées à l'administratrice (PASSATION § 5 bis et § 4). `deposer_rapport` est ouvert au prestataire et au pilotage dans la passation ; la matrice actuelle ne l'accorde qu'au prestataire et à l'admin : **à confirmer** (voir § 4).
+Les permissions `valider_prelevement`, `corriger_saisie`, `commenter_analyse` sont réservées à l'administratrice (PASSATION § 5 bis et § 4). `deposer_rapport` est ouvert au pilotage, au prestataire et à l'admin (PASSATION § 5 bis), validé par Christel Lacome le 08/12/2026.
 
 ## 3. Décisions techniques provisoires
 
@@ -39,8 +40,8 @@ Les permissions `valider_prelevement`, `corriger_saisie`, `commenter_analyse` so
 ## 4. Points à valider (non résolus en phase 0)
 
 1. **Pile de `suivi-pena`** : le dépôt de l'application de suivi n'a pas pu être lu depuis cette session (accès GitHub limité à `christel-cdl/pena-station-rejet2`). La pile ci-dessus est donc **proposée, non alignée** sur `suivi-pena`. À confirmer ou corriger après lecture de ce dépôt (auth, déploiement, accès Airtable).
-2. **Droit de dépôt de rapport** (`deposer_rapport`) : pilotage (C. Desforges, S. Recrosio) doit-il pouvoir déposer un bulletin LPL ? PASSATION § 5 bis le prévoit ; la matrice actuelle ne le permet pas.
-3. **Hébergement** : VPS Hostinger `srv1102696.hstgr.cloud` (à confirmer), sous-domaine à définir, derrière HTTPS. `COOKIE_SECURE=true` par défaut.
+2. ~~Droit de dépôt de rapport~~ : tranché le 08/12/2026, le pilotage peut déposer.
+3. **Hébergement** : VPS Hostinger `srv1102696.hstgr.cloud`, sous-domaine `station-pena` (validé le 08/12/2026), derrière HTTPS. Déploiement à faire après lecture de `suivi-pena`. `COOKIE_SECURE=true` par défaut.
 4. **Stockage de la session et des comptes** : mémoire du processus pour le limiteur d'échecs ; un redémarrage le remet à zéro. Acceptable en phase 0, à revoir si plusieurs instances.
 
 ## 5. Mise en route locale
