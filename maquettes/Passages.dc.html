@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Planning des passages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F4F5F2}
+a{color:#0B5E5A}a:hover{color:#073F3C}
+</style>
+</helmet>
+<div style="font-family: Inter, sans-serif; color: #18211F; background: #F4F5F2; min-height: 100%">
+<header style="background: #13302D; color: #FFFFFF; padding: 16px 32px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Station du rejet 2 (ex-BV4a) – PENA Métaux</div>
+<div style="font-size: 13px; color: #B9D3CF">Rejet 2 · traitement de finition SOLREM · Mérignac</div>
+</header>
+<nav aria-label="Rubriques" style="background: #FFFFFF; border-bottom: 1px solid #DCE1DD; padding: 0 32px; display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Vue d'ensemble</a>
+<a href="Resultats.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Résultats</a>
+<a href="Efficacite.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Efficacité</a>
+<a href="Flux.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Flux</a>
+<a href="Exploitation.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Exploitation</a>
+<a href="Passages.dc.html" style="padding: 14px 12px; font-size: 14px; font-weight: 600; color: #0B5E5A; border-bottom: 3px solid #0B5E5A; text-decoration: none">Passages</a>
+<a href="Meteo.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Météo et débit</a>
+<a href="Contrat.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Contrat</a>
+</nav>
+<main style="max-width: 1376px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+<section style="background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 18px 24px">
+<h1 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Planning des passages</h1>
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 14px">
+<li style="border-left: 4px solid #0B6E8C; padding: 6px 12px"><div style="font-weight: 600">1 · Planifier</div><div style="color: #4A5552">SOLREM ou Christel crée le passage : date, créneau, intervenant, motif.</div></li>
+<li style="border-left: 4px solid #0B6E8C; padding: 6px 12px"><div style="font-weight: 600">2 · Prévenir</div><div style="color: #4A5552">La veille, rappel à l'intervenant. Jour de pluie prévu sans passage : alerte.</div></li>
+<li style="border-left: 4px solid #0B6E8C; padding: 6px 12px"><div style="font-weight: 600">3 · Confirmer sur place</div><div style="color: #4A5552">Sur son téléphone, l'intervenant ouvre le passage du jour et saisit ses mesures : le passage passe en « Réalisé », signé et horodaté.</div></li>
+<li style="border-left: 4px solid #C2410C; padding: 6px 12px"><div style="font-weight: 600">4 · Contrôler</div><div style="color: #4A5552">À 18 h, un passage prévu sans saisie devient « Non réalisé » et une alerte part à PENA et à Christel.</div></li>
+</ol>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 999 1 680px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Décembre 2026</h2>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Mois précédent" style="min-width: 44px; min-height: 40px; border: 1px solid #B8C1BD; background: #FFFFFF; border-radius: 8px; font: inherit">‹</button>
+<button type="button" aria-label="Mois suivant" style="min-width: 44px; min-height: 40px; border: 1px solid #B8C1BD; background: #FFFFFF; border-radius: 8px; font: inherit">›</button>
+</div>
+</div>
+<div style="display: flex; gap: 16px; font-size: 12px; color: #4A5552; flex-wrap: wrap; margin: 12px 0">
+<span style="display: flex; align-items: center; gap: 6px"><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="3" fill="#0B6E8C"></rect></svg>Réalisé</span>
+<span style="display: flex; align-items: center; gap: 6px"><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="3" fill="none" stroke="#0B6E8C" stroke-width="2"></rect></svg>Prévu</span>
+<span style="display: flex; align-items: center; gap: 6px"><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="3" fill="#C2410C"></rect></svg>Non réalisé</span>
+<span style="display: flex; align-items: center; gap: 6px"><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" fill="#E8EEF7"></rect></svg>Jour de pluie</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; font-size: 12px; color: #5B6663; font-weight: 600; margin-bottom: 6px">
+<span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="35">
+<div style="{{ d.box }}">
+<div style="font-size: 13px; font-weight: 600; color: #18211F">{{ d.n }}</div>
+<sc-if value="{{ d.tag }}" hint-placeholder-val="{{ false }}"><div style="{{ d.tagStyle }}">{{ d.tag }}</div></sc-if>
+</div>
+</sc-for>
+</div>
+<h2 style="margin: 20px 0 8px; font-family: 'Space Grotesk', sans-serif; font-size: 16px">Liste des passages</h2>
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px">
+<thead><tr style="text-align: left; color: #5B6663; font-size: 12px"><th style="padding: 8px 6px; font-weight: 500">Date</th><th style="padding: 8px 6px; font-weight: 500">Créneau</th><th style="padding: 8px 6px; font-weight: 500">Intervenant</th><th style="padding: 8px 6px; font-weight: 500">Motif</th><th style="padding: 8px 6px; font-weight: 500">Statut</th><th style="padding: 8px 6px; font-weight: 500"><span style="position: absolute; left: -9999px">Actions</span></th></tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 10px 6px">02/12</td><td style="padding: 10px 6px">après-midi</td><td style="padding: 10px 6px">V. Lorcet</td><td style="padding: 10px 6px">Point sur site</td><td style="padding: 10px 6px; color: #0B6E8C; font-weight: 600">Réalisé</td><td style="padding: 10px 6px"><a href="#">Voir la saisie</a></td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 10px 6px">[jj/mm]</td><td style="padding: 10px 6px">[matin]</td><td style="padding: 10px 6px">V. Lorcet</td><td style="padding: 10px 6px">Pluie · mesures in situ</td><td style="padding: 10px 6px; color: #4A5552; font-weight: 600">Prévu</td><td style="padding: 10px 6px"><a href="#">Modifier</a> · <a href="#">Annuler</a></td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 10px 6px">[jj/mm]</td><td style="padding: 10px 6px">[journée]</td><td style="padding: 10px 6px">[remplaçant]</td><td style="padding: 10px 6px">Prélèvement laboratoire</td><td style="padding: 10px 6px; color: #4A5552; font-weight: 600">Prévu</td><td style="padding: 10px 6px"><a href="#">Modifier</a> · <a href="#">Annuler</a></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<aside style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 24px">
+<form style="background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Planifier un passage</h2>
+<label for="pd" style="font-size: 13px; font-weight: 600">Date</label><input id="pd" type="text" value="[jj/mm/aaaa]" style="font: inherit; padding: 10px; border: 1px solid #B8C1BD; border-radius: 8px; min-height: 44px; box-sizing: border-box">
+<label for="pc" style="font-size: 13px; font-weight: 600">Créneau</label><select id="pc" style="font: inherit; padding: 10px; border: 1px solid #B8C1BD; border-radius: 8px; min-height: 44px"><option>Matin</option><option>Après-midi</option><option>Journée</option></select>
+<label for="pi" style="font-size: 13px; font-weight: 600">Intervenant</label><select id="pi" style="font: inherit; padding: 10px; border: 1px solid #B8C1BD; border-radius: 8px; min-height: 44px"><option>Victor Lorcet</option><option>[Remplaçant SOLREM]</option></select>
+<label for="pm" style="font-size: 13px; font-weight: 600">Motif</label><select id="pm" style="font: inherit; padding: 10px; border: 1px solid #B8C1BD; border-radius: 8px; min-height: 44px"><option>Pluie · mesures in situ</option><option>Prélèvement laboratoire</option><option>Entretien / intervention</option><option>Point sur site</option></select>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 44px"><input type="checkbox" style="width: 20px; height: 20px">Répéter chaque jour de pluie prévu</label>
+<button type="submit" style="min-height: 48px; font: inherit; font-weight: 600; border: 0; border-radius: 8px; background: #0B5E5A; color: #FFFFFF">Enregistrer le passage</button>
+<div style="font-size: 12px; color: #5B6663">Accessible à SOLREM et à l'administratrice. PENA consulte.</div>
+</form>
+<div style="background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Passage non prévu</h2>
+<div>L'intervenant peut aussi saisir un passage imprévu depuis son téléphone (« Nouveau passage ») : il apparaît directement en « Réalisé ».</div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() {
+const base = 'min-height: 72px; border-radius: 8px; padding: 6px 8px; border: 1px solid #E4E8E5; display: flex; flex-direction: column; gap: 4px; background: #FFFFFF';
+const empty = 'min-height: 72px; border-radius: 8px; background: #F4F5F2';
+const tags = { 2: ['Réalisé · point sur site', 'done'], 3: ['Prévu · essai sacs 5 µm', 'plan'], 10: ['[Prévu]', 'plan'], 25: ['Férié', 'off'], 29: ['[Remplaçant]', 'plan'] };
+const style = {
+  done: 'font-size: 11px; background: #0B6E8C; color: #FFFFFF; border-radius: 4px; padding: 2px 6px',
+  plan: 'font-size: 11px; border: 1.5px solid #0B6E8C; color: #0B4F66; border-radius: 4px; padding: 1px 5px',
+  off: 'font-size: 11px; color: #5B6663'
+};
+const days = [{ n: '', box: empty }];
+for (let i = 1; i <= 31; i++) {
+  const t = tags[i];
+  days.push({ n: i, box: base, tag: t ? t[0] : '', tagStyle: t ? style[t[1]] : '' });
+}
+while (days.length % 7) days.push({ n: '', box: empty });
+return { days };
+}
+}
+</script>
+</body>
+</html>

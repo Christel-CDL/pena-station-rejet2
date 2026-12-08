@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Météo et débit de rejet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F4F5F2}
+a{color:#0B5E5A}a:hover{color:#073F3C}
+</style>
+</helmet>
+<div style="font-family: Inter, sans-serif; color: #18211F; background: #F4F5F2; min-height: 100%">
+<header style="background: #13302D; color: #FFFFFF; padding: 16px 32px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Station du rejet 2 (ex-BV4a) – PENA Métaux</div>
+<div style="font-size: 13px; color: #B9D3CF">Rejet 2 · traitement de finition SOLREM · Mérignac</div>
+</header>
+<nav aria-label="Rubriques" style="background: #FFFFFF; border-bottom: 1px solid #DCE1DD; padding: 0 32px; display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Vue d'ensemble</a>
+<a href="Resultats.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Résultats</a>
+<a href="Efficacite.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Efficacité</a>
+<a href="Flux.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Flux</a>
+<a href="Exploitation.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Exploitation</a>
+<a href="Passages.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Passages</a>
+<a href="Meteo.dc.html" style="padding: 14px 12px; font-size: 14px; font-weight: 600; color: #0B5E5A; border-bottom: 3px solid #0B5E5A; text-decoration: none">Météo et débit</a>
+<a href="Contrat.dc.html" style="padding: 14px 12px; font-size: 14px; color: #4A5552; text-decoration: none">Contrat</a>
+</nav>
+<main style="max-width: 1376px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Météo et débit de rejet conseillé</h1>
+<span style="font-size: 13px; background: #EEF0EC; color: #4A5552; padding: 6px 12px; border-radius: 999px">Phase 3 · après pose de l'automate et asservissement des pompes</span>
+</div>
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 18px 20px">
+<div style="font-size: 12px; color: #5B6663; font-weight: 600">1 · PRÉVISION</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin-top: 6px">[ ] mm sur 72 h</div>
+<div style="font-size: 13px; color: #4A5552; margin-top: 6px">Météo-France (AROME) ou Open-Meteo, au pas horaire</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 18px 20px">
+<div style="font-size: 12px; color: #5B6663; font-weight: 600">2 · VOLUME RUISSELÉ</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin-top: 6px">[ ] m³</div>
+<div style="font-size: 13px; color: #4A5552; margin-top: 6px">pluie × surface du bassin versant du rejet 2 [ ha ] × coefficient de ruissellement [ ]</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 18px 20px">
+<div style="font-size: 12px; color: #5B6663; font-weight: 600">3 · REMPLISSAGE DU BASSIN</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin-top: 6px">[ ] % de [ ] m³</div>
+<div style="font-size: 13px; color: #4A5552; margin-top: 6px">niveau actuel (sonde) + volume ruisselé − volume rejeté</div>
+</div>
+<div style="background: #13302D; color: #FFFFFF; border-radius: 12px; padding: 18px 20px">
+<div style="font-size: 12px; color: #B9D3CF; font-weight: 600">4 · DÉBIT CONSEILLÉ</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin-top: 6px">[ ] m³/h</div>
+<div style="font-size: 13px; color: #D5E6E3; margin-top: 6px">le plus petit des trois plafonds ci-dessous</div>
+</div>
+</section>
+<section style="display: flex; flex-wrap: wrap; gap: 24px">
+<div style="flex: 2 1 600px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px">
+<h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Les trois plafonds du débit</h2>
+<table style="width: 100%; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; color: #5B6663; font-size: 12px"><th style="padding: 8px 6px; font-weight: 500">Plafond</th><th style="padding: 8px 6px; font-weight: 500">Calcul</th><th style="padding: 8px 6px; font-weight: 500">Valeur</th></tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 10px 6px; font-weight: 600">Qualité (flux)</td><td style="padding: 10px 6px">débit tel que concentration × débit × 24 h reste sous la VLE en flux, pour le paramètre le plus limitant</td><td style="padding: 10px 6px">Cuivre à 36,2 µg/L : 11 g/j ÷ 36,2 µg/L ÷ 24 h = <span style="font-weight: 600">12,7 m³/h</span></td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 10px 6px; font-weight: 600">Efficacité</td><td style="padding: 10px 6px">débit au-delà duquel l'abattement chute (paliers testés)</td><td style="padding: 10px 6px">[après les paliers 30 et 35 m³/h]</td></tr>
+<tr style="border-top: 1px solid #E4E8E5"><td style="padding: 10px 6px; font-weight: 600">Capacité</td><td style="padding: 10px 6px">débit nominal maximal de la station</td><td style="padding: 10px 6px">35 m³/h</td></tr>
+</tbody>
+</table>
+<p style="margin: 12px 0 0; font-size: 13px; color: #4A5552">Si le bassin risque de déborder avec le débit conseillé, l'app le signale : il faut alors arbitrer entre la qualité du rejet et le risque de surverse, ce qui relève de PENA, pas d'un calcul automatique.</p>
+</div>
+<div style="flex: 1 1 340px; background: #FFFFFF; border: 1px solid #DCE1DD; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px">Appliquer la consigne</h2>
+<div>L'app <span style="font-weight: 600">propose</span> un débit ; l'opérateur le valide. La commande et les sécurités restent dans l'automate SOLREM : niveau haut, recirculation automatique en cas de non-conformité.</div>
+<button type="button" disabled style="min-height: 48px; font: inherit; font-weight: 600; border: 0; border-radius: 8px; background: #C9D0CC; color: #4A5552">Valider la consigne (phase 3)</button>
+<div style="font-size: 12px; color: #5B6663">Chaque validation est tracée : date, auteur, débit conseillé et débit appliqué.</div>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
