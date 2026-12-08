@@ -1,0 +1,197 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/session";
+import { can } from "@/lib/auth/roles";
+import { lireMesures } from "@/lib/airtable/mesures";
+import type { Mesure } from "@/lib/conformite/regles";
+import { maintenantParis } from "@/lib/passages-regles";
+import { FIN_MISE_EN_ROUTE, construireEfficacite, texteAbattement, type Efficacite } from "@/lib/efficacite";
+import { estMetal, uniteColonne } from "@/lib/resultats";
+import { dateCourte, nombre } from "@/lib/format";
+import { EnTete } from "@/components/EnTete";
+import { BarresAbattement, HalteresEntreeSortie, ROUGE, type Repere } from "@/components/GraphiquesEfficacite";
+
+const COURT = { "VLE en vigueur": "VLE en vigueur", "VLE au 01/01/2027": "VLE 2027", "Proposition Antea vA": "Antea vA (non validée)" } as const;
+const STYLE_REPERE = {
+  "VLE en vigueur": { couleur: ROUGE, tirets: undefined },
+  "VLE au 01/01/2027": { couleur: ROUGE, tirets: "6 4" },
+  "Proposition Antea vA": { couleur: "#5E3F8A", tirets: "2 4" },
+} as const;
+
+function graphiqueEntreeSortie(e: Efficacite, parametreId: string) {
+  const p = e.parametres.find((x) => x.id === parametreId);
+  if (!p) return null;
+  const metal = estMetal(p);
+  const facteur = (m: Mesure) => (metal && (m.unite === "mg/L" || m.unite === "") ? 1000 : 1);
+  const val = (m: Mesure) => {
+    const v = m.inferieurLQ ? m.lq : m.valeur;
+    return v === null ? null : v * facteur(m);
+  };
+  const lignes = e.paires
+    .filter((x) => x.mesures.has(p.id))
+    .map((x) => {
+      const m = x.mesures.get(p.id)!;
+      return { libelle: x.libelle, entree: val(m.entree), entreeLQ: m.entree.inferieurLQ, sortie: val(m.sortie), sortieLQ: m.sortie.inferieurLQ, texte: texteAbattement(m.abattement), miseEnRoute: x.miseEnRoute };
+    });
+  const unite = uniteColonne(p) || p.unite;
+  const echelleSeuil = metal ? 1000 : 1;
+  const reperes: Repere[] = (e.seuils.get(p.id) ?? []).map((s) => ({
+    valeur: s.concMax * echelleSeuil,
+    libelle: `${COURT[s.referentiel]} · ${nombre(s.concMax * echelleSeuil)}`,
+    ...STYLE_REPERE[s.referentiel],
+  }));
+  // Un seuil très au-dessus des mesures écraserait le graphique : il est écrit sous le graphique, hors échelle.
+  const maxDonnees = Math.max(0, ...lignes.flatMap((l) => [l.entree ?? 0, l.sortie ?? 0]));
+  const dansEchelle = reperes.filter((r) => maxDonnees === 0 || r.valeur <= 1.5 * maxDonnees);
+  const horsEchelle = reperes.filter((r) => !dansEchelle.includes(r));
+  return { p, lignes, reperes: dansEchelle, horsEchelle, unite };
+}
+
+export default async function EfficacitePage({ searchParams }: { searchParams: Promise<{ [cle: string]: string | string[] | undefined }> }) {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur) redirect("/login");
+  if (!can(utilisateur.role, "consulter_suivis")) redirect("/login");
+
+  const sp = await searchParams;
+  const param = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
+  const peutValider = can(utilisateur.role, "valider_prelevement");
+  const apercu = peutValider && param("apercu") === "1";
+
+  let e: Efficacite;
+  try {
+    e = construireEfficacite(await lireMesures(), apercu);
+  } catch (err) {
+    console.error("[efficacite] lecture Airtable impossible :", err instanceof Error ? err.message : "erreur inconnue");
+    return (
+      <>
+        <EnTete utilisateur={utilisateur} actif="Efficacité" />
+        <main className="tableau"><p role="alert" className="alerte">Les données Airtable sont momentanément inaccessibles. Réessayez dans quelques minutes.</p></main>
+      </>
+    );
+  }
+
+  const lien = (changes: Record<string, string>) => {
+    const q = new URLSearchParams({ ...(apercu ? { apercu: "1" } : {}), ...(param("param") ? { param: param("param") as string } : {}), ...changes });
+    for (const [k, v] of [...q.entries()]) if (v === "") q.delete(k);
+    return `?${q}`;
+  };
+
+  // Barres : prélèvements après la mise en route seulement (résine en régime établi).
+  const apres = e.paires.filter((x) => !x.miseEnRoute);
+  const series = apres.map((x) => `${x.libelle}${x.sortie.debitM3h !== null ? ` · ${nombre(x.sortie.debitM3h)} m³/h` : ""}`);
+  const groupes = e.parametres
+    .map((p) => ({
+      libelle: p.symbole || p.nom,
+      barres: apres.map((x, i) => {
+        const a = x.mesures.get(p.id)?.abattement ?? null;
+        return { serie: series[i], pourcent: a ? a.pourcent : null, texte: texteAbattement(a) };
+      }),
+    }))
+    .filter((g) => g.barres.some((b) => b.pourcent !== null));
+
+  const cuivre = e.parametres.find((p) => p.nom === "Cuivre") ?? e.parametres[0];
+  const choisi = e.parametres.find((p) => p.id === param("param")) ?? cuivre;
+  const es = choisi ? graphiqueEntreeSortie(e, choisi.id) : null;
+  const [, mFin, jFin] = FIN_MISE_EN_ROUTE.split("-");
+
+  return (
+    <>
+      <EnTete utilisateur={utilisateur} actif="Efficacité" />
+      <main className="tableau">
+        <h1 className="titre-page">Efficacité de la station</h1>
+        <p className="explication">
+          Abattement = (entrée − sortie) ÷ entrée, calculé sur le même prélèvement : eau brute du bassin et eau traitée
+          en sortie de résine du même rapport Eurofins. Quand la sortie est inférieure à la limite de quantification,
+          l&apos;abattement est calculé avec la LQ et affiché « supérieur à » (« &gt; x % »). Les prélèvements jusqu&apos;au {jFin}/{mFin} inclus
+          (mise en route, résine neuve) sont repérés à part. pH, conductivité et température ne sont pas des grandeurs abattues : ils n&apos;apparaissent pas ici.
+        </p>
+        {peutValider && (
+          <p className="filtre">
+            <Link href={lien({ apercu: apercu ? "" : "1" })} className="pastille" aria-current={apercu ? "true" : undefined}>
+              {apercu ? "Masquer les analyses non validées" : "Aperçu : inclure les analyses non validées"}
+            </Link>
+          </p>
+        )}
+        {apercu && <p className="alerte">Aperçu administratrice : les analyses non validées sont incluses.</p>}
+
+        {e.paires.length === 0 ? (
+          <p className="vide">Aucun prélèvement validé ne dispose à la fois de l&apos;eau brute et de l&apos;eau traitée.</p>
+        ) : (
+          <>
+            <div className="grille-courbes">
+              <section className="carte" aria-labelledby="g-barres">
+                <h2 id="g-barres">Abattement par paramètre (%)</h2>
+                <p className="carte-note">Prélèvements après la mise en route. Un abattement négatif (sortie plus chargée que l&apos;entrée) est tracé à 0 et écrit sous le paramètre.</p>
+                {groupes.length === 0 ? (
+                  <p className="vide">Pas encore de prélèvement après la mise en route.</p>
+                ) : (
+                  <BarresAbattement
+                    groupes={groupes}
+                    series={series}
+                    description={`Abattement par paramètre pour les prélèvements ${series.join(", ")}`}
+                  />
+                )}
+              </section>
+
+              {es && (
+                <section className="carte" aria-labelledby="g-es">
+                  <h2 id="g-es">{es.p.nom} : entrée → sortie{es.unite ? ` (${es.unite})` : ""}</h2>
+                  <p className="carte-note">Point creux : eau brute · point plein : eau traitée (creux pointillé si &lt; LQ, tracé à la LQ) · fond gris : mise en route.</p>
+                  <nav aria-label="Paramètre affiché" className="filtre">
+                    {e.parametres.map((p) => (
+                      <Link key={p.id} href={lien({ param: p.id })} className="pastille" aria-current={p.id === es.p.id ? "true" : undefined}>{p.symbole || p.nom}</Link>
+                    ))}
+                  </nav>
+                  <HalteresEntreeSortie
+                    lignes={es.lignes}
+                    reperes={es.reperes}
+                    unite={es.unite}
+                    description={`${es.p.nom} en entrée et en sortie, ${es.lignes.map((l) => `${l.libelle} ${l.texte}`).join(", ")}`}
+                  />
+                  {es.horsEchelle.length > 0 && (
+                    <p className="carte-note">Hors échelle (très au-dessus des mesures) : {es.horsEchelle.map((r) => `${r.libelle}${es.unite ? ` ${es.unite}` : ""}`).join(" ; ")}.</p>
+                  )}
+                  {[...es.reperes, ...es.horsEchelle].some((r) => r.libelle.startsWith("Antea")) && <p className="carte-note">Antea vA : proposition non validée, affichée pour comparaison.</p>}
+                </section>
+              )}
+            </div>
+
+            <section aria-labelledby="t-paliers" className="bloc">
+              <h2 id="t-paliers">Par palier de débit</h2>
+              <div className="defilement" tabIndex={0} role="region" aria-labelledby="t-paliers">
+                <table className="conformite resultats">
+                  <thead>
+                    <tr>
+                      <th scope="col">Palier</th>
+                      <th scope="col">Prélèvements</th>
+                      {e.parametres.map((p) => <th key={p.id} scope="col">{p.symbole || p.nom}</th>)}
+                      <th scope="col">Contexte</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {e.paliers.map((pa) => (
+                      <tr key={String(pa.debitM3h)}>
+                        <th scope="row">{pa.debitM3h === null ? "Débit non renseigné" : `${nombre(pa.debitM3h)} m³/h`}</th>
+                        <td>{pa.paires.map((x) => x.libelle).join(" · ")}</td>
+                        {e.parametres.map((p) => (
+                          <td key={p.id}>{pa.paires.map((x) => texteAbattement(x.mesures.get(p.id)?.abattement)).join(" · ")}</td>
+                        ))}
+                        <td className="contexte">{pa.contexte.join(". ")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="carte-note">
+                Valeurs calculées automatiquement à partir des rapports Eurofins validés. Dans chaque case, un pourcentage par prélèvement, dans l&apos;ordre de la colonne « Prélèvements ».
+                La colonne « Contexte » reprend les faits datés du journal d&apos;exploitation et leur source.
+                {e.sansEntree.length > 0 && ` Sans eau brute appariée, donc sans abattement : ${e.sansEntree.join(", ")}.`}
+              </p>
+            </section>
+          </>
+        )}
+        <p className="carte-note">Mise à jour : {dateCourte(maintenantParis().date)}.</p>
+      </main>
+    </>
+  );
+}

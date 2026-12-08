@@ -1,0 +1,20 @@
+# Phase 1 – Écran « Efficacité »
+
+Maquette : `maquettes/Efficacite.dc.html`. Route : `/efficacite` (permission `consulter_suivis`).
+
+## Règles de calcul (docs/regles-calcul.md, § Abattement)
+- Abattement = (entrée − sortie) ÷ entrée, **sur le même prélèvement**.
+- Appariement eau traitée ↔ eau brute : même n° de rapport Eurofins ; à défaut, l'unique eau brute du même jour. Sinon, pas d'abattement (les prélèvements concernés sont listés sous le tableau). Rien n'est supposé.
+- Sortie < LQ : abattement calculé avec la LQ, affiché « > x % ». Entrée < LQ : pas d'abattement.
+- Abattement négatif (sortie plus chargée que l'entrée) : conservé et écrit ; la barre est posée à 0.
+- pH, conductivité, température : exclus (pas des grandeurs abattues).
+- Mise en route (résine neuve) = rejets 1 à 5 = prélèvements jusqu'au **23/11/2026 inclus** (`FIN_MISE_EN_ROUTE`, `src/lib/efficacite.ts`). La maquette incluait le 23/11 dans les barres « après mise en route » : la règle documentée prévaut.
+- Seules les analyses « Validé CDL » sont retenues (aperçu administratrice `?apercu=1`).
+
+## Contenu
+1. Barres : abattement par paramètre, prélèvements après la mise en route.
+2. Entrée → sortie pour un paramètre (Cuivre par défaut, `?param=`), seuils en lignes verticales (VLE en rouge, Antea en violet, signalée non validée). Un seuil > 1,5 × la plus forte mesure est écrit « hors échelle » sous le graphique.
+3. Tableau par palier de débit (débit lors du prélèvement) avec une colonne « Contexte » : mise en route, nombre de prélèvements, faits datés du JOURNAL avec leur source.
+
+## Reste à faire
+- Commentaire d'analyse (auteur, date, statut « à valider », administratrice seule) : non construit.
