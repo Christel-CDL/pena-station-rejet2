@@ -1,0 +1,186 @@
+// Modèle de l'écran « Vue d'ensemble » (maquettes/Main.dc.html), calculé sans accès réseau.
+import type { DonneesMesures } from "@/lib/airtable/mesures";
+import type { EvenementJournal, Parametre, Prelevement, Resultat } from "@/lib/airtable/mesures-regles";
+import {
+  abattement,
+  conformiteConcentration,
+  conformiteFlux,
+  debitMaxConseille,
+  fluxDuJour,
+  reserves,
+  volumeDuJour,
+  type Abattement,
+  type Etat,
+  type Flux,
+  type Mesure,
+  type Referentiel,
+  type Seuil,
+  type Volume,
+} from "@/lib/conformite/regles";
+
+export const POINTS_SORTIE = ["Sortie résine (eaux traitées)", "Regard du rejet"];
+export const POINTS_ENTREE = ["Bassin (eaux brutes)", "Entrée unité"];
+
+// Ordre d'affichage : physico-chimie, puis métaux, puis le reste ; inconnus à la fin.
+const ORDRE = [
+  "pH", "MES", "DCO", "DBO5", "COT", "Hydrocarbures totaux", "Azote global", "Phosphore total",
+  "Cuivre", "Zinc", "Plomb", "Nickel", "Cadmium", "Chrome total", "Chrome hexavalent", "Mercure",
+  "Arsenic", "Manganèse", "Étain", "Fer + Aluminium", "Cyanures libres", "Conductivité",
+];
+const rang = (nom: string) => {
+  const i = ORDRE.indexOf(nom);
+  return i === -1 ? ORDRE.length : i;
+};
+
+export type Ligne = {
+  parametre: Parametre;
+  mesure: Mesure;
+  reserves: string[];
+  seuil: Seuil | null;
+  etatConcentration: Etat;
+  flux: Flux | null;
+  etatFlux: Etat;
+};
+
+export type PointSerie = {
+  libelle: string; // « 19/11 n°1 » : repérage par la date, jamais « Rejet n »
+  date: string;
+  debitM3h: number | null;
+  recircule: boolean;
+  mesure: Mesure;
+};
+
+export type VueEnsemble = {
+  referentiel: Referentiel;
+  analyse: Prelevement | null;
+  volume: Volume | null;
+  recircule: boolean;
+  lignes: Ligne[];
+  nonAnalyses: string[];
+  debitMax: { parametre: string; m3h: number } | null;
+  abattements: { parametre: string; valeur: Abattement }[];
+  seriesCuivre: PointSerie[];
+  seriesPh: PointSerie[];
+  seuilsCuivre: { referentiel: Referentiel; concMax: number }[];
+  journal: EvenementJournal[];
+  nonValides: number;
+};
+
+export function estRetenu(p: Prelevement, inclureNonValides: boolean): boolean {
+  return p.rejet === "Rejet 2" && (p.valide || inclureNonValides);
+}
+
+/** Libellés par date ; un n° d'ordre départage plusieurs prélèvements du même jour. */
+export function libellesParDate(prelevements: Prelevement[]): Map<string, string> {
+  const parDate = new Map<string, Prelevement[]>();
+  for (const p of prelevements) parDate.set(p.date, [...(parDate.get(p.date) ?? []), p]);
+  const libelles = new Map<string, string>();
+  for (const [date, liste] of parDate) {
+    const [, m, j] = date.split("-");
+    liste.forEach((p, i) => libelles.set(p.id, liste.length > 1 ? `${j}/${m} n°${i + 1}` : `${j}/${m}`));
+  }
+  return libelles;
+}
+
+function trierParDate(ps: Prelevement[]): Prelevement[] {
+  // Même date : ordre du n° de rapport puis du nom, stable d'un affichage à l'autre.
+  return [...ps].sort((a, b) => a.date.localeCompare(b.date) || a.numeroRapport.localeCompare(b.numeroRapport) || a.nom.localeCompare(b.nom));
+}
+
+export function construireVueEnsemble(
+  d: DonneesMesures,
+  referentiel: Referentiel,
+  inclureNonValides: boolean,
+): VueEnsemble {
+  const parametres = new Map(d.parametres.map((p) => [p.id, p]));
+  const seuilDe = (parametreId: string, ref: Referentiel) =>
+    d.seuils.find((s) => s.parametreId === parametreId && s.referentiel === ref)?.seuil ?? null;
+  const resultatsDe = (prelevementId: string) => d.resultats.filter((r) => r.prelevementId === prelevementId);
+
+  const rejet2 = d.prelevements.filter((p) => p.rejet === "Rejet 2");
+  const retenus = rejet2.filter((p) => estRetenu(p, inclureNonValides));
+  const sorties = trierParDate(retenus.filter((p) => POINTS_SORTIE.includes(p.point)));
+  const analyse = sorties.at(-1) ?? null;
+
+  const recircule = analyse?.devenir === "Recirculé vers le bassin";
+  const volume = analyse ? volumeDuJour(analyse.volume24h, analyse.debitM3h) : null;
+
+  const lignes: Ligne[] = [];
+  if (analyse) {
+    for (const r of resultatsDe(analyse.id)) {
+      const parametre = parametres.get(r.parametreId);
+      if (!parametre) continue;
+      const seuil = seuilDe(parametre.id, referentiel);
+      const flux = fluxDuJour(r.mesure, volume, recircule);
+      lignes.push({
+        parametre,
+        mesure: r.mesure,
+        reserves: reserves(r.mesure.valeurRapportee),
+        seuil,
+        etatConcentration: conformiteConcentration(r.mesure, seuil),
+        flux: seuil?.fluxMax != null || flux?.type === "pas_de_rejet" ? flux : null,
+        etatFlux: conformiteFlux(flux, seuil),
+      });
+    }
+    lignes.sort((a, b) => rang(a.parametre.nom) - rang(b.parametre.nom) || a.parametre.nom.localeCompare(b.parametre.nom));
+  }
+
+  const mesures = new Set(lignes.map((l) => l.parametre.id));
+  const nonAnalyses = analyse
+    ? d.parametres
+        .filter((p) => p.suiviArrete && !mesures.has(p.id) && seuilDe(p.id, referentiel))
+        .sort((a, b) => rang(a.nom) - rang(b.nom))
+        .map((p) => p.nom)
+    : [];
+
+  // Abattement sur l'analyse retenue : eaux brutes du même jour (même rapport si possible).
+  const abattements: VueEnsemble["abattements"] = [];
+  if (analyse) {
+    const entrees = retenus.filter((p) => POINTS_ENTREE.includes(p.point) && p.date === analyse.date);
+    const entree = entrees.find((p) => p.numeroRapport && p.numeroRapport === analyse.numeroRapport) ?? (entrees.length === 1 ? entrees[0] : undefined);
+    if (entree) {
+      const resEntree = resultatsDe(entree.id);
+      for (const l of lignes) {
+        if (l.parametre.famille !== "Métaux") continue;
+        const e = resEntree.find((r) => r.parametreId === l.parametre.id);
+        const a = abattement(e?.mesure ?? null, l.mesure);
+        if (a) abattements.push({ parametre: l.parametre.nom, valeur: a });
+      }
+    }
+  }
+
+  const libelles = libellesParDate(sorties);
+  const serie = (nom: string): PointSerie[] => {
+    const p = d.parametres.find((x) => x.nom === nom);
+    if (!p) return [];
+    return sorties.flatMap((s) => {
+      const r = resultatsDe(s.id).find((x: Resultat) => x.parametreId === p.id);
+      return r
+        ? [{ libelle: libelles.get(s.id) ?? s.date, date: s.date, debitM3h: s.debitM3h, recircule: s.devenir === "Recirculé vers le bassin", mesure: r.mesure }]
+        : [];
+    });
+  };
+
+  const cuivre = d.parametres.find((x) => x.nom === "Cuivre");
+  const seuilsCuivre = cuivre
+    ? d.seuils
+        .filter((s) => s.parametreId === cuivre.id && s.seuil.concMax !== null)
+        .map((s) => ({ referentiel: s.referentiel, concMax: s.seuil.concMax as number }))
+    : [];
+
+  return {
+    referentiel,
+    analyse,
+    volume,
+    recircule,
+    lignes,
+    nonAnalyses,
+    debitMax: recircule ? null : debitMaxConseille(lignes.map((l) => ({ parametre: l.parametre.nom, mesure: l.mesure, seuil: l.seuil }))),
+    abattements,
+    seriesCuivre: serie("Cuivre"),
+    seriesPh: serie("pH"),
+    seuilsCuivre,
+    journal: [...d.journal].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6),
+    nonValides: rejet2.filter((p) => !p.valide).length,
+  };
+}
