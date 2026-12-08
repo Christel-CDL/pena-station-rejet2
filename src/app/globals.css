@@ -142,7 +142,13 @@ td.depasse, span.depasse { color: #A3360A; font-weight: 700; }
 
 /* Efficacité */
 .svg-plein { width: 100%; height: auto; display: block; }
-td.contexte { color: #3f4540; font-size: 0.85rem; min-width: 260px; white-space: normal; }
+td.contexte { color: #3f4540; font-size: 0.85rem; min-width: 200px; white-space: normal; }
+.lien-contexte { min-height: 44px; padding: 0 6px; background: none; border: none; color: #0B5E5A; text-decoration: underline; font: inherit; cursor: pointer; }
+.fenetre-contexte { max-width: min(560px, 92vw); border: 1px solid #d5d8d2; border-radius: 8px; padding: 16px 20px; box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 0.9rem; color: #18211F; }
+.fenetre-contexte::backdrop { background: rgba(0,0,0,.25); }
+.fenetre-contexte h3 { margin: 0 0 8px; font-size: 1rem; }
+.fenetre-contexte ul { margin: 0 0 12px; padding-left: 20px; }
+.fenetre-contexte li { margin: 4px 0; }
 table.resultats th[scope="row"] { white-space: nowrap; }
 
 /* Flux */

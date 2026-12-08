@@ -93,6 +93,10 @@ export function HalteresEntreeSortie({ lignes, reperes, unite, description }: { 
           <text x={x(v)} y={H - 10} fontSize="11" fill="#4A5552" textAnchor="middle">{nombre(v)}</text>
         </g>
       ))}
+      {/* Ordre de tracé : fonds de mise en route, puis seuils (visibles par-dessus), puis mesures. */}
+      {lignes.map((l, i) =>
+        l.miseEnRoute ? <rect key={`f-${l.libelle}`} x={0} y={HAUT + i * PAS + 2} width={L} height={PAS - 4} fill="#eef0ec" /> : null,
+      )}
       {reperes.map((r, i) => (
         <g key={r.libelle}>
           <line x1={x(r.valeur)} y1={HAUT - 6} x2={x(r.valeur)} y2={H - 26} stroke={r.couleur} strokeWidth="2" strokeDasharray={r.tirets} />
@@ -103,7 +107,6 @@ export function HalteresEntreeSortie({ lignes, reperes, unite, description }: { 
         const cy = HAUT + i * PAS + PAS / 2;
         return (
           <g key={l.libelle}>
-            {l.miseEnRoute && <rect x={0} y={cy - PAS / 2 + 2} width={L} height={PAS - 4} fill="#eef0ec" />}
             <text x={6} y={cy + 4} fontSize="12" fill="#18211F">{l.libelle} · {l.texte}</text>
             {l.entree !== null && l.sortie !== null && <line x1={x(l.entree)} y1={cy} x2={x(l.sortie)} y2={cy} stroke="#9AA4A1" strokeWidth="3" />}
             {l.entree !== null && (
