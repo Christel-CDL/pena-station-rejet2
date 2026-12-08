@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   alertesTerrain,
   creneauDepuisHeure,
+  etatPrecedent,
   heureParis,
   indexPrecedent,
   lireNombre,
   organismeDepuis,
   passagesOuverts,
+  passagesSaisissables,
   validerSaisie,
 } from "./saisie-regles";
 import type { Passage } from "./passages-regles";
@@ -51,7 +53,10 @@ describe("validation", () => {
     const v = validerSaisie({ ...base, index: "1250", echantillons: "on", observations: " RAS " }, ctx);
     expect(v).toEqual({
       ok: true,
-      valeur: { date: AUJ, heure: "09:30", etat: "Rejet ouvert", passageId: "a", motifImprevu: null, mesures: { phSortie: 7.2, index: 1250 }, echantillons: true, refEchantillons: "", observations: "RAS" },
+      valeur: {
+        date: AUJ, heure: "09:30", etat: "Rejet ouvert", passageId: "a", motifImprevu: null, mesures: { phSortie: 7.2, index: 1250 },
+        echantillons: true, refEchantillons: "", observations: "RAS", panne: false, intervenantId: null,
+      },
     });
   });
   it("passage imprévu : motif obligatoire", () => {
@@ -110,5 +115,47 @@ describe("divers", () => {
     expect(organismeDepuis("CDL Expertises")).toBe("CDL Expertises");
     expect(organismeDepuis("Autre")).toBeNull();
     expect(heureParis(new Date("2026-12-10T08:05:00Z"))).toBe("09:05");
+  });
+});
+
+describe("saisie par le pilotage (fiche de terrain du personnel PENA)", () => {
+  const liste = [p("pena", AUJ, { intervenantIds: ["pena1"] }), p("solrem", AUJ, { intervenantIds: ["sol1"] }), p("vide", AUJ, { intervenantIds: [] })];
+  it("le pilotage voit les passages SOLREM et PENA ; le prestataire, les siens", () => {
+    expect(passagesSaisissables(liste, AUJ, { id: "pil", role: "pilotage" }, false).map((x) => x.id).sort()).toEqual(["pena", "solrem", "vide"]);
+    expect(passagesSaisissables(liste, AUJ, { id: "sol1", role: "prestataire" }, false).map((x) => x.id)).toEqual(["solrem"]);
+  });
+  it("passage prévu : l'intervenant est celui du passage", () => {
+    const v = validerSaisie({ ...base, passage: "pena" }, { ...ctx, ouverts: [liste[0]], pourAutrui: { intervenantIds: ["pena1"] } });
+    expect(v.ok && v.valeur.intervenantId).toBe("pena1");
+  });
+  it("passage imprévu : intervenant obligatoire et autorisé", () => {
+    const c = { ...ctx, pourAutrui: { intervenantIds: ["pena1"] } };
+    const imprevu = { ...base, passage: "imprevu", motif: "Point sur site" };
+    expect(validerSaisie(imprevu, c).ok).toBe(false);
+    expect(validerSaisie({ ...imprevu, intervenant: "sol1" }, c).ok).toBe(false);
+    const v = validerSaisie({ ...imprevu, intervenant: "pena1" }, c);
+    expect(v.ok && v.valeur.intervenantId).toBe("pena1");
+  });
+  it("sans saisie pour autrui, pas d'intervenant", () => {
+    const v = validerSaisie({ ...base, passage: "imprevu", motif: "Point sur site", intervenant: "pena1" }, ctx);
+    expect(v.ok && v.valeur.intervenantId).toBeNull();
+  });
+});
+
+describe("panne signalée", () => {
+  it("exige une description en observation", () => {
+    expect(validerSaisie({ ...base, panne: "on" }, ctx).ok).toBe(false);
+    const v = validerSaisie({ ...base, panne: "on", observations: "Pompe 2 à l'arrêt" }, ctx);
+    expect(v.ok && v.valeur.panne).toBe(true);
+  });
+});
+
+describe("état du rejet au relevé précédent", () => {
+  const r = (date: string, heure: string, etat: string) => ({ date, heure, index: null, etat });
+  const releves = [r("2026-12-08", "10:00", "Rejet ouvert"), r("2026-12-10", "08:00", "Recirculation"), r("2026-12-10", "15:00", "Rejet ouvert"), r("2026-12-09", "09:00", "")];
+  it("dernier relevé strictement antérieur, état renseigné", () => {
+    expect(etatPrecedent(releves, "2026-12-10", "09:30")).toBe("Recirculation");
+    expect(etatPrecedent(releves, "2026-12-09", "12:00")).toBe("Rejet ouvert");
+    expect(etatPrecedent(releves, "2026-12-01", "12:00")).toBeNull();
   });
 });

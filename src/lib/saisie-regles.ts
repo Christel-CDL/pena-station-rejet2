@@ -41,6 +41,8 @@ export type Saisie = {
   echantillons: boolean;
   refEchantillons: string;
   observations: string;
+  panne: boolean; // panne ou anomalie d'équipement signalée : événement « Incident » au journal
+  intervenantId: string | null; // saisie pour le compte d'un intervenant (pilotage, fiche papier) ; null = soi-même
 };
 
 export type Erreur = { champ: string; message: string };
@@ -76,6 +78,29 @@ export function passagesOuverts(passages: Passage[], aujourdhui: string, utilisa
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
+/**
+ * Passages que ce compte peut saisir : l'administratrice et le pilotage voient tous les passages ouverts
+ * (SOLREM et personnel PENA : relevés remis sur papier, décision du 08/12/2026) ; les autres, leurs propres passages.
+ */
+export function passagesSaisissables(
+  passages: Passage[],
+  aujourdhui: string,
+  compte: { id: string; role: string },
+  voitTout: boolean,
+): Passage[] {
+  return passagesOuverts(passages, aujourdhui, compte.id, voitTout || compte.role === "pilotage");
+}
+
+export type RepereReleve = { date: string; heure: string; index: number | null; etat: string };
+
+/** État du rejet au dernier relevé strictement antérieur (date puis heure) ; null s'il n'y en a pas. */
+export function etatPrecedent(releves: RepereReleve[], date: string, heure: string): string | null {
+  const avant = releves
+    .filter((r) => r.etat && (r.date < date || (r.date === date && r.heure < heure)))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure));
+  return avant.at(-1)?.etat ?? null;
+}
+
 /** Dernier index de compteur connu à la date de la saisie (ou avant), pour le contrôle de cohérence. */
 export function indexPrecedent(releves: { date: string; index: number | null }[], date: string): { date: string; index: number } | null {
   let meilleur: { date: string; index: number } | null = null;
@@ -88,7 +113,13 @@ export function indexPrecedent(releves: { date: string; index: number | null }[]
 
 export function validerSaisie(
   brut: Record<string, string>,
-  ctx: { aujourdhui: string; ouverts: Passage[]; releves: { date: string; index: number | null }[] },
+  ctx: {
+    aujourdhui: string;
+    ouverts: Passage[];
+    releves: { date: string; index: number | null }[];
+    /** Saisie pour le compte d'autrui (pilotage) : intervenants autorisés pour un passage imprévu. */
+    pourAutrui?: { intervenantIds: string[] };
+  },
 ): { ok: true; valeur: Saisie } | { ok: false; erreurs: Erreur[] } {
   const erreurs: Erreur[] = [];
   const date = (brut.date ?? "").trim();
@@ -106,15 +137,24 @@ export function validerSaisie(
 
   let passageId: string | null = null;
   let motifImprevu: Motif | null = null;
+  let intervenantId: string | null = null;
   const choix = (brut.passage ?? "").trim();
   if (choix === "imprevu") {
     motifImprevu = (MOTIFS as readonly string[]).includes(brut.motif ?? "") ? (brut.motif as Motif) : null;
     if (!motifImprevu) erreurs.push({ champ: "motif", message: "Choisissez le motif du passage imprévu." });
+    if (ctx.pourAutrui) {
+      const id = (brut.intervenant ?? "").trim();
+      if (!ctx.pourAutrui.intervenantIds.includes(id)) erreurs.push({ champ: "intervenant", message: "Choisissez la personne qui a fait le passage." });
+      else intervenantId = id;
+    }
   } else {
     const p = ctx.ouverts.find((x) => x.id === choix);
     if (!p) erreurs.push({ champ: "passage", message: "Choisissez un passage prévu de la liste, ou « passage imprévu »." });
     else if (dateValide(date) && p.date !== date) erreurs.push({ champ: "date", message: "La date doit être celle du passage choisi." });
-    else passageId = p.id;
+    else {
+      passageId = p.id;
+      if (ctx.pourAutrui) intervenantId = p.intervenantIds[0] ?? null;
+    }
   }
 
   const mesures: Partial<Record<CleMesure, number>> = {};
@@ -137,13 +177,15 @@ export function validerSaisie(
   const echantillons = brut.echantillons === "on";
   const refEchantillons = (brut.refEchantillons ?? "").trim().slice(0, 200);
   const observations = (brut.observations ?? "").trim().slice(0, 2000);
+  const panne = brut.panne === "on";
+  if (panne && !observations) erreurs.push({ champ: "observations", message: "Panne signalée : décrivez-la en observation (équipement, symptôme)." });
 
   if (Object.keys(mesures).length === 0 && !observations && !echantillons && erreurs.length === 0) {
     erreurs.push({ champ: "observations", message: "Saisie vide : renseignez au moins une mesure, un échantillon ou une observation." });
   }
 
   if (erreurs.length > 0 || !etat) return { ok: false, erreurs };
-  return { ok: true, valeur: { date, heure, etat, passageId, motifImprevu, mesures, echantillons, refEchantillons, observations } };
+  return { ok: true, valeur: { date, heure, etat, passageId, motifImprevu, mesures, echantillons, refEchantillons, observations, panne, intervenantId } };
 }
 
 /**

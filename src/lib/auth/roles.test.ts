@@ -14,12 +14,14 @@ describe("matrice des rôles (PASSATION § 3)", () => {
     expect(can("prestataire", "gerer_comptes")).toBe(false);
   });
 
-  it("pilotage (PENA) : Contrat, exports et dépôt de rapport ; pas de correction ni de comptes", () => {
+  it("pilotage (PENA) : Contrat, exports, rapports, saisie pour son personnel et journal ; pas de correction ni de comptes", () => {
     expect(can("pilotage", "consulter_contrat")).toBe(true);
     expect(can("pilotage", "exporter")).toBe(true);
     expect(can("pilotage", "deposer_rapport")).toBe(true);
     expect(can("pilotage", "planifier_passage")).toBe(true);
-    expect(can("pilotage", "saisir_passage")).toBe(false);
+    expect(can("pilotage", "saisir_passage")).toBe(true);
+    expect(can("pilotage", "ajouter_evenement")).toBe(true);
+    expect(can("prestataire", "ajouter_evenement")).toBe(false);
     expect(can("pilotage", "valider_prelevement")).toBe(false);
     expect(can("pilotage", "corriger_saisie")).toBe(false);
     expect(can("pilotage", "gerer_comptes")).toBe(false);

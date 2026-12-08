@@ -17,6 +17,7 @@ const LIGNES_IN_SITU: { libelle: string; unite?: string; entree: string; sortie:
 
 export function SaisieForm({
   ouverts,
+  intervenants,
   passageParDefaut,
   aujourdhui,
   heure,
@@ -24,6 +25,7 @@ export function SaisieForm({
   dernierIndex,
 }: {
   ouverts: Option[];
+  intervenants: Option[] | null;
   passageParDefaut: string;
   aujourdhui: string;
   heure: string;
@@ -37,6 +39,7 @@ export function SaisieForm({
         <div className="confirmation" role="status" aria-live="polite">
           <p className="message-ok"><strong>{etat.message}</strong></p>
           {etat.alertes?.map((a) => <p key={a} className="alerte">{a}</p>)}
+          {etat.journal?.map((j) => <p key={j}>{j}</p>)}
           <p><Link href="/passages">Voir le planning des passages</Link></p>
         </div>
       )}
@@ -47,6 +50,7 @@ export function SaisieForm({
         action={action}
         enCours={enCours}
         ouverts={ouverts}
+        intervenants={intervenants}
         passageParDefaut={passageParDefaut}
         aujourdhui={aujourdhui}
         heure={heure}
@@ -62,6 +66,7 @@ function Champs({
   action,
   enCours,
   ouverts,
+  intervenants,
   passageParDefaut,
   aujourdhui,
   heure,
@@ -72,6 +77,7 @@ function Champs({
   action: (f: FormData) => void;
   enCours: boolean;
   ouverts: Option[];
+  intervenants: Option[] | null;
   passageParDefaut: string;
   aujourdhui: string;
   heure: string;
@@ -116,13 +122,25 @@ function Champs({
           {message("passage")}
         </label>
         {passage === "imprevu" ? (
-          <label htmlFor="motif">
-            Motif du passage imprévu
-            <select {...attributs("motif")} defaultValue={v("motif", MOTIFS[0])}>
-              {MOTIFS.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-            {message("motif")}
-          </label>
+          <>
+            <label htmlFor="motif">
+              Motif du passage imprévu
+              <select {...attributs("motif")} defaultValue={v("motif", MOTIFS[0])}>
+                {MOTIFS.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+              {message("motif")}
+            </label>
+            {intervenants && (
+              <label htmlFor="intervenant">
+                Passage fait par
+                <select {...attributs("intervenant")} defaultValue={v("intervenant", intervenants[0]?.id ?? "")}>
+                  {intervenants.length === 0 && <option value="">Aucun compte du personnel PENA</option>}
+                  {intervenants.map((i) => <option key={i.id} value={i.id}>{i.libelle}</option>)}
+                </select>
+                {message("intervenant")}
+              </label>
+            )}
+          </>
         ) : (
           <p className="aide">En enregistrant, ce passage passe en « Réalisé ».</p>
         )}
@@ -209,6 +227,9 @@ function Champs({
           Référence des échantillons (facultatif)
           <input type="text" {...attributs("refEchantillons")} maxLength={200} autoComplete="off" />
         </label>
+        <label className="choix-option case">
+          <input type="checkbox" name="panne" defaultChecked={v("panne") === "on"} /> Panne ou anomalie d&apos;équipement (à décrire en observation)
+        </label>
         <label htmlFor="observations">
           Observations (curage, panne, couleur de l&apos;eau…)
           <textarea {...attributs("observations")} rows={3} maxLength={2000} />
@@ -217,7 +238,8 @@ function Champs({
       </section>
 
       <button type="submit" className="bouton bouton-large" disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer le passage"}</button>
-      <p><Link href="/passages">Voir mon planning de passages</Link></p>
+      <p className="aide">Une recirculation (début) ou une panne signalée est ajoutée automatiquement au journal d&apos;exploitation et proposée à l&apos;app de suivi PENA.</p>
+      <p><Link href="/passages">Voir le planning des passages</Link></p>
     </form>
   );
 }
