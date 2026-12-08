@@ -1,6 +1,10 @@
 import "server-only";
 import nodemailer from "nodemailer";
 
+function echapperHtml(valeur: string): string {
+  return valeur.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 function getTransport() {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
   if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) {
@@ -22,6 +26,13 @@ export async function sendMagicLinkEmail(to: string, loginUrl: string): Promise<
     to,
     subject: "Votre lien de connexion — Station du rejet 2",
     text: `Bonjour,\n\nVoici votre lien de connexion à l'application Station du rejet 2 (valable 15 minutes) :\n${loginUrl}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.`,
+    // Même structure que l'e-mail de pena-suivi-app (texte + HTML), qui est bien remis par Microsoft 365.
+    html: `
+      <p>Bonjour,</p>
+      <p>Voici votre lien de connexion à l'application Station du rejet 2 (valable 15 minutes) :</p>
+      <p><a href="${echapperHtml(loginUrl)}">${echapperHtml(loginUrl)}</a></p>
+      <p style="color:#666;font-size:13px">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>
+    `,
   });
   return { accepte: info.accepted.length, refuse: info.rejected.length };
 }
