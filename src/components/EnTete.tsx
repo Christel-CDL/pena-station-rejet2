@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { clearSessionCookie } from "@/lib/auth/session";
 import type { Utilisateur } from "@/lib/airtable/utilisateurs";
+import { can } from "@/lib/auth/roles";
 import { REFERENTIELS, cleDuReferentiel, type Referentiel } from "@/lib/conformite/regles";
 
 // Onglets de la maquette Main.dc.html. Seuls les écrans livrés sont des liens.
@@ -32,6 +33,8 @@ export function EnTete({
   referentiel?: Referentiel;
   parametresUrl?: Record<string, string>;
 }) {
+  // Onglet de saisie visible seulement pour qui peut saisir ; le droit est revérifié dans la page et l'action.
+  const onglets = can(utilisateur.role, "saisir_passage") ? [...ONGLETS, { libelle: "Saisie terrain", href: "/saisie" }] : ONGLETS;
   const lien = (r: Referentiel) => `?${new URLSearchParams({ ...parametresUrl, ref: cleDuReferentiel(r) })}`;
   return (
     <header className="entete">
@@ -58,7 +61,7 @@ export function EnTete({
         </nav>
       )}
       <nav aria-label="Écrans" className="onglets">
-        {ONGLETS.map((o) =>
+        {onglets.map((o) =>
           o.href ? (
             <Link key={o.libelle} href={o.href} aria-current={o.libelle === actif ? "page" : undefined}>{o.libelle}</Link>
           ) : (

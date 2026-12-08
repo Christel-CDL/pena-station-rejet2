@@ -21,7 +21,7 @@ Seuil `fldd1vnQKIBcRo0h8` · Référentiel `fld9RXqJcN26L29lN` (VLE en vigueur `
 
 ## Tables d'exploitation
 
-- **RELEVÉS D'EXPLOITATION** `tbl5W2VKd0w2URv1o` – cible du formulaire de saisie terrain : Relevé, Date, Index compteur (m³), Volume traité du jour, Débit de traitement, Hauteur d'eau bassin (cm), pH / conductivité / MES entrée et sortie, Auteur, Organisme, Origine, Observations, Validé CDL. À compléter : heure, température entrée/sortie, turbidité, état du rejet (ouvert / recirculation), n° d'échantillon, photo.
+- **RELEVÉS D'EXPLOITATION** `tbl5W2VKd0w2URv1o` – cible du formulaire de saisie terrain : Relevé, Date, Index compteur (m³), Volume traité du jour, Débit de traitement, Hauteur d'eau bassin (cm), pH / conductivité / MES entrée et sortie, Auteur, Organisme, Origine, Observations, Validé CDL, PASSAGES (lien). Ajoutés le 08/12/2026 pour la saisie mobile : Heure `fldRxZiC3Qk9meFvl` (HH:MM), Température entrée / sortie (°C) `fld54zmE2nQyTanZH` / `fldXqQ0KLjOilhHoZ`, Turbidité entrée / sortie (NTU) `fldqUHqmCusDG0WlM` / `fldpF8pytbYbEEZtt`, État du rejet `fld1onScSQkndyrvP` (Rejet ouvert, Recirculation), Échantillons envoyés au labo `fld2X7eeCFM67ixfb`, Référence des échantillons `fld9QLcRFbB3fBHUF`, Saisi par `fld0ZGijbCPyD49xc` (lien UTILISATEURS), Enregistré le `fld20oDeaOCqckC76` (horodatage automatique). Reste à faire : photo.
 - **MÉTÉO** `tbleVvU0M08VjWlzj` – une ligne par jour : pluie Mérignac (Météo-France 33281001), pluie site, prévisions J+1 à J+3.
 - **JOURNAL** `tblAC67rgxLywTdNt` – événements : date, type, description, incidence, présence SOLREM, statut.
 - **ÉQUIPEMENTS** `tblrOLy9WVcVGsGsZ` – matériels SOLREM, date de pose, étalonnage, état (phase 2 « Non livré »).

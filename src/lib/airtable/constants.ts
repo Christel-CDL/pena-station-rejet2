@@ -94,3 +94,32 @@ export const PASSAGES_FIELDS = {
   RELEVE: "fldKFh4i1GI7xDmKI",
   OBSERVATIONS: "fldvA7F0wEz7oXm04",
 } as const;
+
+// Relevés d'exploitation : cible de la saisie terrain (champs heure → enregistré le créés le 08/12/2026).
+export const RELEVES_FIELDS = {
+  NOM: "fldHXNzPosdNOAQzB",
+  DATE: "fldQpmOS4KQsnxqjn",
+  HEURE: "fldRxZiC3Qk9meFvl",
+  INDEX_COMPTEUR: "fldiPQMAOeMB7Ld5S",
+  VOLUME_JOUR: "fldlWN9aLLYqRiANR",
+  DEBIT: "fldxmHmZXtJ5i4ncp",
+  HAUTEUR_BASSIN: "fldMD8WL2pkM6EnFp",
+  PH_ENTREE: "fldVc9nPTHbTfsTie",
+  PH_SORTIE: "fldfHCm11MQzsVYsz",
+  COND_ENTREE: "fldTW2pziYE3fWAKE",
+  COND_SORTIE: "fldNLEqwalZvJqdKT",
+  TEMP_ENTREE: "fld54zmE2nQyTanZH",
+  TEMP_SORTIE: "fldXqQ0KLjOilhHoZ",
+  TURB_ENTREE: "fldqUHqmCusDG0WlM",
+  TURB_SORTIE: "fldpF8pytbYbEEZtt",
+  ETAT_REJET: "fld1onScSQkndyrvP",
+  ECHANTILLONS: "fld2X7eeCFM67ixfb",
+  REF_ECHANTILLONS: "fld9QLcRFbB3fBHUF",
+  AUTEUR: "fldcR3dALS5IjHOXm",
+  ORGANISME: "fldBtBzaAkMsUYzzI",
+  ORIGINE: "fldb6FOZ2gi4I8eni",
+  OBSERVATIONS: "fldNkynaecjbGnyGl",
+  VALIDE_CDL: "fldtuKLy9PpZs2IEt",
+  PASSAGES: "fldUdD4NNRIwmXtu9",
+  SAISI_PAR: "fld0ZGijbCPyD49xc",
+} as const;
