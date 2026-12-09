@@ -285,3 +285,25 @@ tr.ligne-avant-finition th, tr.ligne-avant-finition td { background: #f3f1ea; }
   .formulaire input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), .formulaire select, .formulaire textarea { min-width: 0; max-width: 100%; }
 }
 figure.graphique details { overflow-x: auto; }
+
+/* Bilan mensuel d'autosurveillance (écran /bilan), imprimé en PDF par le navigateur. */
+.bilan-choix { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bilan-choix input { min-height: 44px; }
+.bilan-choix .explication { flex-basis: 100%; margin: 0; }
+.bilan-entete h1 { font-size: 1.3rem; margin: 4px 0; }
+.bilan-emetteur { font-weight: 600; margin: 0; }
+.bilan-titre { font-size: 1rem; margin: 18px 0 8px; }
+.bilan-commentaire { border-top: 1px solid #d5d8d2; padding-top: 8px; }
+.bilan-pied { margin-top: 16px; }
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  .ecran-seulement { display: none !important; }
+  body { background: #fff; font-size: 10pt; }
+  .tableau.bilan { padding: 0; max-width: none; }
+  .bilan .carte { border: none; padding: 0; margin-bottom: 10pt; }
+  .bilan .defilement { overflow: visible; }
+  .bilan table.conformite { min-width: 0; font-size: 9pt; }
+  .bilan-prelevement, .bilan-commentaire, .bilan tr { break-inside: avoid; }
+  .bilan h2 { break-after: avoid; }
+  .bilan .voyant, .bilan svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

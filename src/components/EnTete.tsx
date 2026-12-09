@@ -41,6 +41,7 @@ export function EnTete({
     ...(can(utilisateur.role, "deposer_rapport") ? [{ libelle: "Déposer un rapport", href: "/deposer" }] : []),
     ...(can(utilisateur.role, "valider_prelevement") ? [{ libelle: "Validation", href: "/validation" }] : []),
     ...(can(utilisateur.role, "corriger_saisie") ? [{ libelle: "Corrections", href: "/corrections" }] : []),
+    ...(can(utilisateur.role, "exporter_bilan") ? [{ libelle: "Bilan mensuel", href: "/bilan" }] : []),
     ...(can(utilisateur.role, "gerer_comptes") ? [{ libelle: "Comptes", href: "/comptes" }] : []),
   ];
   const lien = (r: Referentiel) => `?${new URLSearchParams({ ...parametresUrl, ref: cleDuReferentiel(r) })}`;
