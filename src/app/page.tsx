@@ -3,32 +3,19 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { can } from "@/lib/auth/roles";
 import { lireMesures } from "@/lib/airtable/mesures";
-import { alerteHcSortie, construireVueEnsemble, type Ligne } from "@/lib/vue-ensemble";
+import { alerteHcSortie, construireVueEnsemble } from "@/lib/vue-ensemble";
 import type { Alerte } from "@/lib/alertes";
 import { referentielDepuisCle, type Referentiel } from "@/lib/conformite/regles";
-import { concentration, dateCourte, dateLongue, flux, nombre, pourcent } from "@/lib/format";
+import { dateCourte, dateLongue, nombre, pourcent } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
+import { TableauConformite } from "@/components/TableauConformite";
 import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
-import { Legende, Voyant } from "@/components/Voyant";
+import { Legende } from "@/components/Voyant";
 import { GraphiqueSerie } from "@/components/GraphiqueSerie";
 import { lirePassages } from "@/lib/airtable/passages";
 import { listerUtilisateurs } from "@/lib/airtable/utilisateurs";
 import { maintenantParis, prochainPassage, statutAffiche, type Passage } from "@/lib/passages-regles";
 
-const estMetal = (l: Ligne) => l.parametre.famille === "Métaux";
-
-function vleConcentration(l: Ligne): string {
-  const s = l.seuil;
-  if (!s || (s.concMax === null && s.concMin === null)) return "—";
-  if (s.concMin !== null && s.concMax !== null) return `${nombre(s.concMin)} – ${nombre(s.concMax)}`;
-  return concentration(s.concMax, false, null, s.unite || "mg/L", estMetal(l));
-}
-
-function texteFlux(l: Ligne): string {
-  if (!l.flux) return "—";
-  if (l.flux.type === "pas_de_rejet") return "Pas de rejet";
-  return flux(l.flux.gj, l.flux.type === "inferieur");
-}
 
 export default async function VueEnsemblePage({
   searchParams,
@@ -172,44 +159,7 @@ export default async function VueEnsemblePage({
                   <p><strong>Devenir des eaux traitées à confirmer par SOLREM</strong> : le flux est calculé comme si elles avaient été rejetées.</p>
                 )}
               </div>
-              <div className="defilement" tabIndex={0} role="region" aria-label="Tableau de conformité, défilable horizontalement">
-                <table className="conformite">
-                  <caption className="sr">Résultats du {dateLongue(analyse.date)} comparés au référentiel {referentiel}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Paramètre</th>
-                      <th scope="col">Résultat {dateCourte(analyse.date)}</th>
-                      <th scope="col">VLE conc.</th>
-                      <th scope="col">Conc.</th>
-                      <th scope="col">Flux du jour{volume ? ` (${nombre(volume.m3)} m³/j)` : ""}</th>
-                      <th scope="col">VLE flux</th>
-                      <th scope="col">Flux</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lignes.map((l) => (
-                      <tr key={l.parametre.id}>
-                        <th scope="row">{l.parametre.nom}</th>
-                        <td>
-                          {concentration(l.mesure.valeur, l.mesure.inferieurLQ, l.mesure.lq, l.mesure.unite, estMetal(l))}
-                          {l.reserves.length > 0 && <span className="reserve"> Réserve : {l.reserves.join(", ")}</span>}
-                        </td>
-                        <td>{vleConcentration(l)}</td>
-                        <td><Voyant etat={l.etatConcentration} /></td>
-                        <td>{texteFlux(l)}</td>
-                        <td>{l.seuil?.fluxMax != null ? flux(l.seuil.fluxMax) : "—"}</td>
-                        <td><Voyant etat={l.etatFlux} /></td>
-                      </tr>
-                    ))}
-                    {vue.nonAnalyses.length > 0 && (
-                      <tr>
-                        <th scope="row">{vue.nonAnalyses.join(" · ")}</th>
-                        <td colSpan={6} className="note">Non analysés sur ce prélèvement</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <TableauConformite date={analyse.date} referentiel={referentiel} lignes={lignes} volume={volume} nonAnalyses={vue.nonAnalyses} />
               <p className="note">
                 Seuils : {referentiel === "Proposition Antea vA" ? "proposition Antea vA, non validée." : `${sourceSeuils ?? referentiel}.`}
                 {" "}pH : plage 5,5 – 8,5, règle générale ICPE (AM du 02/02/1998), retenue le 08/12/2026.

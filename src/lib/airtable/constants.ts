@@ -40,6 +40,9 @@ export const PRELEVEMENTS_FIELDS = {
   OBSERVATIONS: "fld6zHNo10Ls2p4wU",
   VALIDE_CDL: "fldjGR3pNIBYHWOSB",
   DEVENIR: "fldSVywmOkaBHcLYt", // Rejeté au milieu / Recirculé vers le bassin / À confirmer (créé le 08/12/2026)
+  // Validation dans l'application (créés le 09/12/2026) : date et compte, remplis par l'app.
+  VALIDE_LE: "fldSphNpLsWfQyquz",
+  VALIDE_PAR: "fldLjgy07mdHlMBsZ",
 } as const;
 
 export const RESULTATS_FIELDS = {

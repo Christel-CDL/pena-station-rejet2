@@ -98,6 +98,7 @@ Règles :
 - Valeurs < LQ, unités mg/L ou µg/L, réserves d'accréditation : conservées telles quelles.
 - Le PDF d'origine est stocké et lié au prélèvement (preuve pour la DREAL).
 - Notification à PENA et à Christel à chaque nouveau dépôt ; alerte immédiate si une valeur dépasse une VLE.
+- **Fait le 09/12/2026** : onglet « Validation » (administratrice) listant les prélèvements du rejet 2 non validés, comparés au référentiel applicable à leur date ; case de contrôle obligatoire ; à la validation, e-mail en cas de dépassement de VLE (concentration et/ou flux) ou d'hydrocarbures ≥ 70 % de la VLE (`src/lib/validation.ts`, `src/app/validation/`). Restent : dépôt et lecture des XLS Eurofins et LPL (fichiers exemples nécessaires), stockage du PDF, détection des doublons.
 - Option ultérieure : adresse mail dédiée de réception (le laboratoire ou SOLREM y envoie le rapport, l'import est identique).
 
 À fournir pour développer les lecteurs : un exemple de fichier XLS Eurofins (disponible dans le dossier SOLREM) et un exemple de fichier XLS LPL (à demander à PENA ou au laboratoire).
