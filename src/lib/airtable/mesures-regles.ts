@@ -26,7 +26,14 @@ export type Prelevement = {
   observations: string;
   valide: boolean;
   devenir: Devenir;
+  rapportPdf?: { url: string; nom: string } | null; // PDF déposé dans l'application (lien temporaire Airtable)
 };
+
+function premierPdf(v: unknown): { url: string; nom: string } | null {
+  if (!Array.isArray(v)) return null;
+  const a = v.find((x) => x && typeof x === "object" && typeof (x as { url?: unknown }).url === "string") as { url: string; filename?: unknown } | undefined;
+  return a ? { url: a.url, nom: typeof a.filename === "string" ? a.filename : "rapport.pdf" } : null;
+}
 
 export function versPrelevement(id: string, c: Champs): Prelevement | null {
   const date = texte(c[P.DATE]);
@@ -47,6 +54,7 @@ export function versPrelevement(id: string, c: Champs): Prelevement | null {
     observations: texte(c[P.OBSERVATIONS]),
     valide: c[P.VALIDE_CDL] === true,
     devenir: (["Rejeté au milieu", "Recirculé vers le bassin", "À confirmer"].includes(devenir) ? devenir : "") as Devenir,
+    rapportPdf: premierPdf(c[P.RAPPORT_PDF]),
   };
 }
 

@@ -66,6 +66,7 @@ L'onglet **Contrat** (bordereau, situations, jalons) est réservé à PENA et à
 
 Conventions validées le 08/12/2026 :
 - **Les prélèvements sont repérés par leur date** (jamais « Rejet n » ni « Rn ») ; deux prélèvements le même jour : « 19/11 n°1 », « 19/11 n°2 ». Les graphiques ont la date en abscisse : ce sont des analyses ponctuelles.
+- Résultats (décision du 09/12/2026) : titre « Résultats analytiques au point de rejet » ; courbes permanentes pH, conductivité | DCO, MES | métaux totaux, cuivre | zinc, plomb | nickel, cadmium, puis une courbe au choix parmi les paramètres de l'arrêté ; explications longues en fenêtre ; tableau « Eaux traitées » limité aux valeurs tracées (dépassement = valeur en rouge gras), tableau complet en fenêtre « Toutes les analyses ».
 - Tableau « Tous les résultats » : date en première colonne et **interrupteur « Rejet au milieu »** (oui / non) par prélèvement, saisi par SOLREM, corrigeable par l'admin ; il conditionne le flux rejeté.
 - **Séparer les règles réglementaires** (fixes, citées avec leur article) **des commentaires d'analyse** (évolutifs, encadrés à part, signés : auteur, date, statut « à valider » / « validé »). Seule l'administratrice crée ou valide un commentaire.
 - **Passages** : planification (date, créneau, intervenant, motif, répétition sur les jours de pluie) par SOLREM ou l'admin ; rappel la veille ; confirmation sur place par l'enregistrement de la saisie mobile (statut « Réalisé » horodaté) ; à 18 h, un passage prévu sans saisie devient « Non réalisé » avec alerte ; saisie d'un passage imprévu possible.
@@ -99,6 +100,7 @@ Règles :
 - Le PDF d'origine est stocké et lié au prélèvement (preuve pour la DREAL).
 - Notification à PENA et à Christel à chaque nouveau dépôt ; alerte immédiate si une valeur dépasse une VLE.
 - **Fait le 09/12/2026** : onglet « Validation » (administratrice) listant les prélèvements du rejet 2 non validés, comparés au référentiel applicable à leur date ; case de contrôle obligatoire ; à la validation, e-mail en cas de dépassement de VLE (concentration et/ou flux) ou d'hydrocarbures ≥ 70 % de la VLE (`src/lib/validation.ts`, `src/app/validation/`). Restent : dépôt et lecture des XLS Eurofins et LPL (fichiers exemples nécessaires), stockage du PDF, détection des doublons.
+- **Fait le 09/12/2026** : onglet « Déposer un rapport » (`deposer_rapport` : admin, pilotage, prestataire ; `src/app/deposer/`, règles dans `src/lib/depot-rapport.ts`). Le PDF du laboratoire (5 Mo au plus, contrôlé comme PDF) est joint au prélèvement (champ « Rapport (PDF) ») ; les valeurs sont **recopiées depuis le rapport** (saisie assistée : « 105 » en µg/L, « <5 » conservé « < LQ » avec la LQ, jamais 0 ; conversion µg/L → mg/L faite par l'app, texte d'origine gardé dans « Valeur rapportée »). Doublon refusé si même n° de dossier (espaces et casse ignorés) **ou** même date + point + laboratoire, sur tout le rejet 2, validé ou non. Le prélèvement est créé « à valider » avec « Déposé par » / « Déposé le » ; l'administratrice et le pilotage sont prévenus par e-mail ; l'onglet Validation affiche le lien vers le PDF. **La lecture automatique des XLS (Eurofins, LPL) reste à faire** : le classeur reçu le 09/12/2026 est la compilation des résultats tenue par PENA (2016-2026), pas un fichier du laboratoire.
 - Option ultérieure : adresse mail dédiée de réception (le laboratoire ou SOLREM y envoie le rapport, l'import est identique).
 
 À fournir pour développer les lecteurs : un exemple de fichier XLS Eurofins (disponible dans le dossier SOLREM) et un exemple de fichier XLS LPL (à demander à PENA ou au laboratoire).
@@ -112,16 +114,20 @@ Règles :
 | 2 | à la pose de la cuve (S2-S3 janvier 2027) | Connexion de l'automate, séries temporelles, alertes de dépassement |
 | 3 | après asservissement des pompes | Écran Météo et débit |
 
-## 7. État des données au 08/12/2026
+## 7. État des données au 09/12/2026
 
 - **Essais SOLREM** : 7 rejets Eurofins (17 → 25/11), eaux brutes + traitées, saisis dans `PRÉLÈVEMENTS` / `RÉSULTATS` (cadre « Suivi des performances SOLREM »). Rejets 1 à 5 recirculés (mise en route, pas de rejet au milieu).
 - **Autosurveillance PENA (LPL, 24 h asservi au débit)** : 16 campagnes 2025-2026 (point « Sortie décanteur (avant unité de finition) »), désormais complètes pour tous les paramètres de l'AP présents dans le classeur historique. Rien après le 01/06/2026 ; **le prélèvement 24 h de novembre 2026 est attendu** et sera ajouté.
+  - Contrôle du 09/12/2026 contre la compilation PENA (classeur historique BV1-BV4 2016-2026, onglet BV4, année 2026 seule) : les 5 campagnes 2026 (02/04, 10/03, 09/04, 04/05, 01/06) étaient déjà dans Airtable avec des valeurs identiques ; **aucun ajout, pas de doublon créé**.
+  - **Campagne du 13/01/2026 ajoutée le 09/12/2026** (rapport LPL « Décanteur BV4 - 2601 v2 », PDF du 30/01/2026, absente du classeur) : sortie décanteur (n° 1235989) et entrée décanteur (n° 1235988) rattachée au point « Bassin (eaux brutes) », car l'entrée du décanteur est le point d'eaux brutes de SOLREM (Christel, 09/12/2026) ; 20 résultats chacun, **non validés** (à contrôler dans l'onglet Validation). L'indice phénols, les fluorures et l'AOX du rapport restent à saisir (paramètres créés le 09/12/2026).
 - **Seuils** : référentiels « VLE en vigueur » (jusqu'au 31/12/2026), « VLE au 01/01/2027 », « Proposition Antea vA » (non validée). Les 40 seuils réglementaires (concentration et flux, 20 paramètres × 2 référentiels) ont été **vérifiés et alignés sur le PDF de l'AP le 08/12/2026** (statut « Vérifié sur le document d'origine »). pH 5,5–8,5 : règle ICPE retenue par Christel.
 - **Limite connue** : la précision d'affichage des champs rollup/formule Airtable ne se règle pas par l'API (des 0 apparaissent) ; l'app doit formater elle-même.
 
 ## 8. Points ouverts
 
 - Pile technique et dépôt de `suivi-pena` à confirmer.
+- **Fait le 09/12/2026** : les 15 paramètres de l'AP qui manquaient (AOX, indice phénols, ion fluorure, dichlorométhane, nonylphénols, anthracène, benzo(a)pyrène, 5 HAP, PCB, BDE, TBT, PFOS, PFOA) sont créés avec leurs VLE en vigueur et au 01/01/2027, lues sur le PDF de l'AP (p. 5 à 7) ; PFOA : surveillance semestrielle sans VLE. Reste : la seconde somme « Métaux totaux (Mn+Fe+Co+Ni+Cu+Zn+Ag+Pb) » suppose de mesurer le cobalt et l'argent, non suivis à ce jour.
+- Lecture automatique des XLS Eurofins et LPL : fichiers exemples du laboratoire à fournir.
 - Protocole de l'automate SOLREM (phase 2), en attente.
 - Surface du bassin versant du rejet 2, coefficient de ruissellement, capacité du bassin (phase 3).
 - Devenir des rejets 6 et 7 (rejetés ou recirculés) à confirmer par SOLREM.
