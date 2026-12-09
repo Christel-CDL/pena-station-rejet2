@@ -182,8 +182,10 @@ export default async function BilanPage({ searchParams }: { searchParams: Promis
             <p>Aucun événement enregistré pour ce mois.</p>
           ) : (
             <div className="defilement">
-              <table className="conformite bilan-table">
+              <table className="conformite bilan-table bilan-journal">
                 <caption className="sr">Événements d&apos;exploitation du mois</caption>
+                {/* Largeurs fixes : Événement et Incidence équilibrées, Type étroit (« Intervention laboratoire » sur 2 lignes). */}
+                <colgroup><col className="col-date" /><col className="col-type" /><col className="col-texte" /><col className="col-texte" /><col className="col-statut" /></colgroup>
                 <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Événement</th><th scope="col">Incidence</th><th scope="col">Statut</th></tr></thead>
                 <tbody>
                   {b.journal.map((e) => (

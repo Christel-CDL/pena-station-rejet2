@@ -295,6 +295,11 @@ figure.graphique details { overflow-x: auto; }
 .bilan-titre { font-size: 1rem; margin: 18px 0 8px; }
 .bilan-commentaire { border-top: 1px solid #d5d8d2; padding-top: 8px; }
 .bilan-pied { margin-top: 16px; }
+.bilan-journal { table-layout: fixed; width: 100%; }
+.bilan-journal .col-date { width: 7.5rem; }
+.bilan-journal .col-type { width: 7rem; }
+.bilan-journal .col-statut { width: 8rem; }
+.bilan-journal td, .bilan-journal th { white-space: normal; overflow-wrap: break-word; vertical-align: top; }
 @media print {
   @page { size: A4 landscape; margin: 12mm; }
   .ecran-seulement { display: none !important; }
