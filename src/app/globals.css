@@ -207,3 +207,30 @@ td.etat-equipement { white-space: normal; min-width: 150px; }
 .bouton-danger { background: #9A3412; }
 .supprimes { margin-top: 24px; }
 .supprimes summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+
+/* Journal d'exploitation (09/12/2026) : une fiche par événement, date à gauche, texte lisible sans dépliage. */
+.journal-liste { list-style: none; margin: 12px 0 0; padding: 0; }
+.evenement { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid #E4E8E5; }
+.evenement-date { font-weight: 600; color: #18211F; padding-top: 2px; }
+.evenement-corps { max-width: 72ch; }
+.evenement-etiquettes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
+.etiquette { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem; background: #EEF1EF; color: #2E3836; border: 1px solid #CDD4D1; }
+.etiquette.statut-ouvert { background: #FFF1E8; color: #9A3412; border-color: #F0B48F; font-weight: 600; }
+.etiquette.statut-resolu { background: #EAF5EE; color: #17643A; border-color: #A9D4B8; }
+.etiquette.statut-info { background: #F3F4F2; color: #4A5552; }
+.evenement-titre { font-size: 1.05rem; margin: 2px 0 6px; }
+.evenement-texte { margin: 0 0 8px; line-height: 1.5; }
+.evenement-incidence { margin: 0 0 8px; padding: 8px 12px; background: #F7F8F6; border-left: 3px solid #0B5E5A; line-height: 1.5; }
+.evenement-suivi { margin: 0 0 8px; }
+.evenement-suivi h4 { margin: 0 0 4px; font-size: 0.85rem; color: #4A5552; }
+.evenement-suivi ul { margin: 0; padding-left: 12px; border-left: 3px solid #D6D3CC; list-style: none; }
+.evenement-suivi li { margin: 2px 0; }
+.evenement-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 0.85rem; color: #4A5552; }
+.evenement-pied details { flex-basis: 100%; }
+.evenement-pied details summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; color: #0B5E5A; }
+.cartes-compactes { margin: 8px 0 12px; }
+.cartes-compactes h3 { font-size: 0.95rem; margin: 0 0 4px; }
+.graphique-bassin { max-width: 980px; }
+@media (max-width: 640px) {
+  .evenement { grid-template-columns: 1fr; gap: 4px; }
+}

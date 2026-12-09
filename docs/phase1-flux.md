@@ -19,3 +19,39 @@ Maquette : `maquettes/Flux.dc.html`. Route : `/flux` (permission `consulter_suiv
 
 ## Reste à faire
 - (Fait) Commentaire d'analyse signé, commun aux écrans : docs/commentaires-analyse.md.
+
+## Pluie, volume traité et niveau du bassin (déplacé ici le 09/12/2026)
+
+Le graphique est placé sous « Flux journaliers », avec les cartes volume traité cumulé, niveau du bassin, pluie sur 7 jours et prévisions. Composant `src/components/GraphiqueBassin.tsx`.
+
+**Périodes**
+- **Depuis la mise en route (par mois)**, période par défaut : une colonne par mois (`colonnesMois`, `src/lib/exploitation.ts`).
+  - Pluie et volume traité sont cumulés sur le mois.
+  - Le niveau du bassin est la moyenne des relevés du mois.
+  - Un mois sans donnée reste vide, jamais 0. Un volume tiré d'un écart d'index est compté au mois du relevé qui le porte.
+- **30 jours et 90 jours** : une colonne par jour.
+  - Fond gris pour les jours de recirculation.
+  - Volume en bleu clair quand il vient d'un écart d'index sur plusieurs jours.
+
+**Lisibilité** (corrections demandées le 09/12/2026)
+- Graduations rondes sur chaque axe des ordonnées, de 3 à 6 traits (`graduations`, `src/lib/graphique.ts`).
+- Un trait par jour sur l'axe des dates, et des repères verticaux en pointillé qui relient chaque date étiquetée à ses barres.
+- Étiquettes de dates espacées d'au moins 46 unités du graphique. La dernière date est toujours affichée, et l'étiquette qui la touchait est retirée (`etiquettesVisibles`).
+- Valeurs écrites au-dessus des barres en mode mensuel, avec une marge sous le titre.
+
+**Aperçu administratrice** : le bouton d'aperçu inclut à la fois les analyses et les relevés non validés.
+
+## Devenir des eaux traitées : tous les prélèvements en rejet (09/12/2026)
+
+À la demande de Christel, pour tester la conformité en flux sur un plus grand nombre de valeurs, y compris les prélèvements à pH non conforme, les 7 prélèvements du rejet 2 ont été passés en « Rejeté au milieu ».
+
+Valeurs antérieures, pour revenir en arrière si besoin :
+
+| Date | Prélèvement | Devenir avant le 09/12 |
+|---|---|---|
+| 17/11/2026 | 10 m³/h | Recirculé vers le bassin |
+| 18/11/2026 | 10 m³/h | Recirculé vers le bassin |
+| 19/11/2026 | 15 m³/h (deux prélèvements) | Recirculé vers le bassin |
+| 23/11/2026 | 20 m³/h | Recirculé vers le bassin |
+| 24/11/2026 | 20 m³/h | À confirmer |
+| 25/11/2026 | 25 m³/h | À confirmer |
