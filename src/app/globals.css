@@ -67,6 +67,13 @@ table.conformite { border-collapse: collapse; width: 100%; min-width: 760px; fon
 .journal { list-style: none; padding: 0; margin: 0; }
 .journal li { display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid #e4e6e1; font-size: 0.9rem; }
 .journal-date { color: #3f4540; }
+/* Journal en colonnes (Vue d'ensemble) : Événement et Incidence à parts égales, Type étroit (décision du 09/12/2026). */
+.table-journal { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.9rem; }
+.table-journal th, .table-journal td { text-align: left; vertical-align: top; padding: 6px 6px 6px 0; border-bottom: 1px solid #e4e6e1; overflow-wrap: break-word; }
+.table-journal thead th { font-size: 0.8rem; color: #3f4540; font-weight: 600; }
+.table-journal tbody th { font-weight: 600; }
+.table-journal .col-date { width: 3.5rem; }
+.table-journal .col-type { width: 6.5rem; }
 .etiquette { margin-left: 6px; font-size: 0.75rem; border: 1px solid #C2410C; color: #8a3a0c; border-radius: 10px; padding: 1px 7px; }
 
 /* ---- Passages ---- */
@@ -218,9 +225,19 @@ td.etat-equipement { white-space: normal; min-width: 150px; }
 
 /* Journal d'exploitation (09/12/2026) : une fiche par événement, date à gauche, texte lisible sans dépliage. */
 .journal-liste { list-style: none; margin: 12px 0 0; padding: 0; }
-.evenement { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid #E4E8E5; }
+.evenement { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 16px 0; border-top: 1px solid #E4E8E5; }
+@media (max-width: 899px) { .incidence-vide { display: none; } }
+/* Écran large : colonnes Date | Type | Événement | Incidence, Événement et Incidence à parts égales (décision du 09/12/2026). */
+.evenement-entete { display: none; }
+@media (min-width: 900px) {
+  .evenement { grid-template-columns: 7.5rem 7rem minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .evenement-entete { display: grid; padding: 0 0 6px; border-top: none; font-size: 0.8rem; font-weight: 600; color: #4A5552; }
+  .evenement .evenement-etiquettes { flex-direction: column; align-items: flex-start; margin: 0; }
+  .evenement .evenement-incidence { margin: 0; padding: 0; background: none; border-left: none; }
+  .evenement .incidence-libelle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 .evenement-date { font-weight: 600; color: #18211F; padding-top: 2px; }
-.evenement-corps { max-width: 72ch; }
+.evenement-corps { max-width: 72ch; min-width: 0; }
 .evenement-etiquettes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
 .etiquette { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem; background: #EEF1EF; color: #2E3836; border: 1px solid #CDD4D1; }
 .etiquette.statut-ouvert { background: #FFF1E8; color: #9A3412; border-color: #F0B48F; font-weight: 600; }
@@ -239,9 +256,6 @@ td.etat-equipement { white-space: normal; min-width: 150px; }
 .cartes-compactes { margin: 8px 0 12px; }
 .cartes-compactes h3 { font-size: 0.95rem; margin: 0 0 4px; }
 .graphique-bassin { max-width: 980px; }
-@media (max-width: 640px) {
-  .evenement { grid-template-columns: 1fr; gap: 4px; }
-}
 
 /* Résultats : choix d'un autre paramètre à tracer. */
 .choix-autre { margin: 16px 0 24px; padding: 16px; background: #fff; border: 1px solid #d6d9d2; border-radius: 8px; }
