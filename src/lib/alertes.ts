@@ -2,7 +2,7 @@
 // - Saisie terrain : pH de sortie hors plage, boues du décanteur lamellaire ou hydrocarbures du séparateur
 //   au-delà du seuil de vidange → e-mail aux comptes administratrice et pilotage ; la vidange est en plus
 //   inscrite au journal (« Vidange », statut « Ouvert ») pour que la demande au vidangeur soit faite.
-// - Analyses : hausse significative des hydrocarbures en sortie (règle proposée, à valider).
+// - Analyses : hydrocarbures totaux en sortie à 70 % de la VLE ou plus (règle du 09/12/2026).
 // L'application ne contacte pas le vidangeur elle-même : elle prévient ceux qui passent la commande.
 import type { Utilisateur } from "@/lib/airtable/utilisateurs-regles";
 import { accesActif } from "@/lib/auth/acces";
@@ -75,43 +75,28 @@ export function destinatairesAlertes(utilisateurs: Utilisateur[], maintenant: Da
   return [...new Set(adresses)];
 }
 
-// Hausse significative des hydrocarbures (règle proposée le 09/12/2026, à valider par l'administratrice).
-export const HAUSSE_HC_FACTEUR = 1.5; // dernière valeur quantifiée ≥ 1,5 × la précédente
-export const HAUSSE_HC_PART_VLE = 0.5; // ou dernière valeur ≥ 50 % de la VLE en concentration
+// Hydrocarbures totaux en sortie : alerte dès que la dernière analyse atteint 70 % de la VLE en concentration
+// (règle fixée par Christel Lacome le 09/12/2026).
+export const ALERTE_HC_PART_VLE = 0.7;
 
 export type PointHc = { date: string; mesure: Mesure };
 
 /**
- * Compare la dernière analyse de sortie à la précédente. Une valeur < LQ n'est jamais 0 :
- * passage de « < LQ » à une valeur quantifiée = apparition, signalée si elle dépasse la LQ précédente
- * d'au moins le facteur retenu ; deux valeurs < LQ ne déclenchent rien.
+ * Dernière analyse de sortie comparée à 70 % de la VLE du référentiel affiché. Une valeur < LQ ne
+ * déclenche rien (elle n'est jamais lue comme 0, mais sa LQ n'est pas une mesure). Sans VLE : rien.
  */
 export function alerteHydrocarbures(points: PointHc[], vleMgL: number | null): Alerte | null {
+  if (vleMgL === null || vleMgL <= 0) return null;
   const tries = [...points].filter((p) => p.mesure.valeur !== null || p.mesure.lq !== null).sort((a, b) => a.date.localeCompare(b.date));
   const dernier = tries.at(-1);
   if (!dernier || dernier.mesure.inferieurLQ || dernier.mesure.valeur === null) return null;
   const v = dernier.mesure.valeur;
+  if (v < ALERTE_HC_PART_VLE * vleMgL - 1e-9) return null;
   const u = dernier.mesure.unite || "mg/L";
-  const raisons: string[] = [];
-  const prec = tries.at(-2);
-  if (prec) {
-    const reference = prec.mesure.inferieurLQ ? prec.mesure.lq : prec.mesure.valeur;
-    if (reference !== null && reference > 0 && v >= HAUSSE_HC_FACTEUR * reference - 1e-9) {
-      raisons.push(
-        prec.mesure.inferieurLQ
-          ? `valeur quantifiée alors que l'analyse du ${dateLongue(prec.date)} était < LQ (${nombre(reference)} ${u})`
-          : `hausse depuis ${nombre(reference)} ${u} le ${dateLongue(prec.date)} (au moins × ${nombre(HAUSSE_HC_FACTEUR)})`,
-      );
-    }
-  }
-  if (vleMgL !== null && vleMgL > 0 && v >= HAUSSE_HC_PART_VLE * vleMgL) {
-    raisons.push(`au moins ${Math.round(HAUSSE_HC_PART_VLE * 100)} % de la VLE (${nombre(vleMgL)} mg/L)`);
-  }
-  if (raisons.length === 0) return null;
   return {
     code: "hydrocarbures",
-    titre: "Hydrocarbures totaux en hausse en sortie",
-    detail: `${nombre(v)} ${u} le ${dateLongue(dernier.date)} : ${raisons.join(" ; ")}.`,
+    titre: "Hydrocarbures totaux en sortie proches de la VLE",
+    detail: `${nombre(v)} ${u} le ${dateLongue(dernier.date)}, soit ${Math.round((v / vleMgL) * 100)} % de la VLE (${nombre(vleMgL)} mg/L ; seuil d'alerte : ${Math.round(ALERTE_HC_PART_VLE * 100)} %).`,
   };
 }
 

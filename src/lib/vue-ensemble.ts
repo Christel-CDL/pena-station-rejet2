@@ -192,8 +192,8 @@ export function construireVueEnsemble(
 }
 
 /**
- * Alerte « hydrocarbures en hausse » sur les analyses de sortie du rejet 2 retenues
- * (règle proposée dans src/lib/alertes.ts, à valider). Comparaison à la VLE du référentiel affiché.
+ * Alerte hydrocarbures (70 % de la VLE, src/lib/alertes.ts) sur les analyses de sortie du rejet 2 retenues,
+ * comparées à la VLE du référentiel affiché.
  */
 export function alerteHcSortie(d: DonneesMesures, referentiel: Referentiel, inclureNonValides: boolean): Alerte | null {
   const hc = d.parametres.find((p) => p.nom === "Hydrocarbures totaux");

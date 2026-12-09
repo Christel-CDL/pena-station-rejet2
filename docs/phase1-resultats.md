@@ -30,3 +30,12 @@ Champ « Devenir des eaux traitées » du prélèvement (Rejeté au milieu / Rec
 
 - Résultats des eaux brutes et abattement : écran Efficacité.
 - Flux : écran Flux.
+
+## Métaux totaux (ajout du 09/12/2026)
+
+Courbe calculée par l'application (`src/lib/metaux-totaux.ts`), placée après les métaux suivis par SOLREM : somme Pb + Cu + Cr + Ni + Zn + Sn + Cd + Hg + Fe + Al (Fe + Al rendus ensemble par le laboratoire), comparée à la VLE de 15 mg/L (AP du 23/01/2023, ligne « Métaux totaux » ; `docs/reglementation.md`).
+
+- Un composant « < LQ » est compté à sa LQ, jamais à 0 : la somme est alors un majorant (point creux, « < X »).
+- Un composant non analysé ce jour-là n'est pas compté : la somme est partielle, repérée par « * », et les manques sont listés sous la courbe. Fe + Al et Sn étant semestriels, la plupart des sommes sont partielles.
+- Quand la VLE dépasse 5 fois la plus haute somme, elle est indiquée hors échelle (avec le pourcentage atteint) pour garder les points lisibles.
+- À noter : la définition de l'arrêté ministériel du 02/02/1998 (art. 32) inclut aussi le manganèse ; la liste retenue ici est celle demandée par Christel Lacome (à confirmer avec le libellé exact de l'AP).
