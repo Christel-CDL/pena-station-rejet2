@@ -94,7 +94,7 @@ describe("paliers, prévision, bassin", () => {
     expect(hauteurEau(-5, 280)).toBe(280);
     expect(hauteurEau(175, null)).toBeNull();
     expect(remplissage(50, null)).toBeNull();
-    expect(PARAMETRES_BASSIN).toEqual({ surfaceHa: null, coefRuissellement: null, capaciteM3: null, hauteurMaxCm: null });
+    expect(PARAMETRES_BASSIN).toEqual({ surfaceHa: null, coefRuissellement: null, capaciteM3: null, hauteurMaxCm: null, seuilBouesCm: null, seuilHcSeparateurCm: null });
   });
   it("dernier niveau relevé", () => {
     const r = (date: string, heure: string, hauteur: number | null) => ({ date, heure, hauteur }) as Releve;

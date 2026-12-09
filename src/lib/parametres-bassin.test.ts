@@ -10,7 +10,7 @@ describe("lecture", () => {
     expect(vide).toMatchObject({ cle: "surfaceHa", valeur: null, source: "" });
   });
   it("valeurs pour les calculs : rien de supposé", () => {
-    expect(valeursBassin([])).toEqual({ surfaceHa: null, coefRuissellement: null, capaciteM3: null, hauteurMaxCm: null });
+    expect(valeursBassin([])).toEqual({ surfaceHa: null, coefRuissellement: null, capaciteM3: null, hauteurMaxCm: null, seuilBouesCm: null, seuilHcSeparateurCm: null });
     expect(valeursBassin([{ ...vide, valeur: 2.5 }]).surfaceHa).toBe(2.5);
   });
 });

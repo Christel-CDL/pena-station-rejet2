@@ -9,6 +9,10 @@ import { listerUtilisateurs, type Utilisateur } from "@/lib/airtable/utilisateur
 import { ajouterEvenement } from "@/lib/airtable/exploitation";
 import { proposerAuSuivi } from "@/lib/airtable/suivi";
 import { aRemonterAuSuivi, evenementsDeSaisie } from "@/lib/journal-auto";
+import { lireParametresBassin } from "@/lib/airtable/parametres-bassin";
+import { valeursBassin } from "@/lib/parametres-bassin";
+import { alertesSaisie, destinatairesAlertes, evenementVidange, texteAlerte, type Alerte } from "@/lib/alertes";
+import { sendAlerteEmail } from "@/lib/auth/mailer";
 import { intervenantsPossibles, maintenantParis } from "@/lib/passages-regles";
 import {
   CLES_MESURES,
@@ -37,9 +41,10 @@ const CHAMPS = ["date", "heure", "etat", "passage", "motif", "intervenant", "ech
  * Recirculation et panne : événement au journal de l'application, puis proposition à l'app de suivi PENA.
  * Le relevé est déjà enregistré : un échec ici est signalé, il n'annule rien.
  */
-async function journaliser(s: Saisie, precedent: string | null, organisme: string | null): Promise<string[]> {
+async function journaliser(s: Saisie, precedent: string | null, organisme: string | null, alertes: Alerte[]): Promise<string[]> {
   const notes: string[] = [];
-  for (const ev of evenementsDeSaisie(s, precedent, organisme)) {
+  const vidange = evenementVidange(s, alertes, organisme);
+  for (const ev of [...evenementsDeSaisie(s, precedent, organisme), ...(vidange ? [vidange] : [])]) {
     try {
       await ajouterEvenement(ev, "créé automatiquement depuis la saisie terrain");
       notes.push(`« ${ev.titre} » ajouté au journal d'exploitation.`);
@@ -58,6 +63,34 @@ async function journaliser(s: Saisie, precedent: string | null, organisme: strin
   return notes;
 }
 
+/** Seuils de vidange (écran Météo) ; illisibles → aucun seuil, donc aucune alerte de vidange (signalé). */
+async function lireSeuils(): Promise<{ seuilBouesCm: number | null; seuilHcSeparateurCm: number | null; lus: boolean }> {
+  try {
+    const b = valeursBassin(await lireParametresBassin());
+    return { seuilBouesCm: b.seuilBouesCm, seuilHcSeparateurCm: b.seuilHcSeparateurCm, lus: true };
+  } catch (e) {
+    console.error("[saisie] seuils de vidange illisibles :", e instanceof Error ? e.message : "erreur inconnue");
+    return { seuilBouesCm: null, seuilHcSeparateurCm: null, lus: false };
+  }
+}
+
+/** E-mail aux comptes administratrice et pilotage actifs ; aucune adresse dans les journaux, seulement des nombres. */
+async function prevenir(alertes: Alerte[], utilisateurs: Utilisateur[]): Promise<string | null> {
+  if (alertes.length === 0) return null;
+  const destinataires = destinatairesAlertes(utilisateurs);
+  if (destinataires.length === 0) return "Aucun compte administratrice ou pilotage actif à prévenir : signalez l'alerte par téléphone.";
+  const base = (process.env.APP_URL ?? "").replace(/\/$/, "");
+  const { sujet, texte } = texteAlerte(alertes, `${base}/exploitation`);
+  try {
+    const r = await sendAlerteEmail(destinataires, sujet, texte);
+    console.info(`[alerte] e-mail envoyé (${r.accepte} accepté(s), ${r.refuse} refusé(s))`);
+    return "L'administratrice et le pilotage ont été prévenus par e-mail.";
+  } catch (e) {
+    console.error("[alerte] e-mail non envoyé :", e instanceof Error ? e.name : "erreur inconnue");
+    return "L'alerte n'a pas pu être envoyée par e-mail : prévenez l'administratrice.";
+  }
+}
+
 /** Enregistrer une saisie terrain. Droits revérifiés ici, jamais seulement masqués dans l'interface. */
 export async function enregistrerPassage(_prec: EtatSaisie, formData: FormData): Promise<EtatSaisie> {
   const utilisateur = await getCurrentUser();
@@ -71,9 +104,11 @@ export async function enregistrerPassage(_prec: EtatSaisie, formData: FormData):
   let saisie: Saisie;
   let precedent: string | null;
   let intervenant: Utilisateur | null = null;
+  let utilisateurs: Utilisateur[] = [];
   try {
     const aujourdhui = maintenantParis().date;
-    const [passages, releves, utilisateurs] = await Promise.all([lirePassages(), lireIndexReleves(), listerUtilisateurs()]);
+    const [passages, releves, comptes] = await Promise.all([lirePassages(), lireIndexReleves(), listerUtilisateurs()]);
+    utilisateurs = comptes;
     const ouverts = passagesSaisissables(passages, aujourdhui, utilisateur, can(utilisateur.role, "corriger_saisie"));
     const autorises = intervenantsPossibles(utilisateurs).filter((u) => u.role === "prestataire");
     const v = validerSaisie(brut, { aujourdhui, ouverts, releves, ...(pourAutrui ? { pourAutrui: { intervenantIds: autorises.map((u) => u.id) } } : {}) });
@@ -91,7 +126,15 @@ export async function enregistrerPassage(_prec: EtatSaisie, formData: FormData):
     console.error("[saisie] enregistrement impossible :", e instanceof Error ? e.message : "erreur inconnue");
     return { statut: "erreur", message: "Enregistrement impossible pour le moment. Vos valeurs sont conservées : réessayez dans quelques minutes.", valeurs: brut, envoi: Date.now() };
   }
-  const journal = await journaliser(saisie, precedent, organismeDepuis((intervenant ?? utilisateur).organisation));
+  const seuils = await lireSeuils();
+  const aPrevenir = alertesSaisie(saisie, seuils);
+  const journal = await journaliser(saisie, precedent, organismeDepuis((intervenant ?? utilisateur).organisation), aPrevenir);
+  const envoi = await prevenir(aPrevenir, utilisateurs);
+  if (envoi) journal.push(envoi);
+  if (!seuils.lus && (saisie.mesures.bouesDecanteur !== undefined || saisie.mesures.hcSeparateur !== undefined)) {
+    journal.push("Seuils de vidange illisibles : le niveau du décanteur n'a pas pu être contrôlé. Prévenez l'administratrice.");
+  }
+  alertes.push(...aPrevenir.filter((a) => a.code !== "ph").map((a) => `${a.titre}. ${a.detail}`));
   refresh();
   return {
     statut: "ok",

@@ -1,6 +1,7 @@
 // Modèle de l'écran « Vue d'ensemble » (maquettes/Main.dc.html), calculé sans accès réseau.
 import type { DonneesMesures } from "@/lib/airtable/mesures";
 import type { EvenementJournal, Parametre, Prelevement, Resultat } from "@/lib/airtable/mesures-regles";
+import { alerteHydrocarbures, type Alerte, type PointHc } from "@/lib/alertes";
 import {
   abattement,
   conformiteConcentration, conformiteSelonRejet,
@@ -21,11 +22,16 @@ import {
 export const POINTS_SORTIE = ["Sortie résine (eaux traitées)", "Regard du rejet"];
 export const POINTS_ENTREE = ["Bassin (eaux brutes)", "Entrée unité"];
 
-// Ordre d'affichage : physico-chimie, puis métaux, puis le reste ; inconnus à la fin.
+// Ordre d'affichage (décision du 09/12/2026) : d'abord les paramètres qui seront mesurés en continu
+// (pH, conductivité, DCO), puis les métaux suivis par SOLREM, puis le reste ; inconnus à la fin.
+export const MESURES_AUTOMATIQUES = ["pH", "Conductivité", "DCO"];
+export const METAUX_SOLREM = ["Cuivre", "Zinc", "Plomb", "Nickel", "Cadmium"];
+/** Paramètres tracés par défaut (Résultats) ; les autres se choisissent un par un. */
+export const PARAMETRES_PRINCIPAUX = [...MESURES_AUTOMATIQUES, ...METAUX_SOLREM];
 const ORDRE = [
-  "pH", "MES", "DCO", "DBO5", "COT", "Hydrocarbures totaux", "Azote global", "Phosphore total",
-  "Cuivre", "Zinc", "Plomb", "Nickel", "Cadmium", "Chrome total", "Chrome hexavalent", "Mercure",
-  "Arsenic", "Manganèse", "Étain", "Fer + Aluminium", "Cyanures libres", "Conductivité",
+  ...PARAMETRES_PRINCIPAUX,
+  "MES", "Hydrocarbures totaux", "DBO5", "COT", "Azote global", "Phosphore total",
+  "Chrome total", "Chrome hexavalent", "Mercure", "Arsenic", "Manganèse", "Étain", "Fer + Aluminium", "Cyanures libres",
 ];
 export const rang = (nom: string) => {
   const i = ORDRE.indexOf(nom);
@@ -183,4 +189,20 @@ export function construireVueEnsemble(
     journal: [...d.journal].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6),
     nonValides: rejet2.filter((p) => !p.valide).length,
   };
+}
+
+/**
+ * Alerte « hydrocarbures en hausse » sur les analyses de sortie du rejet 2 retenues
+ * (règle proposée dans src/lib/alertes.ts, à valider). Comparaison à la VLE du référentiel affiché.
+ */
+export function alerteHcSortie(d: DonneesMesures, referentiel: Referentiel, inclureNonValides: boolean): Alerte | null {
+  const hc = d.parametres.find((p) => p.nom === "Hydrocarbures totaux");
+  if (!hc) return null;
+  const sorties = d.prelevements.filter((p) => p.rejet === "Rejet 2" && estRetenu(p, inclureNonValides) && POINTS_SORTIE.includes(p.point));
+  const points: PointHc[] = sorties.flatMap((s) => {
+    const r = d.resultats.find((x) => x.prelevementId === s.id && x.parametreId === hc.id);
+    return r ? [{ date: s.date, mesure: r.mesure }] : [];
+  });
+  const vle = d.seuils.find((s) => s.parametreId === hc.id && s.referentiel === referentiel)?.seuil.concMax ?? null;
+  return alerteHydrocarbures(points, vle);
 }

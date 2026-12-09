@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { SOUS_TITRE_APP, TITRE_APP } from "@/lib/app";
 import { demanderLienConnexion, type EtatLien } from "./actions";
 
 const etatInitial: EtatLien = { status: "idle" };
@@ -11,7 +12,8 @@ export function LoginForm() {
   return (
     <main style={{ maxWidth: 420, marginTop: 40 }}>
       <div style={{ background: "#fff", border: "1px solid #d6d9d2", borderRadius: 8, padding: 24 }}>
-        <h1 style={{ fontSize: "1.2rem", margin: "0 0 8px" }}>Station du rejet 2</h1>
+        <h1 style={{ fontSize: "1.2rem", margin: "0 0 4px" }}>{TITRE_APP}</h1>
+        <p style={{ margin: "0 0 8px", fontWeight: 600, color: "#3f4540" }}>{SOUS_TITRE_APP}</p>
         <p style={{ margin: "0 0 16px", fontSize: "0.95rem", color: "#3f4540" }}>
           Connexion par lien magique. Saisissez votre adresse e-mail professionnelle.
         </p>

@@ -237,6 +237,23 @@ function Champs({
         </label>
       </section>
 
+      <section aria-labelledby="t-decanteur" className="saisie-bloc">
+        <h2 id="t-decanteur">Décanteur lamellaire</h2>
+        <div className="deux-colonnes">
+          <label htmlFor="bouesDecanteur">
+            Hauteur de boues (cm)
+            <input type="text" inputMode="decimal" autoComplete="off" {...attributs("bouesDecanteur")} />
+            {message("bouesDecanteur")}
+          </label>
+          <label htmlFor="hcSeparateur">
+            Hydrocarbures séparateur (cm)
+            <input type="text" inputMode="decimal" autoComplete="off" {...attributs("hcSeparateur")} />
+            {message("hcSeparateur")}
+          </label>
+        </div>
+        <p className="aide">Au-delà du seuil de vidange, une demande d&apos;intervention du vidangeur est inscrite au journal et l&apos;administratrice et le pilotage sont prévenus.</p>
+      </section>
+
       <button type="submit" className="bouton bouton-large" disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer le passage"}</button>
       <p className="aide">Une recirculation (début) ou une panne signalée est ajoutée automatiquement au journal d&apos;exploitation.</p>
       <p><Link href="/passages">Voir le planning des passages</Link></p>

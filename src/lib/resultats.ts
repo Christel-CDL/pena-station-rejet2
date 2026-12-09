@@ -3,7 +3,7 @@ import type { DonneesMesures } from "@/lib/airtable/mesures";
 import type { Devenir, Parametre, Prelevement } from "@/lib/airtable/mesures-regles";
 import type { Releve } from "@/lib/airtable/releves-regles";
 import { conformiteConcentration, conformiteSelonRejet, reserves, type Etat, type Mesure, type Referentiel, type Seuil } from "@/lib/conformite/regles";
-import { POINTS_SORTIE, estRetenu, libellesParDate, rang, trierParDate } from "@/lib/vue-ensemble";
+import { PARAMETRES_PRINCIPAUX, POINTS_SORTIE, estRetenu, libellesParDate, rang, trierParDate } from "@/lib/vue-ensemble";
 
 export const PERIODES = { tout: "Depuis la mise en route", "30j": "30 derniers jours", mois: "Mois en cours" } as const;
 export type Periode = keyof typeof PERIODES;
@@ -41,7 +41,9 @@ export type Serie = {
 export type Resultats = {
   colonnes: Parametre[];
   lignes: LigneResultat[];
-  series: Serie[];
+  series: Serie[]; // paramètres principaux, puis le paramètre choisi
+  autres: Parametre[]; // paramètres mesurés sans courbe par défaut, proposés au choix
+  autre: Parametre | null; // paramètre choisi (s'il est mesuré sur la période)
   releves: Releve[];
   nonValides: number;
   relevesNonValides: number;
@@ -60,6 +62,7 @@ export function construireResultats(
   inclureNonValides: boolean,
   periode: Periode,
   aujourdhui: string,
+  autreId: string | null = null,
 ): Resultats {
   const debut = debutPeriode(periode, aujourdhui);
   const dansPeriode = (date: string) => (debut === null || date >= debut) && date <= aujourdhui;
@@ -86,9 +89,12 @@ export function construireResultats(
     .map((id) => parametres.get(id) as Parametre)
     .sort((a, b) => rang(a.nom) - rang(b.nom) || a.nom.localeCompare(b.nom));
 
-  // Une courbe par paramètre réglementé dans le référentiel choisi et mesuré au moins une fois.
-  const series: Serie[] = colonnes
-    .filter((p) => seuilDe(p.id) !== null)
+  // Une courbe par paramètre principal mesuré (pH, conductivité, DCO, métaux suivis par SOLREM),
+  // avec ou sans seuil ; un autre paramètre mesuré peut être ajouté au choix.
+  const principaux = colonnes.filter((p) => PARAMETRES_PRINCIPAUX.includes(p.nom));
+  const autres = colonnes.filter((p) => !PARAMETRES_PRINCIPAUX.includes(p.nom));
+  const autre = autres.find((p) => p.id === autreId) ?? null;
+  const series: Serie[] = [...principaux, ...(autre ? [autre] : [])]
     .map((p) => ({
       parametre: p,
       seuil: seuilDe(p.id),
@@ -107,6 +113,8 @@ export function construireResultats(
     colonnes,
     lignes,
     series,
+    autres,
+    autre,
     releves: relevesRetenus,
     nonValides: sortiesRejet2.filter((p) => !p.valide && dansPeriode(p.date)).length,
     relevesNonValides: releves.filter((r) => !r.valide && dansPeriode(r.date)).length,

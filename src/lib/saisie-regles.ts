@@ -27,6 +27,8 @@ export const MESURES = {
   index: { libelle: "Index compteur", min: 0, max: 1e9 },
   debit: { libelle: "Débit", min: 0, max: 200 },
   hauteur: { libelle: "Niveau bassin (sous la bordure)", min: 0, max: 1000 },
+  bouesDecanteur: { libelle: "Hauteur de boues décanteur", min: 0, max: 1000 },
+  hcSeparateur: { libelle: "Couche d'hydrocarbures séparateur", min: 0, max: 500 },
 } as const satisfies Record<string, Borne>;
 export type CleMesure = keyof typeof MESURES;
 export const CLES_MESURES = Object.keys(MESURES) as CleMesure[];

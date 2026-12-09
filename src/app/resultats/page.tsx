@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { alerteHcSortie } from "@/lib/vue-ensemble";
+import type { Alerte } from "@/lib/alertes";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { can } from "@/lib/auth/roles";
@@ -88,9 +90,11 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
   const peutExporter = can(utilisateur.role, "exporter");
 
   let r;
+  let alerteHc: Alerte | null = null;
   try {
     const [mesures, releves] = await Promise.all([lireMesures(), lireReleves()]);
-    r = construireResultats(mesures, releves, referentiel, apercu, periode, aujourdhui);
+    r = construireResultats(mesures, releves, referentiel, apercu, periode, aujourdhui, param("autre") ?? null);
+    alerteHc = alerteHcSortie(mesures, referentiel, apercu);
   } catch (e) {
     console.error("[resultats] lecture Airtable impossible :", e instanceof Error ? e.message : "erreur inconnue");
     return (
@@ -107,6 +111,7 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
     ...(periode !== "tout" ? { periode } : {}),
     ...(source !== "tout" ? { source } : {}),
     ...(apercu ? { apercu: "1" } : {}),
+    ...(param("autre") ? { autre: param("autre") as string } : {}),
   };
   const lien = (changes: Record<string, string>) => {
     const q = new URLSearchParams({ ...courant, ...changes });
@@ -123,6 +128,9 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
       <EnTete utilisateur={utilisateur} actif="Résultats" referentiel={referentiel} parametresUrl={urlEntete} />
       <main className="tableau">
         <h1 className="titre-page">Résultats analytiques</h1>
+        {alerteHc && (
+              <p role="alert" className="alerte"><strong>{alerteHc.titre}.</strong> {alerteHc.detail} Règle d&apos;alerte proposée (hausse d&apos;au moins × 1,5 ou 50 % de la VLE), à valider.</p>
+        )}
 
         <div className="filtres">
           <nav aria-label="Période" className="filtre">
@@ -169,6 +177,25 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
                 <div className="grille-courbes">
                   {r.series.map((s) => <Courbe key={s.parametre.id} s={s} referentiel={referentiel} />)}
                 </div>
+
+                {r.autres.length > 0 && (
+                  <form method="get" className="choix-autre" aria-labelledby="t-autre">
+                    <h2 id="t-autre">Courbe d&apos;un autre paramètre</h2>
+                    <p className="carte-note">
+                      Les courbes ci-dessus suivent les paramètres qui seront mesurés en continu (pH, conductivité, DCO) et les métaux suivis par SOLREM.
+                      Choisissez un autre paramètre mesuré pour afficher sa courbe.
+                    </p>
+                    {Object.entries(courant).filter(([k]) => k !== "autre").map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+                    <div className="choix-autre-ligne">
+                      <label htmlFor="autre">Paramètre</label>
+                      <select id="autre" name="autre" defaultValue={r.autre?.id ?? ""}>
+                        <option value="">— aucun —</option>
+                        {r.autres.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}
+                      </select>
+                      <button type="submit" className="bouton-secondaire">Afficher</button>
+                    </div>
+                  </form>
+                )}
 
                 <section aria-labelledby="t-tous" className="bloc">
                   <div className="bloc-titre">
