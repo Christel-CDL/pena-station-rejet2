@@ -3,6 +3,7 @@ import { createRecord, createRecords, televerserPieceJointe } from "./client";
 import { PRELEVEMENTS_FIELDS as P, RESULTATS_FIELDS as R, TABLES_MESURE } from "./constants";
 import type { EnteteDepot, ValeurLue } from "@/lib/depot-rapport";
 import { nomPrelevement, nomResultat } from "@/lib/depot-rapport";
+import { POINTS_SORTIE } from "@/lib/vue-ensemble";
 
 export type LigneDepot = { parametreId: string; symbole: string; lue: ValeurLue };
 
@@ -22,6 +23,8 @@ export async function enregistrerDepot(
     [P.DATE]: e.date,
     [P.REJET]: "Rejet 2",
     [P.POINT]: e.point,
+    // Eaux traitées analysées : rejetées au milieu par défaut ; la recirculation n'est retenue que si SOLREM l'indique (09/12/2026).
+    ...(POINTS_SORTIE.includes(e.point) ? { [P.DEVENIR]: "Rejeté au milieu" } : {}),
     [P.TYPE]: e.type,
     [P.CADRE]: e.cadre,
     [P.LABORATOIRE]: e.laboratoire.trim(),

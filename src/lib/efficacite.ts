@@ -3,7 +3,7 @@
 import type { DonneesMesures } from "@/lib/airtable/mesures";
 import type { EvenementJournal, Parametre, Prelevement } from "@/lib/airtable/mesures-regles";
 import { abattement, type Abattement, type Mesure, type Referentiel } from "@/lib/conformite/regles";
-import { POINTS_ENTREE, POINTS_SORTIE, estRetenu, libellesParDate, rang, trierParDate } from "@/lib/vue-ensemble";
+import { POINTS_ENTREE, POINTS_SORTIE, POINT_SORTIE_DECANTEUR, estRetenu, libellesParDate, rang, trierParDate } from "@/lib/vue-ensemble";
 
 /**
  * Fin de la mise en route (résine neuve) : prélèvements des 17, 18, 19 et 23/11/2026 inclus,
@@ -30,9 +30,13 @@ export type Palier = {
 };
 
 export type Efficacite = {
-  parametres: Parametre[]; // colonnes : au moins un abattement calculable
+  parametres: Parametre[]; // colonnes : au moins un abattement calculable (unité ou référence)
   paires: Paire[];
   sansEntree: string[]; // libellés des sorties sans eau brute appariée
+  // Référence « avant finition » (décision du 09/12/2026) : campagnes LPL de 2026 en sortie du décanteur lamellaire,
+  // appariées à l'entrée du décanteur (= point d'eaux brutes de SOLREM) : abattement du décanteur seul.
+  reference: Paire[];
+  referenceSansEntree: string[];
   paliers: Palier[];
   seuils: Map<string, { referentiel: Referentiel; concMax: number }[]>; // par paramètre, pour le graphique entrée → sortie
 };
@@ -54,32 +58,39 @@ export function construireEfficacite(d: DonneesMesures, inclureNonValides: boole
   const parametres = new Map(d.parametres.map((p) => [p.id, p]));
   const retenus = d.prelevements.filter((p) => estRetenu(p, inclureNonValides));
   const sorties = trierParDate(retenus.filter((p) => POINTS_SORTIE.includes(p.point)));
+  const sortiesDecanteur = trierParDate(retenus.filter((p) => p.point === POINT_SORTIE_DECANTEUR && p.date >= "2026-01-01"));
   const entrees = retenus.filter((p) => POINTS_ENTREE.includes(p.point));
   const libelles = libellesParDate(sorties);
+  const libellesDecanteur = libellesParDate(sortiesDecanteur);
   const resultatsDe = (id: string) => d.resultats.filter((r) => r.prelevementId === id);
 
-  const paires: Paire[] = [];
-  const sansEntree: string[] = [];
-  for (const s of sorties) {
-    const e = apparier(s, entrees);
-    const libelle = libelles.get(s.id) ?? s.date;
-    if (!e) {
-      sansEntree.push(libelle);
-      continue;
+  const apparierTout = (liste: Prelevement[], noms: Map<string, string>, miseEnRoute: (date: string) => boolean) => {
+    const paires: Paire[] = [];
+    const sansEntree: string[] = [];
+    for (const s of liste) {
+      const e = apparier(s, entrees);
+      const libelle = noms.get(s.id) ?? s.date;
+      if (!e) {
+        sansEntree.push(libelle);
+        continue;
+      }
+      const resE = resultatsDe(e.id);
+      const mesures: Paire["mesures"] = new Map();
+      for (const rs of resultatsDe(s.id)) {
+        const p = parametres.get(rs.parametreId);
+        if (!p || NON_ABATTABLES.includes(p.nom)) continue;
+        const re = resE.find((r) => r.parametreId === rs.parametreId);
+        if (!re) continue;
+        mesures.set(p.id, { entree: re.mesure, sortie: rs.mesure, abattement: abattement(re.mesure, rs.mesure) });
+      }
+      paires.push({ sortie: s, entree: e, libelle, miseEnRoute: miseEnRoute(s.date), mesures });
     }
-    const resE = resultatsDe(e.id);
-    const mesures: Paire["mesures"] = new Map();
-    for (const rs of resultatsDe(s.id)) {
-      const p = parametres.get(rs.parametreId);
-      if (!p || NON_ABATTABLES.includes(p.nom)) continue;
-      const re = resE.find((r) => r.parametreId === rs.parametreId);
-      if (!re) continue;
-      mesures.set(p.id, { entree: re.mesure, sortie: rs.mesure, abattement: abattement(re.mesure, rs.mesure) });
-    }
-    paires.push({ sortie: s, entree: e, libelle, miseEnRoute: estMiseEnRoute(s.date), mesures });
-  }
+    return { paires, sansEntree };
+  };
+  const { paires, sansEntree } = apparierTout(sorties, libelles, estMiseEnRoute);
+  const { paires: reference, sansEntree: referenceSansEntree } = apparierTout(sortiesDecanteur, libellesDecanteur, () => false);
 
-  const avecAbattement = new Set(paires.flatMap((p) => [...p.mesures].filter(([, m]) => m.abattement).map(([id]) => id)));
+  const avecAbattement = new Set([...paires, ...reference].flatMap((p) => [...p.mesures].filter(([, m]) => m.abattement).map(([id]) => id)));
   const colonnes = [...avecAbattement]
     .map((id) => parametres.get(id) as Parametre)
     .sort((a, b) => rang(a.nom) - rang(b.nom) || a.nom.localeCompare(b.nom));
@@ -109,7 +120,7 @@ export function construireEfficacite(d: DonneesMesures, inclureNonValides: boole
     seuils.set(s.parametreId, [...(seuils.get(s.parametreId) ?? []), { referentiel: s.referentiel, concMax: s.seuil.concMax }]);
   }
 
-  return { parametres: colonnes, paires, sansEntree, paliers, seuils };
+  return { parametres: colonnes, paires, sansEntree, reference, referenceSansEntree, paliers, seuils };
 }
 
 /** « 84 % », « > 87 % » (sortie < LQ), « — » si non calculable. Arrondi à l'unité ; jamais au-dessus de 100 %. */

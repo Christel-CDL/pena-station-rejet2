@@ -8,7 +8,6 @@ import {
   paliersTestes,
   plafondQualite,
   remplissage,
-  hauteurEau,
   capaciteStation,
   volumeRuisselle,
 } from "./meteo-debit";
@@ -87,12 +86,10 @@ describe("paliers, prévision, bassin", () => {
   it("volume ruisselé et remplissage : rien sans paramètre", () => {
     expect(volumeRuisselle(10, 2, 0.8)).toBe(160);
     expect(volumeRuisselle(10, null, 0.8)).toBeNull();
-    // Niveau relevé = distance sous la bordure : 175 cm sous la bordure d'un bassin de 280 cm → 105 cm d'eau, 37,5 %.
-    expect(hauteurEau(175, 280)).toBe(105);
-    expect(remplissage(175, 280)).toBe(37.5);
-    expect(hauteurEau(300, 280)).toBe(0);
-    expect(hauteurEau(-5, 280)).toBe(280);
-    expect(hauteurEau(175, null)).toBeNull();
+    // Niveau relevé = hauteur d'eau indiquée par SOLREM, prise telle quelle (09/12/2026) : 175 cm d'eau / 280 cm → 62,5 %.
+    expect(remplissage(175, 280)).toBe(62.5);
+    expect(remplissage(300, 280)).toBe(100);
+    expect(remplissage(-5, 280)).toBe(0);
     expect(remplissage(50, null)).toBeNull();
     expect(PARAMETRES_BASSIN).toEqual({ surfaceHa: null, coefRuissellement: null, capaciteM3: null, hauteurMaxCm: null, seuilBouesCm: null, seuilHcSeparateurCm: null });
   });

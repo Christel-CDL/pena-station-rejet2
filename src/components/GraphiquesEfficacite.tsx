@@ -16,9 +16,11 @@ export function BarresAbattement({
   description,
   yMax = 100,
   reference,
+  couleurs,
 }: {
   groupes: Groupe[];
   series: string[];
+  couleurs?: string[]; // une couleur par série (sinon les bleus séquentiels)
   description: string;
   yMax?: number; // haut de l'échelle (%), 100 pour l'abattement
   reference?: string; // libellé de la ligne rouge à 100 % (VLE)
@@ -28,12 +30,13 @@ export function BarresAbattement({
   const largeurGroupe = (L - G - D) / Math.max(1, groupes.length);
   const larg = Math.min(30, (largeurGroupe - 16) / Math.max(1, series.length));
   const y = (p: number) => BASE - (Math.max(0, Math.min(yMax, p)) / yMax) * hauteur;
+  const couleur = (i: number) => couleurs?.[i] ?? couleurSerie(i, series.length);
   const graduations = reference ? Array.from({ length: Math.floor(yMax / 50) }, (_, i) => (i + 1) * 50) : [yMax / 2, yMax];
   return (
     <>
       <div className="legende">
         {series.map((s, i) => (
-          <span key={s}><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" fill={couleurSerie(i, series.length)} /></svg>{s}</span>
+          <span key={s}><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" fill={couleur(i)} /></svg>{s}</span>
         ))}
       </div>
       <svg viewBox={`0 0 ${L} 244`} className="svg-plein" role="img" aria-label={description}>
@@ -59,7 +62,7 @@ export function BarresAbattement({
               {g.barres.map((b, i) =>
                 b.pourcent === null ? null : (
                   <g key={b.serie}>
-                    <rect x={x0 + i * (larg + 6)} y={y(b.pourcent)} width={larg} height={BASE - y(b.pourcent)} fill={couleurSerie(series.indexOf(b.serie), series.length)}>
+                    <rect x={x0 + i * (larg + 6)} y={y(b.pourcent)} width={larg} height={BASE - y(b.pourcent)} fill={couleur(series.indexOf(b.serie))}>
                       <title>{`${g.libelle} · ${b.serie} : ${b.texte}`}</title>
                     </rect>
                     {b.pourcent > yMax && (

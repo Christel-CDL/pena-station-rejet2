@@ -28,7 +28,7 @@ Le graphique est placé sous « Flux journaliers », avec les cartes volume trai
 - **Depuis la mise en route (par mois)**, période par défaut : une colonne par mois (`colonnesMois`, `src/lib/exploitation.ts`).
   - Pluie et volume traité sont cumulés sur le mois.
   - Le niveau du bassin est la moyenne des relevés du mois.
-  - Niveau affiché = hauteur d'eau (hauteur utile − distance relevée sous la bordure de référence) dès que la hauteur utile est renseignée ; sinon, la distance brute, libellée comme telle.
+  - Niveau affiché = hauteur d'eau indiquée par SOLREM (sondes de niveau, ou pige si elle est installée), sans conversion (décision du 09/12/2026).
   - Un mois sans donnée reste vide, jamais 0. Un volume tiré d'un écart d'index est compté au mois du relevé qui le porte.
 - **30 jours et 90 jours** : une colonne par jour.
   - Fond gris pour les jours de recirculation.
@@ -60,3 +60,7 @@ Valeurs antérieures, pour revenir en arrière si besoin :
 ## Règle de recirculation (09/12/2026)
 
 Christel a précisé : la recirculation n'est retenue **que si SOLREM l'indique**. Les valeurs « Recirculé vers le bassin » ci-dessus reposaient sur sa déclaration du 08/12, pas sur SOLREM. Les courriels de V. Lorcet (SOLREM) du 18/11, 23/11, 27/11 et 08/12 ne mentionnent aucune recirculation : celui du 18/11 signale seulement que l'alimentation de l'unité a été suspendue la nuit. Les 7 prélèvements restent donc « Rejeté au milieu ». Une ligne datée du 09/12/2026 a été ajoutée aux Observations des 5 prélèvements qui citaient la recirculation, sans réécrire le texte d'origine.
+
+## Référence avant finition (09/12/2026)
+
+Les campagnes LPL de 2026 en sortie du décanteur (bilans 24 h, volume rejeté mesuré) figurent en tête du tableau, sur fond beige, et dans un graphique séparé (barres grises). Flux = concentration × volume mesuré ; pas de débit conseillé. Elles montrent le rejet avant la mise en service de l'unité ; elles ne jugent pas l'unité (`avantFinition` dans `src/lib/flux.ts`).
