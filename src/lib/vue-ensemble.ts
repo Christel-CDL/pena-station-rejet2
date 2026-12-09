@@ -34,7 +34,7 @@ export const PARAMETRES_PRINCIPAUX = [...COURBES_AVANT_METAUX, ...METAUX_SOLREM]
 const ORDRE = [
   ...PARAMETRES_PRINCIPAUX,
   "Hydrocarbures totaux", "DBO5", "COT", "Azote global", "Phosphore total",
-  "Chrome total", "Chrome hexavalent", "Mercure", "Arsenic", "Manganèse", "Étain", "Fer + Aluminium", "Cyanures libres",
+  "Chrome total", "Chrome hexavalent", "Mercure", "Arsenic", "Manganèse", "Étain", "Fer + Aluminium", "Fer", "Cobalt", "Argent", "Cyanures libres",
   "Indice phénols", "Ion fluorure", "Composés organiques halogénés (AOX)", "Dichlorométhane", "Nonylphénols",
   "Somme des 5 HAP", "Benzo(a)pyrène", "Anthracène", "PCB (somme des 7 congénères)",
   "Somme des BDE (28, 47, 99, 100, 153, 154)", "BDE 153", "BDE 183", "Tributylétain cation", "PFOS", "PFOA",

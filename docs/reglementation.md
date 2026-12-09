@@ -57,7 +57,7 @@ Débit de référence du rejet 2 (colonne BV4a de l'arrêté) : **1 012,17 m³/j
 | PFOA | – | – | – | – |
 | PFOS | 0,025 | 0,025 | 0,025 | 0,025 |
 
-PFOA : surveillance semestrielle (art. 9.2.4), sans VLE. Métaux totaux « Mn+Fe+Co+Ni+Cu+Zn+Ag+Pb » : 15 mg/L et 15,2 kg/j dans les deux tableaux ; le cobalt et l'argent ne sont pas analysés à ce jour.
+PFOA : surveillance semestrielle (art. 9.2.4), sans VLE. Métaux totaux « Mn+Fe+Co+Ni+Cu+Zn+Ag+Pb » : 15 mg/L et 15,2 kg/j dans les deux tableaux ; le cobalt et l'argent sont créés comme paramètres le 09/12/2026 (valeurs LPL du 13/01/2026 et du 04/02/2026) ; le fer seul est créé le même jour (LPL : 1 170 µg/L en sortie et 1 260 µg/L en eaux brutes le 13/01/2026, 2 592 µg/L le 04/02/2026). L'app calcule et trace les deux sommes (écran Résultats), avec la même règle : < LQ compté à sa LQ, composant non analysé listé, jamais supposé.
 pH : plage 5,5 – 8,5 (règle ICPE retenue par Christel ; non portée dans le tableau de l'AP).
 
 ## Article 9.2.4 – Autosurveillance des rejets aqueux (rejet 2)

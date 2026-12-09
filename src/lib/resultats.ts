@@ -1,5 +1,5 @@
 // Modèle de l'écran « Résultats » (maquettes/Resultats.dc.html), calculé sans accès réseau.
-import { PARAMETRE_METAUX_TOTAUX, seuilMetauxTotaux, sommeMetauxTotaux } from "@/lib/metaux-totaux";
+import { COMPOSANTS_METAUX_TOTAUX, COMPOSANTS_METAUX_TOTAUX_2, PARAMETRE_METAUX_TOTAUX, PARAMETRE_METAUX_TOTAUX_2, seuilMetauxTotaux, sommeMetauxTotaux } from "@/lib/metaux-totaux";
 import type { DonneesMesures } from "@/lib/airtable/mesures";
 import type { Devenir, Parametre, Prelevement } from "@/lib/airtable/mesures-regles";
 import type { Releve } from "@/lib/airtable/releves-regles";
@@ -110,15 +110,22 @@ export function construireResultats(
       }),
     });
   const nomDe = (id: string) => parametres.get(id)?.nom ?? "";
-  const metauxTotaux: Serie = {
-    parametre: PARAMETRE_METAUX_TOTAUX,
+  const somme = (parametre: Parametre, composants: readonly string[]): Serie => ({
+    parametre,
     seuil: seuilMetauxTotaux(referentiel),
     points: lignes.flatMap((l) => {
-      const somme = sommeMetauxTotaux(new Map([...l.cellules].map(([id, c]) => [nomDe(id), c.mesure])));
-      return somme ? [{ libelle: l.libelle, mesure: somme.mesure, recircule: l.prelevement.devenir === "Recirculé vers le bassin", manquants: somme.manquants }] : [];
+      const s = sommeMetauxTotaux(new Map([...l.cellules].map(([id, c]) => [nomDe(id), c.mesure])), composants);
+      return s ? [{ libelle: l.libelle, mesure: s.mesure, recircule: l.prelevement.devenir === "Recirculé vers le bassin", manquants: s.manquants }] : [];
     }),
-  };
-  const series: Serie[] = [...avant.map(courbe), metauxTotaux, ...metaux.map(courbe), ...(autre ? [courbe(autre)] : [])].filter((s) => s.points.length > 0);
+  });
+  // Seconde somme de l'AP après les métaux SOLREM (la première reste à la place du cuivre, décision du 09/12/2026).
+  const series: Serie[] = [
+    ...avant.map(courbe),
+    somme(PARAMETRE_METAUX_TOTAUX, COMPOSANTS_METAUX_TOTAUX),
+    ...metaux.map(courbe),
+    somme(PARAMETRE_METAUX_TOTAUX_2, COMPOSANTS_METAUX_TOTAUX_2),
+    ...(autre ? [courbe(autre)] : []),
+  ].filter((s) => s.points.length > 0);
   const colonnesTracees = series.map((s) => s.parametre).filter((p) => presents.has(p.id));
 
   const relevesRetenus = releves

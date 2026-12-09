@@ -26,6 +26,8 @@ function Analyse({ a }: { a: AnalyseAValider }) {
       {p.observations && <p className="note">Observations : {p.observations}</p>}
       {a.sortie ? (
         <p className="note">Comparaison au référentiel applicable à la date du prélèvement : <strong>{a.referentiel}</strong>.</p>
+      ) : p.point.startsWith("Rejet 2 sans traitement") ? (
+        <p className="note">Rejet 2 avant la pose du décanteur lamellaire (fin 2025) : eaux non traitées, affichées pour information, sans comparaison aux VLE dans cette file.</p>
       ) : p.point.startsWith("Sortie décanteur") ? (
         <p className="note">Sortie du décanteur (autosurveillance LPL, avant l&apos;unité de finition) : affichée pour information, sans comparaison aux VLE dans cette file.</p>
       ) : (
