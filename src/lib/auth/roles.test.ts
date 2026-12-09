@@ -21,6 +21,9 @@ describe("matrice des rôles (PASSATION § 3)", () => {
     expect(can("pilotage", "planifier_passage")).toBe(true);
     expect(can("pilotage", "saisir_passage")).toBe(true);
     expect(can("pilotage", "ajouter_evenement")).toBe(true);
+    expect(can("pilotage", "parametrer_bassin")).toBe(true);
+    expect(can("prestataire", "parametrer_bassin")).toBe(false);
+    expect(can("lecture", "parametrer_bassin")).toBe(false);
     expect(can("prestataire", "ajouter_evenement")).toBe(false);
     expect(can("pilotage", "valider_prelevement")).toBe(false);
     expect(can("pilotage", "corriger_saisie")).toBe(false);

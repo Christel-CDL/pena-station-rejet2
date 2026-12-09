@@ -9,7 +9,6 @@ import { referentielDepuisCle } from "@/lib/conformite/regles";
 import { maintenantParis } from "@/lib/passages-regles";
 import {
   CAPACITE_STATION_M3H,
-  PARAMETRES_BASSIN as B,
   debitConseille,
   dernierNiveau,
   dernierePrevision,
@@ -20,10 +19,12 @@ import {
 } from "@/lib/meteo-debit";
 import { dateCourte, dateLongue, nombre, pourcent } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
-import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
+import { lireParametresBassin } from "@/lib/airtable/parametres-bassin";
+import { CLES_BASSIN, DEFINITIONS, valeursBassin, type ParametreBassin } from "@/lib/parametres-bassin";
+import { ParametreForm } from "./ParametreForm";
 
 const A_RENSEIGNER = "à renseigner";
-const texteOuManque = (v: number | null, unite: string) => (v === null ? A_RENSEIGNER : `${nombre(v)} ${unite}`);
+const texteOuManque = (v: number | null, unite: string) => (v === null ? A_RENSEIGNER : unite ? `${nombre(v)} ${unite}` : nombre(v));
 
 export default async function MeteoPage({ searchParams }: { searchParams: Promise<{ [cle: string]: string | string[] | undefined }> }) {
   const utilisateur = await getCurrentUser();
@@ -49,6 +50,18 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
       </>
     );
   }
+
+  // Paramètres du bassin : une lecture impossible laisse l'écran s'afficher, paramètres « à renseigner ».
+  let parametres: ParametreBassin[] = [];
+  let parametresLus = true;
+  try {
+    parametres = await lireParametresBassin();
+  } catch (e) {
+    parametresLus = false;
+    console.error("[meteo] paramètres du bassin illisibles :", e instanceof Error ? e.message : "erreur inconnue");
+  }
+  const B = valeursBassin(parametres);
+  const peutParametrer = can(utilisateur.role, "parametrer_bassin");
 
   const prevision = dernierePrevision(meteo);
   const ruissele = volumeRuisselle(prevision?.total ?? null, B.surfaceHa, B.coefRuissellement);
@@ -155,6 +168,48 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
           </p>
         </section>
 
+        <section className="bloc" aria-labelledby="t-bassin">
+          <h2 id="t-bassin">Paramètres du bassin</h2>
+          {!parametresLus && <p role="alert" className="alerte">Paramètres momentanément illisibles : ils sont traités comme « à renseigner ».</p>}
+          <div className="defilement" tabIndex={0} role="region" aria-labelledby="t-bassin">
+            <table className="conformite">
+              <thead>
+                <tr><th scope="col">Paramètre</th><th scope="col">Valeur</th><th scope="col">Source</th><th scope="col">Modifié le</th></tr>
+              </thead>
+              <tbody>
+                {CLES_BASSIN.map((cle) => {
+                  const d = DEFINITIONS[cle];
+                  const p = parametres.find((x) => x.cle === cle);
+                  const historique = p?.historique.split("\n").map((l) => l.trim()).filter(Boolean) ?? [];
+                  return (
+                    <tr key={cle}>
+                      <th scope="row" className="note">{d.libelle}</th>
+                      <td>{texteOuManque(B[cle], d.unite)}</td>
+                      <td className="note">
+                        {p?.source || "—"}
+                        {historique.length > 0 && (
+                          <details>
+                            <summary>Historique ({historique.length})</summary>
+                            <ol className="historique">{historique.map((l, i) => <li key={i}>{l}</li>)}</ol>
+                          </details>
+                        )}
+                        {peutParametrer && p && (
+                          <ParametreForm id={p.id} valeur={p.valeur === null ? "" : String(p.valeur).replace(".", ",")} source={p.source} unite={d.unite} aide={d.aide} />
+                        )}
+                      </td>
+                      <td>{p?.modifieLe ? dateLongue(p.modifieLe) : "—"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="carte-note">
+            Aucune valeur n&apos;est supposée : tant qu&apos;un paramètre est « à renseigner », le calcul qui en dépend n&apos;est pas fait.
+            {peutParametrer ? " Chaque modification exige une source ; elle est signée, datée et conservée dans l'historique." : " Paramètres renseignés par l'administratrice ou le pilotage."}
+          </p>
+        </section>
+
         <section className="bloc" aria-labelledby="t-consigne">
           <h2 id="t-consigne">Appliquer la consigne (phase 3)</h2>
           <p>
@@ -162,7 +217,6 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
             niveau haut, recirculation automatique en cas de non-conformité. Chaque validation sera tracée : date, auteur, débit conseillé et débit appliqué.
           </p>
         </section>
-        <CommentairesAnalyse ecran="Météo et débit" utilisateur={utilisateur} />
       </main>
     </>
   );

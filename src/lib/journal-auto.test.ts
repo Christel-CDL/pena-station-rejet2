@@ -13,7 +13,7 @@ describe("événements tirés d'une saisie", () => {
   });
   it("début de recirculation seulement", () => {
     const [ev] = evenementsDeSaisie(s({ etat: "Recirculation", mesures: { phSortie: 9.1 } }), "Rejet ouvert", "SOLREM");
-    expect(ev).toMatchObject({ titre: "Passage en recirculation", type: "Réglage", statut: "Pour information", presenceSolrem: true });
+    expect(ev).toMatchObject({ titre: "Passage en recirculation", type: "Recirculation", statut: "Pour information", presenceSolrem: true });
     expect(ev.description).toContain("pH sortie : 9,1");
     expect(ev.source).toBe("Saisie terrain du 10/12/2026 à 09:30 (SOLREM)");
     expect(evenementsDeSaisie(s({ etat: "Recirculation" }), "Recirculation", "SOLREM")).toEqual([]);
@@ -28,7 +28,8 @@ describe("événements tirés d'une saisie", () => {
 describe("remontée à l'app de suivi PENA", () => {
   it("incidents et recirculations seulement", () => {
     expect(aRemonterAuSuivi({ type: "Incident", titre: "x" })).toBe(true);
-    expect(aRemonterAuSuivi({ type: "Réglage", titre: "Passage en recirculation" })).toBe(true);
+    expect(aRemonterAuSuivi({ type: "Recirculation", titre: "Passage en recirculation" })).toBe(true);
+    expect(aRemonterAuSuivi({ type: "Réglage", titre: "x" })).toBe(false);
     expect(aRemonterAuSuivi({ type: "Jalon", titre: "x" })).toBe(false);
   });
   it("entrée à valider rattachée au sujet SOLREM, sans nom de personne", () => {

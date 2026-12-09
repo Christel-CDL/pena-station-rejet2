@@ -119,6 +119,7 @@ export type EvenementJournal = {
   incidence: string;
   statut: string;
   source: string;
+  commentaire: string;
 };
 
 export function versEvenement(id: string, c: Champs): EvenementJournal | null {
@@ -134,5 +135,6 @@ export function versEvenement(id: string, c: Champs): EvenementJournal | null {
     incidence: texte(c[J.INCIDENCE]),
     statut: texte(c[J.STATUT]),
     source: texte(c[J.SOURCE]),
+    commentaire: texte(c[J.COMMENTAIRE]),
   };
 }

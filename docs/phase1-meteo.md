@@ -15,8 +15,11 @@ Le calcul complet relève de la phase 3 (sonde de niveau, automate, asservisseme
 - **Efficacité** : à fixer après les paliers 30 et 35 m³/h ; l'écran liste les débits déjà testés.
 - **Capacité** : 35 m³/h, palier Q6 du plan d'essais SOLREM (docs/SOLREM_acces_donnees.md).
 
-## Paramètres à fournir (PENA ou SOLREM)
-Dans `src/lib/meteo-debit.ts`, `PARAMETRES_BASSIN` : surface du bassin versant du rejet 2 (ha), coefficient de ruissellement, capacité utile du bassin (m³), hauteur d'eau correspondante (cm). Voir PASSATION.md, points ouverts.
+## Paramètres du bassin (décision du 09/12/2026)
+Surface du bassin versant du rejet 2 (ha), coefficient de ruissellement (0 à 1), capacité utile du bassin (m³), hauteur d'eau correspondante (cm). Table Airtable `PARAMÈTRES DU BASSIN` (`tblnOe5k9sDQIrOe6`), une ligne par paramètre, valeur vide = « à renseigner ».
+- Saisie dans l'écran Météo et débit, bloc « Paramètres du bassin », par l'administratrice et le pilotage (droit `parametrer_bassin`, revérifié dans l'action).
+- Bornes de plausibilité, source obligatoire ; vider la valeur la remet « à renseigner ». Chaque modification est signée (« Modifié par »), datée et ajoutée à l'historique (ancienne → nouvelle valeur, source), jamais réécrit.
+- Code : `src/lib/parametres-bassin.ts` (règles testées), `src/lib/airtable/parametres-bassin.ts`, `src/app/meteo/actions.ts`.
 
 ## Reste à faire (phase 3)
 - Prévision au pas horaire (Météo-France AROME ou Open-Meteo).
