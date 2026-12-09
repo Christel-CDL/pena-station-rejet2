@@ -14,10 +14,9 @@ import {
   dernierePrevision,
   paliersTestes,
   plafondQualite,
-  remplissage,
   volumeRuisselle,
 } from "@/lib/meteo-debit";
-import { dateCourte, dateLongue, nombre, pourcent } from "@/lib/format";
+import { dateCourte, dateLongue, nombre } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
 import { lireParametresBassin } from "@/lib/airtable/parametres-bassin";
 import { CLES_BASSIN, DEFINITIONS, valeursBassin, type ParametreBassin } from "@/lib/parametres-bassin";
@@ -66,7 +65,6 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
   const prevision = dernierePrevision(meteo);
   const ruissele = volumeRuisselle(prevision?.total ?? null, B.surfaceHa, B.coefRuissellement);
   const niveau = dernierNiveau(releves.filter((r) => r.valide || apercu));
-  const taux = remplissage(niveau?.cm ?? null, B.hauteurMaxCm);
   const qualite = plafondQualite(mesures, referentiel, apercu);
   const paliers = paliersTestes(mesures, apercu);
   const capacite = capaciteStation(referentiel);
@@ -79,7 +77,7 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
       <main className="tableau">
         <h1 className="titre-page">Météo et débit de rejet conseillé</h1>
         <p className="explication">
-          Le calcul complet (volume ruisselé, remplissage du bassin) est prévu en phase 3, après le raccordement des sondes de niveau et de l&apos;automate à l&apos;application.
+          Le calcul complet (volume ruisselé, volume d&apos;eau dans le bassin) est prévu en phase 3, après le raccordement des sondes de niveau et de l&apos;automate à l&apos;application.
           Cet écran montre dès maintenant ce qui est connu ; un paramètre manquant est signalé « {A_RENSEIGNER} », jamais remplacé par une valeur type.
           L&apos;application propose un débit : elle ne commande pas les pompes.
         </p>
@@ -109,13 +107,13 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
             </p>
           </section>
           <section className="carte">
-            <h2>3 · Remplissage du bassin</h2>
-            <p className="chiffre">{taux !== null ? pourcent(taux) : niveau ? `${nombre(niveau.cm)} cm d'eau` : "—"}</p>
+            <h2>3 · Niveau d&apos;eau du bassin</h2>
+            <p className="chiffre">{niveau ? `${nombre(niveau.cm)} cm` : "—"}</p>
             <p className="carte-note">
               {niveau
-                ? `Relevé le ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""} : ${nombre(niveau.cm)} cm d'eau (hauteur indiquée par SOLREM, sondes de niveau)${taux !== null ? `, rapportée à la hauteur utile de ${nombre(B.hauteurMaxCm as number)} cm` : ""}. `
+                ? `Relevé le ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""} : hauteur d'eau indiquée par SOLREM (sondes de niveau, ou pige si elle est installée). `
                 : "Aucun niveau relevé. "}
-              Capacité : {texteOuManque(B.capaciteM3, "m³")} ; hauteur correspondante : {texteOuManque(B.hauteurMaxCm, "cm")}.
+              Ce n&apos;est pas un taux de remplissage : la relation entre hauteur d&apos;eau et volume du bassin n&apos;est pas établie. Capacité : {texteOuManque(B.capaciteM3, "m³")}.
             </p>
           </section>
           <section className="carte">

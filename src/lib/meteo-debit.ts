@@ -1,5 +1,5 @@
 // Écran « Météo et débit » (maquettes/Meteo.dc.html) : règles pures, testées, sans accès réseau.
-// Le calcul complet (volume ruisselé, remplissage du bassin) relève de la phase 3 : il attend le raccordement des sondes de niveau,
+// Le calcul complet (volume ruisselé, volume d'eau dans le bassin) relève de la phase 3 : il attend le raccordement des sondes de niveau,
 // l'automate et trois paramètres du bassin non encore fournis (PASSATION.md, § points ouverts).
 // Rien n'est supposé : un paramètre manquant est affiché « à renseigner », jamais remplacé par une valeur type.
 import type { DonneesMesures } from "@/lib/airtable/mesures";
@@ -70,15 +70,9 @@ export function dernierNiveau(releves: Releve[]): { date: string; heure: string;
   return r ? { date: r.date, heure: r.heure, cm: r.hauteur as number } : null;
 }
 
-/**
- * Le niveau relevé est la hauteur d'eau dans le bassin indiquée par SOLREM (sondes de niveau), prise telle quelle
- * (vérification de C. Lacome, 09/12/2026 : l'ancienne conversion « hauteur utile − distance » est abandonnée).
- * Taux de remplissage (%) = hauteur d'eau / hauteur utile, borné à [0, 100] ; null tant que la hauteur utile n'est pas connue.
- */
-export function remplissage(hauteurEauCm: number | null, hauteurMaxCm: number | null): number | null {
-  if (hauteurEauCm === null || hauteurMaxCm === null || hauteurMaxCm <= 0) return null;
-  return Math.min(100, Math.max(0, (hauteurEauCm / hauteurMaxCm) * 100));
-}
+// Le niveau relevé est la hauteur d'eau dans le bassin indiquée par SOLREM (sondes de niveau), prise telle quelle.
+// Aucun taux de remplissage n'est calculé : hauteur ÷ hauteur utile ne représente pas le remplissage réel
+// (C. Lacome, 09/12/2026) ; la relation hauteur–volume du bassin reste à établir.
 
 export type PlafondQualite = { date: string; parametre: string; m3h: number; concentrationMgL: number; fluxMaxGj: number };
 
