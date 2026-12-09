@@ -4,7 +4,7 @@ import type { DonneesMesures } from "@/lib/airtable/mesures";
 import type { Devenir, Parametre, Prelevement } from "@/lib/airtable/mesures-regles";
 import type { Releve } from "@/lib/airtable/releves-regles";
 import { conformiteConcentration, conformiteSelonRejet, reserves, type Etat, type Mesure, type Referentiel, type Seuil } from "@/lib/conformite/regles";
-import { PARAMETRES_PRINCIPAUX, POINTS_SORTIE, estRetenu, libellesParDate, rang, trierParDate } from "@/lib/vue-ensemble";
+import { COURBES_AVANT_METAUX, METAUX_SOLREM, PARAMETRES_PRINCIPAUX, POINTS_SORTIE, estRetenu, libellesParDate, rang, trierParDate } from "@/lib/vue-ensemble";
 
 export const PERIODES = { tout: "Depuis la mise en route", "30j": "30 derniers jours", mois: "Mois en cours" } as const;
 export type Periode = keyof typeof PERIODES;
@@ -40,11 +40,12 @@ export type Serie = {
 };
 
 export type Resultats = {
-  colonnes: Parametre[];
+  colonnes: Parametre[]; // tous les paramètres mesurés (tableau complet, en fenêtre)
+  colonnesTracees: Parametre[]; // paramètres représentés par une courbe (tableau de l'écran)
   lignes: LigneResultat[];
-  series: Serie[]; // paramètres principaux, puis le paramètre choisi
-  autres: Parametre[]; // paramètres mesurés sans courbe par défaut, proposés au choix
-  autre: Parametre | null; // paramètre choisi (s'il est mesuré sur la période)
+  series: Serie[]; // courbes permanentes, métaux totaux, métaux SOLREM, puis le paramètre choisi
+  autres: { parametre: Parametre; mesure: boolean }[]; // paramètres sans courbe permanente, proposés au choix
+  autre: Parametre | null; // paramètre choisi (tracé s'il est mesuré sur la période)
   releves: Releve[];
   nonValides: number;
   relevesNonValides: number;
@@ -90,11 +91,16 @@ export function construireResultats(
     .map((id) => parametres.get(id) as Parametre)
     .sort((a, b) => rang(a.nom) - rang(b.nom) || a.nom.localeCompare(b.nom));
 
-  // Une courbe par paramètre principal mesuré (pH, conductivité, DCO, métaux suivis par SOLREM),
-  // avec ou sans seuil ; un autre paramètre mesuré peut être ajouté au choix.
-  const principaux = colonnes.filter((p) => PARAMETRES_PRINCIPAUX.includes(p.nom));
-  const autres = colonnes.filter((p) => !PARAMETRES_PRINCIPAUX.includes(p.nom));
-  const autre = autres.find((p) => p.id === autreId) ?? null;
+  // Courbes permanentes (décision du 09/12/2026) : pH, conductivité, DCO, MES, puis la somme des métaux
+  // totaux, puis les métaux suivis par SOLREM en commençant par le cuivre. Tout autre paramètre (ceux de
+  // l'arrêté, mesurés ou non) se choisit dans la liste : pas de courbe permanente.
+  const avant = colonnes.filter((p) => COURBES_AVANT_METAUX.includes(p.nom));
+  const metaux = colonnes.filter((p) => METAUX_SOLREM.includes(p.nom));
+  const autres = d.parametres
+    .filter((p) => !PARAMETRES_PRINCIPAUX.includes(p.nom) && (p.suiviArrete || presents.has(p.id)))
+    .sort((a, b) => rang(a.nom) - rang(b.nom) || a.nom.localeCompare(b.nom))
+    .map((p) => ({ parametre: p, mesure: presents.has(p.id) }));
+  const autre = autres.find((a) => a.parametre.id === autreId)?.parametre ?? null;
   const courbe = (p: Parametre): Serie => ({
       parametre: p,
       seuil: seuilDe(p.id),
@@ -103,7 +109,6 @@ export function construireResultats(
         return c ? [{ libelle: l.libelle, mesure: c.mesure, recircule: l.prelevement.devenir === "Recirculé vers le bassin" }] : [];
       }),
     });
-  // Métaux totaux (somme calculée) après les métaux suivis par SOLREM, avant le paramètre choisi.
   const nomDe = (id: string) => parametres.get(id)?.nom ?? "";
   const metauxTotaux: Serie = {
     parametre: PARAMETRE_METAUX_TOTAUX,
@@ -113,7 +118,8 @@ export function construireResultats(
       return somme ? [{ libelle: l.libelle, mesure: somme.mesure, recircule: l.prelevement.devenir === "Recirculé vers le bassin", manquants: somme.manquants }] : [];
     }),
   };
-  const series: Serie[] = [...principaux.map(courbe), metauxTotaux, ...(autre ? [courbe(autre)] : [])].filter((s) => s.points.length > 0);
+  const series: Serie[] = [...avant.map(courbe), metauxTotaux, ...metaux.map(courbe), ...(autre ? [courbe(autre)] : [])].filter((s) => s.points.length > 0);
+  const colonnesTracees = series.map((s) => s.parametre).filter((p) => presents.has(p.id));
 
   const relevesRetenus = releves
     .filter((r) => (r.valide || inclureNonValides) && dansPeriode(r.date))
@@ -121,6 +127,7 @@ export function construireResultats(
 
   return {
     colonnes,
+    colonnesTracees,
     lignes,
     series,
     autres,

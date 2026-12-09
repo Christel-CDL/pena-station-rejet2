@@ -6,7 +6,7 @@ import { dateLongue } from "@/lib/format";
 
 export const POINTS_DEPOT = [
   "Sortie décanteur (avant unité de finition)",
-  "Entrée décanteur (eaux brutes)",
+  // Entrée du décanteur = eaux brutes prélevées par SOLREM (décision de Christel, 09/12/2026) : un seul point.
   "Bassin (eaux brutes)",
   "Entrée unité",
   "Après filtre à sable",
@@ -103,14 +103,20 @@ export function controlerEntete(e: EnteteDepot, aujourdhui: string): string[] {
 
 /** Nom du prélèvement, sur le modèle des enregistrements existants (« 2026-01-13 LPL rejet 2 »). */
 export function nomPrelevement(e: EnteteDepot): string {
-  const lieu = e.point.startsWith("Sortie décanteur") ? "rejet 2" : e.point.replace(/\s*\(.*\)$/, "").toLowerCase();
-  return `${e.date} ${e.laboratoire.trim()} ${lieu}`;
+  return `${e.date} ${e.laboratoire.trim()} ${lieu(e.point) || "rejet 2"}`;
 }
 
-/** Nom d'un résultat (« Cu 2026-01-13 »). */
+/** Nom d'un résultat (« Cu 2026-01-13 », « Cu 2026-01-13 eaux brutes »). */
 export function nomResultat(symbole: string, e: EnteteDepot): string {
-  const suffixe = e.point.startsWith("Sortie décanteur") ? "" : ` ${e.point.replace(/\s*\(.*\)$/, "").toLowerCase()}`;
-  return `${symbole} ${e.date}${suffixe}`;
+  const l = lieu(e.point);
+  return `${symbole} ${e.date}${l ? ` ${l}` : ""}`;
+}
+
+/** Libellé court du point dans les noms ; vide pour la sortie décanteur (point historique du rejet 2). */
+function lieu(point: string): string {
+  if (point.startsWith("Sortie décanteur")) return "";
+  if (point.includes("(eaux brutes)")) return "eaux brutes";
+  return point.replace(/\s*\(.*\)$/, "").toLowerCase();
 }
 
 /** Le fichier joint doit être un PDF de 5 Mo au plus (contrôle de la signature %PDF). */

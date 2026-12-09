@@ -37,7 +37,27 @@ Débit de référence du rejet 2 (colonne BV4a de l'arrêté) : **1 012,17 m³/j
 | Métaux totaux (2 sommes) | 15 | 15,2 | 15 | 15,2 |
 
 \* L'exploitant respecte la VLE soit pour la DCO, soit pour le COT.
-Autres paramètres (BDE, PCB, HAP, AOX, phénols, fluorures, dichlorométhane, nonylphénols, anthracène, benzo(a)pyrène, TBT, PFOS) : voir pages 5 à 7 de l'arrêté.
+### VLE du rejet 2 – autres paramètres (AP p. 5 à 7, lues sur le PDF signé le 09/12/2026)
+
+| Paramètre | En vigueur conc. mg/L | flux kg/j | Au 01/01/2027 conc. mg/L | flux kg/j |
+|---|---|---|---|---|
+| Somme des BDE (28, 47, 99, 100, 153, 154) | 0,05 | 0,051 | 0,002 | 0,002 |
+| BDE 153 | 0,025 | 0,025 | 0,002 | 0,002 |
+| BDE 183 | 0,025 | 0,025 | 0,002 | 0,002 |
+| PCB (somme des 7 congénères 28, 52, 101, 138, 153, 180, 194) | 0,05 | 0,051 | 0,05 | 0,051 |
+| Somme des 5 HAP (B(a)P, B(b)F, B(k)F, B(ghi)Pé, I(1,2,3-cd)P) | 0,025 | 0,025 | 0,025 | 0,025 |
+| Composés organiques halogénés (AOX ou EOX) | 1 | 1,01 | 1 | 1,01 |
+| Indice phénols | 0,3 | 0,304 | 0,3 | 0,304 |
+| Ion fluorure | 15 | 15,2 | 10 | 10,1 |
+| Dichlorométhane | 0,1 | 0,101 | 0,1 | 0,101 |
+| Nonylphénols | 0,025 | 0,025 | 0,003 | 0,003 |
+| Anthracène | 0,025 | 0,025 | 0,001 | 0,001 |
+| Benzo(a)pyrène | 0,025 | 0,025 | 0,000002 | 0,000002 |
+| Tributylétain cation | 0,025 | 0,025 | 0,000002 | 0,000002 |
+| PFOA | – | – | – | – |
+| PFOS | 0,025 | 0,025 | 0,025 | 0,025 |
+
+PFOA : surveillance semestrielle (art. 9.2.4), sans VLE. Métaux totaux « Mn+Fe+Co+Ni+Cu+Zn+Ag+Pb » : 15 mg/L et 15,2 kg/j dans les deux tableaux ; le cobalt et l'argent ne sont pas analysés à ce jour.
 pH : plage 5,5 – 8,5 (règle ICPE retenue par Christel ; non portée dans le tableau de l'AP).
 
 ## Article 9.2.4 – Autosurveillance des rejets aqueux (rejet 2)

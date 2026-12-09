@@ -44,7 +44,7 @@ describe("doublons", () => {
     expect(doublons([prel({ date: "2026-01-13", laboratoire: "lpl" })], entete)[0]).toMatch(/existe déjà/);
   });
   it("autre date ou autre point : pas de doublon", () => {
-    expect(doublons([prel({}), prel({ date: "2026-01-13", point: "Entrée décanteur (eaux brutes)" })], entete)).toEqual([]);
+    expect(doublons([prel({}), prel({ date: "2026-01-13", point: "Bassin (eaux brutes)" })], entete)).toEqual([]);
   });
 });
 
@@ -56,9 +56,9 @@ describe("contrôles", () => {
   it("noms sur le modèle existant", () => {
     expect(nomPrelevement(entete)).toBe("2026-01-13 LPL rejet 2");
     expect(nomResultat("Cu", entete)).toBe("Cu 2026-01-13");
-    const entree = { ...entete, point: "Entrée décanteur (eaux brutes)" };
-    expect(nomPrelevement(entree)).toBe("2026-01-13 LPL entrée décanteur");
-    expect(nomResultat("Cu", entree)).toBe("Cu 2026-01-13 entrée décanteur");
+    const entree = { ...entete, point: "Bassin (eaux brutes)" };
+    expect(nomPrelevement(entree)).toBe("2026-01-13 LPL eaux brutes");
+    expect(nomResultat("Cu", entree)).toBe("Cu 2026-01-13 eaux brutes");
   });
   it("PDF : signature, extension et taille", () => {
     const pdf = new TextEncoder().encode("%PDF-1.7");

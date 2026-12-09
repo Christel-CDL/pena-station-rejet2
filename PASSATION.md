@@ -66,6 +66,7 @@ L'onglet **Contrat** (bordereau, situations, jalons) est réservé à PENA et à
 
 Conventions validées le 08/12/2026 :
 - **Les prélèvements sont repérés par leur date** (jamais « Rejet n » ni « Rn ») ; deux prélèvements le même jour : « 19/11 n°1 », « 19/11 n°2 ». Les graphiques ont la date en abscisse : ce sont des analyses ponctuelles.
+- Résultats (décision du 09/12/2026) : titre « Résultats analytiques au point de rejet » ; courbes permanentes pH, conductivité | DCO, MES | métaux totaux, cuivre | zinc, plomb | nickel, cadmium, puis une courbe au choix parmi les paramètres de l'arrêté ; explications longues en fenêtre ; tableau « Eaux traitées » limité aux valeurs tracées (dépassement = valeur en rouge gras), tableau complet en fenêtre « Toutes les analyses ».
 - Tableau « Tous les résultats » : date en première colonne et **interrupteur « Rejet au milieu »** (oui / non) par prélèvement, saisi par SOLREM, corrigeable par l'admin ; il conditionne le flux rejeté.
 - **Séparer les règles réglementaires** (fixes, citées avec leur article) **des commentaires d'analyse** (évolutifs, encadrés à part, signés : auteur, date, statut « à valider » / « validé »). Seule l'administratrice crée ou valide un commentaire.
 - **Passages** : planification (date, créneau, intervenant, motif, répétition sur les jours de pluie) par SOLREM ou l'admin ; rappel la veille ; confirmation sur place par l'enregistrement de la saisie mobile (statut « Réalisé » horodaté) ; à 18 h, un passage prévu sans saisie devient « Non réalisé » avec alerte ; saisie d'un passage imprévu possible.
@@ -118,14 +119,14 @@ Règles :
 - **Essais SOLREM** : 7 rejets Eurofins (17 → 25/11), eaux brutes + traitées, saisis dans `PRÉLÈVEMENTS` / `RÉSULTATS` (cadre « Suivi des performances SOLREM »). Rejets 1 à 5 recirculés (mise en route, pas de rejet au milieu).
 - **Autosurveillance PENA (LPL, 24 h asservi au débit)** : 16 campagnes 2025-2026 (point « Sortie décanteur (avant unité de finition) »), désormais complètes pour tous les paramètres de l'AP présents dans le classeur historique. Rien après le 01/06/2026 ; **le prélèvement 24 h de novembre 2026 est attendu** et sera ajouté.
   - Contrôle du 09/12/2026 contre la compilation PENA (classeur historique BV1-BV4 2016-2026, onglet BV4, année 2026 seule) : les 5 campagnes 2026 (02/04, 10/03, 09/04, 04/05, 01/06) étaient déjà dans Airtable avec des valeurs identiques ; **aucun ajout, pas de doublon créé**.
-  - **Campagne du 13/01/2026 ajoutée le 09/12/2026** (rapport LPL « Décanteur BV4 - 2601 v2 », PDF du 30/01/2026, absente du classeur) : sortie décanteur (n° 1235989) et nouveau point « Entrée décanteur (eaux brutes) » (n° 1235988), 20 résultats chacun, **non validés** (à contrôler dans l'onglet Validation). Indice phénol, fluorures et AOX figurent au rapport mais ne sont pas suivis dans `PARAMÈTRES` (voir § 8).
+  - **Campagne du 13/01/2026 ajoutée le 09/12/2026** (rapport LPL « Décanteur BV4 - 2601 v2 », PDF du 30/01/2026, absente du classeur) : sortie décanteur (n° 1235989) et entrée décanteur (n° 1235988) rattachée au point « Bassin (eaux brutes) », car l'entrée du décanteur est le point d'eaux brutes de SOLREM (Christel, 09/12/2026) ; 20 résultats chacun, **non validés** (à contrôler dans l'onglet Validation). L'indice phénols, les fluorures et l'AOX du rapport restent à saisir (paramètres créés le 09/12/2026).
 - **Seuils** : référentiels « VLE en vigueur » (jusqu'au 31/12/2026), « VLE au 01/01/2027 », « Proposition Antea vA » (non validée). Les 40 seuils réglementaires (concentration et flux, 20 paramètres × 2 référentiels) ont été **vérifiés et alignés sur le PDF de l'AP le 08/12/2026** (statut « Vérifié sur le document d'origine »). pH 5,5–8,5 : règle ICPE retenue par Christel.
 - **Limite connue** : la précision d'affichage des champs rollup/formule Airtable ne se règle pas par l'API (des 0 apparaissent) ; l'app doit formater elle-même.
 
 ## 8. Points ouverts
 
 - Pile technique et dépôt de `suivi-pena` à confirmer.
-- Indice phénol, fluorures et AOX : paramètres de l'AP présents dans les rapports LPL mais absents de la table `PARAMÈTRES` (et donc des seuils) ; à créer avec leurs VLE si Christel le valide.
+- **Fait le 09/12/2026** : les 15 paramètres de l'AP qui manquaient (AOX, indice phénols, ion fluorure, dichlorométhane, nonylphénols, anthracène, benzo(a)pyrène, 5 HAP, PCB, BDE, TBT, PFOS, PFOA) sont créés avec leurs VLE en vigueur et au 01/01/2027, lues sur le PDF de l'AP (p. 5 à 7) ; PFOA : surveillance semestrielle sans VLE. Reste : la seconde somme « Métaux totaux (Mn+Fe+Co+Ni+Cu+Zn+Ag+Pb) » suppose de mesurer le cobalt et l'argent, non suivis à ce jour.
 - Lecture automatique des XLS Eurofins et LPL : fichiers exemples du laboratoire à fournir.
 - Protocole de l'automate SOLREM (phase 2), en attente.
 - Surface du bassin versant du rejet 2, coefficient de ruissellement, capacité du bassin (phase 3).

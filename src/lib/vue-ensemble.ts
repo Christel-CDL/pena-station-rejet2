@@ -22,16 +22,22 @@ import {
 export const POINTS_SORTIE = ["Sortie résine (eaux traitées)", "Regard du rejet"];
 export const POINTS_ENTREE = ["Bassin (eaux brutes)", "Entrée unité"];
 
-// Ordre d'affichage (décision du 09/12/2026) : d'abord les paramètres qui seront mesurés en continu
-// (pH, conductivité, DCO), puis les métaux suivis par SOLREM, puis le reste ; inconnus à la fin.
+// Ordre d'affichage (décisions du 09/12/2026) : d'abord les paramètres qui seront mesurés en continu
+// (pH, conductivité, DCO) et les MES, puis la somme des métaux totaux (écran Résultats), puis les métaux
+// suivis par SOLREM en commençant par le cuivre, puis le reste ; inconnus à la fin.
 export const MESURES_AUTOMATIQUES = ["pH", "Conductivité", "DCO"];
+/** Courbes permanentes tracées avant la somme des métaux totaux (Résultats : DCO et MES côte à côte). */
+export const COURBES_AVANT_METAUX = [...MESURES_AUTOMATIQUES, "MES"];
 export const METAUX_SOLREM = ["Cuivre", "Zinc", "Plomb", "Nickel", "Cadmium"];
-/** Paramètres tracés par défaut (Résultats) ; les autres se choisissent un par un. */
-export const PARAMETRES_PRINCIPAUX = [...MESURES_AUTOMATIQUES, ...METAUX_SOLREM];
+/** Paramètres tracés en permanence (Résultats) ; les autres se choisissent un par un. */
+export const PARAMETRES_PRINCIPAUX = [...COURBES_AVANT_METAUX, ...METAUX_SOLREM];
 const ORDRE = [
   ...PARAMETRES_PRINCIPAUX,
-  "MES", "Hydrocarbures totaux", "DBO5", "COT", "Azote global", "Phosphore total",
+  "Hydrocarbures totaux", "DBO5", "COT", "Azote global", "Phosphore total",
   "Chrome total", "Chrome hexavalent", "Mercure", "Arsenic", "Manganèse", "Étain", "Fer + Aluminium", "Cyanures libres",
+  "Indice phénols", "Ion fluorure", "Composés organiques halogénés (AOX)", "Dichlorométhane", "Nonylphénols",
+  "Somme des 5 HAP", "Benzo(a)pyrène", "Anthracène", "PCB (somme des 7 congénères)",
+  "Somme des BDE (28, 47, 99, 100, 153, 154)", "BDE 153", "BDE 183", "Tributylétain cation", "PFOS", "PFOA",
 ];
 export const rang = (nom: string) => {
   const i = ORDRE.indexOf(nom);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { alerteHcSortie } from "@/lib/vue-ensemble";
 import { PARAMETRE_METAUX_TOTAUX } from "@/lib/metaux-totaux";
 import type { Alerte } from "@/lib/alertes";
@@ -31,12 +32,13 @@ import { dateCourte, nombre } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
 import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
 import { GraphiqueSerie } from "@/components/GraphiqueSerie";
-import { Voyant } from "@/components/Voyant";
+import { Fenetre } from "@/components/Fenetre";
+import type { Devenir, Parametre } from "@/lib/airtable/mesures-regles";
 import { changerDevenir } from "./actions";
 
 const COURT: Record<Referentiel, string> = { "VLE en vigueur": "VLE en vigueur", "VLE au 01/01/2027": "VLE 2027", "Proposition Antea vA": "Antea vA" };
 
-function Courbe({ s, referentiel }: { s: Serie; referentiel: Referentiel }) {
+function Courbe({ s, referentiel, choix }: { s: Serie; referentiel: Referentiel; choix?: ReactNode }) {
   const metal = estMetal(s.parametre);
   const facteur = metal && s.points.some((p) => p.mesure.unite === "mg/L") ? 1000 : 1;
   const unite = uniteColonne(s.parametre);
@@ -55,25 +57,37 @@ function Courbe({ s, referentiel }: { s: Serie; referentiel: Referentiel }) {
   const vleHorsEchelle = somme && max !== null && plusHaut > 0 && max * facteur > 5 * plusHaut;
   const yMax = estPh ? 14 : echelleHaute([...points.map((p) => p.valeur ?? 0), max === null || vleHorsEchelle ? 0 : max * facteur]);
   const partiels = s.points.filter((p) => p.manquants && p.manquants.length > 0);
-  const titre = `${s.parametre.nom} en sortie${unite ? ` (${unite})` : ""}`;
+  const titre = `${s.parametre.nom}${unite ? ` (${unite})` : ""}`;
   return (
     <section className="carte" aria-labelledby={`c-${s.parametre.id}`}>
       <h3 id={`c-${s.parametre.id}`}>{titre}</h3>
-      <p className="carte-note">
-        {estPh
-          ? `${COURT[referentiel]} : ${nombre(s.seuil?.concMin ?? 5.5)} – ${nombre(max ?? 8.5)}`
-          : max !== null
-            ? `${COURT[referentiel]} : ${nombre(max * facteur)}${unite ? ` ${unite}` : ""}`
-            : `${COURT[referentiel]} : pas de seuil en concentration`}
-        {vleHorsEchelle && ` (hors échelle : la somme la plus haute en représente ${nombre((plusHaut / (max as number)) * 100)} %)`}
-      </p>
-      {somme && (
+      {choix}
+      {/* Une seule ligne de note par carte : les explications longues sont en fenêtre, pour que les
+          graphiques d'une même ligne gardent la même hauteur. */}
+      <div className="carte-note-ligne">
         <p className="carte-note">
-          Somme Pb + Cu + Cr + Ni + Zn + Sn + Cd + Hg + Fe + Al, calculée par l&apos;application. Un composant &lt; LQ est compté à sa LQ :
-          la somme est alors un majorant (point creux).
-          {partiels.length > 0 && ` * Somme partielle (${partiels.length} prélèvement(s)) : composants non analysés ce jour-là, non comptés.`}
+          {estPh
+            ? `${COURT[referentiel]} : ${nombre(s.seuil?.concMin ?? 5.5)} – ${nombre(max ?? 8.5)}`
+            : max !== null
+              ? `${COURT[referentiel]} : ${nombre(max * facteur)}${unite ? ` ${unite}` : ""}${vleHorsEchelle ? " (hors échelle)" : ""}`
+              : `${COURT[referentiel]} : pas de seuil en concentration`}
         </p>
-      )}
+        {somme && (
+          <Fenetre libelle="Détails" titre="Somme des métaux totaux">
+            <p>
+              Somme Pb + Cu + Cr + Ni + Zn + Sn + Cd + Hg + Fe + Al, calculée par l&apos;application. Un composant &lt; LQ est compté à sa LQ :
+              la somme est alors un majorant (point creux).
+            </p>
+            {vleHorsEchelle && <p>La VLE ({nombre((max as number) * facteur)} {unite}) est hors échelle : la somme la plus haute en représente {nombre((plusHaut / (max as number)) * 100)} %.</p>}
+            {partiels.length > 0 && (
+              <>
+                <p>* Somme partielle ({partiels.length} prélèvement(s)) : composants non analysés ce jour-là, non comptés.</p>
+                <ul className="historique">{partiels.map((p) => <li key={p.libelle}>{p.libelle} : {p.manquants?.join(", ")}</li>)}</ul>
+              </>
+            )}
+          </Fenetre>
+        )}
+      </div>
       <GraphiqueSerie
         titre={titre}
         unite={unite || "unité pH"}
@@ -82,13 +96,70 @@ function Courbe({ s, referentiel }: { s: Serie; referentiel: Referentiel }) {
         bande={estPh ? { min: s.seuil?.concMin ?? 5.5, max: max ?? 8.5 } : undefined}
         lignes={!estPh && max !== null && !vleHorsEchelle ? [{ valeur: max * facteur, libelle: `${COURT[referentiel]} · ${nombre(max * facteur)}`, tirets: true }] : []}
       />
-      {somme && partiels.length > 0 && (
-        <details>
-          <summary>Composants manquants par prélèvement</summary>
-          <ul className="historique">{partiels.map((p) => <li key={p.libelle}>{p.libelle} : {p.manquants?.join(", ")}</li>)}</ul>
-        </details>
-      )}
     </section>
+  );
+}
+
+/** Tableau des eaux traitées : sur l'écran, les paramètres tracés ; en fenêtre, tous les paramètres analysés. */
+function TableauEauxTraitees({ r, colonnes, titreId, editable }: {
+  r: ReturnType<typeof construireResultats>;
+  colonnes: Parametre[];
+  titreId: string;
+  editable: (devenir: Devenir) => boolean;
+}) {
+  return (
+    <div className="defilement" tabIndex={0} role="region" aria-labelledby={titreId}>
+      <table className="conformite resultats">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Rejet au milieu</th>
+            <th scope="col">Débit</th>
+            <th scope="col">Rapport</th>
+            {colonnes.map((p) => (
+              <th key={p.id} scope="col">{p.symbole || p.nom}{uniteColonne(p) && !estMetal(p) ? <span className="unite"> {uniteColonne(p)}</span> : null}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {r.lignes.map((l) => (
+            <tr key={l.prelevement.id}>
+              <th scope="row">{l.libelle}{!l.prelevement.valide && <span className="reserve"> non validé</span>}</th>
+              <td>
+                {editable(l.prelevement.devenir) ? (
+                  <form action={changerDevenir} className="form-ligne">
+                    <input type="hidden" name="id" value={l.prelevement.id} />
+                    <label className="sr" htmlFor={`d-${l.prelevement.id}`}>Rejet au milieu le {l.libelle}</label>
+                    <select id={`d-${l.prelevement.id}`} name="devenir" defaultValue={l.prelevement.devenir || "À confirmer"}>
+                      {DEVENIRS.map((d) => <option key={d} value={d}>{libelleDevenir(d)}</option>)}
+                    </select>
+                    <button type="submit" className="bouton-secondaire">OK</button>
+                  </form>
+                ) : (
+                  libelleDevenir(l.prelevement.devenir)
+                )}
+              </td>
+              <td>{l.prelevement.debitM3h === null ? "—" : `${nombre(l.prelevement.debitM3h)} m³/h`}</td>
+              <td>{l.prelevement.numeroRapport || "—"}</td>
+              {colonnes.map((p) => {
+                const c = l.cellules.get(p.id);
+                if (!c) return <td key={p.id}>—</td>;
+                const reperes = reperesCellule(c);
+                // Dépassement : la valeur elle-même en rouge gras suffit (décision du 09/12/2026), pas de carré.
+                const depasse = c.etat === "non_conforme";
+                return (
+                  <td key={p.id} className={depasse ? "depasse-vle" : undefined}>
+                    {valeurCellule(c.mesure, estMetal(p), nombre)}
+                    {depasse && <span className="sr"> (au-dessus du seuil)</span>}
+                    {reperes && <span className="reperes"> {reperes}</span>}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -147,7 +218,7 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
     <>
       <EnTete utilisateur={utilisateur} actif="Résultats" referentiel={referentiel} parametresUrl={urlEntete} />
       <main className="tableau">
-        <h1 className="titre-page">Résultats analytiques</h1>
+        <h1 className="titre-page">Résultats analytiques au point de rejet</h1>
         {alerteHc && (
               <p role="alert" className="alerte"><strong>{alerteHc.titre}.</strong> {alerteHc.detail}</p>
         )}
@@ -182,7 +253,7 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
         {montrerLabo && (
           <>
             <p className="explication">
-              Chaque point est une analyse ponctuelle à la date du prélèvement, en sortie de traitement (eaux traitées).
+              Chaque point est une analyse ponctuelle à la date du prélèvement, au point de rejet (eaux traitées en sortie de traitement).
               {doublons.size > 0 && ` Plusieurs prélèvements le même jour sont numérotés (n° 1, n° 2) : ${[...doublons].join(", ")}.`}{" "}
               Point plein : valeur mesurée ; point creux : inférieur à la limite de quantification (tracé à la LQ). Zone grise : eaux recirculées, pas de rejet au milieu.
             </p>
@@ -195,85 +266,48 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
             ) : (
               <>
                 <div className="grille-courbes">
-                  {r.series.map((s) => <Courbe key={s.parametre.id} s={s} referentiel={referentiel} />)}
+                  {r.series.filter((s) => s.parametre.id !== r.autre?.id).map((s) => <Courbe key={s.parametre.id} s={s} referentiel={referentiel} />)}
+                  {(() => {
+                    const choix = r.autres.length > 0 ? (
+                      <form method="get" className="choix-autre-ligne" aria-label="Choisir le paramètre représenté">
+                        {Object.entries(courant).filter(([k]) => k !== "autre").map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+                        <label htmlFor="autre">Paramètre</label>
+                        <select id="autre" name="autre" defaultValue={r.autre?.id ?? ""}>
+                          <option value="">— choisir —</option>
+                          {r.autres.map((a) => <option key={a.parametre.id} value={a.parametre.id}>{a.parametre.nom}{a.mesure ? "" : " (non mesuré sur la période)"}</option>)}
+                        </select>
+                        <button type="submit" className="bouton-secondaire">Afficher</button>
+                      </form>
+                    ) : null;
+                    const serieAutre = r.series.find((s) => s.parametre.id === r.autre?.id);
+                    if (serieAutre) return <Courbe key="autre" s={serieAutre} referentiel={referentiel} choix={choix} />;
+                    if (!choix) return null;
+                    return (
+                      <section className="carte" aria-labelledby="t-autre">
+                        <h3 id="t-autre">Autre paramètre suivi (arrêté)</h3>
+                        {choix}
+                        <p className="carte-note">
+                          {r.autre ? `${r.autre.nom} : aucune analyse sur la période.` : "Choisissez un paramètre de l'arrêté pour afficher sa courbe."}
+                        </p>
+                      </section>
+                    );
+                  })()}
                 </div>
-
-                {r.autres.length > 0 && (
-                  <form method="get" className="choix-autre" aria-labelledby="t-autre">
-                    <h2 id="t-autre">Courbe d&apos;un autre paramètre</h2>
-                    <p className="carte-note">
-                      Les courbes ci-dessus suivent les paramètres qui seront mesurés en continu (pH, conductivité, DCO) et les métaux suivis par SOLREM.
-                      Choisissez un autre paramètre mesuré pour afficher sa courbe.
-                    </p>
-                    {Object.entries(courant).filter(([k]) => k !== "autre").map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-                    <div className="choix-autre-ligne">
-                      <label htmlFor="autre">Paramètre</label>
-                      <select id="autre" name="autre" defaultValue={r.autre?.id ?? ""}>
-                        <option value="">— aucun —</option>
-                        {r.autres.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}
-                      </select>
-                      <button type="submit" className="bouton-secondaire">Afficher</button>
-                    </div>
-                  </form>
-                )}
 
                 <section aria-labelledby="t-tous" className="bloc">
                   <div className="bloc-titre">
-                    <h2 id="t-tous">Tous les résultats – eaux traitées</h2>
-                    {peutExporter && <a className="bouton-secondaire" href={`/resultats/export${lien({})}`}>Exporter (Excel)</a>}
+                    <h2 id="t-tous">Eaux traitées – valeurs représentées</h2>
+                    <div className="bloc-actions">
+                      <Fenetre libelle="Toutes les analyses" titre="Toutes les analyses – eaux traitées" large>
+                        <TableauEauxTraitees r={r} colonnes={r.colonnes} titreId="t-tous" editable={() => false} />
+                        <p className="explication">Tous les paramètres analysés sur la période (métaux en µg/L). Rouge gras : au-dessus du seuil « {referentiel} ».</p>
+                      </Fenetre>
+                      {peutExporter && <a className="bouton-secondaire" href={`/resultats/export${lien({})}`}>Exporter (Excel)</a>}
+                    </div>
                   </div>
-                  <div className="defilement" tabIndex={0} role="region" aria-labelledby="t-tous">
-                    <table className="conformite resultats">
-                      <thead>
-                        <tr>
-                          <th scope="col">Date</th>
-                          <th scope="col">Rejet au milieu</th>
-                          <th scope="col">Débit</th>
-                          <th scope="col">Rapport</th>
-                          {r.colonnes.map((p) => (
-                            <th key={p.id} scope="col">{p.symbole || p.nom}{uniteColonne(p) && !estMetal(p) ? <span className="unite"> {uniteColonne(p)}</span> : null}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {r.lignes.map((l) => (
-                          <tr key={l.prelevement.id}>
-                            <th scope="row">{l.libelle}{!l.prelevement.valide && <span className="reserve"> non validé</span>}</th>
-                            <td>
-                              {peutChangerDevenir(l.prelevement.devenir, peutSaisir, peutCorriger) ? (
-                                <form action={changerDevenir} className="form-ligne">
-                                  <input type="hidden" name="id" value={l.prelevement.id} />
-                                  <label className="sr" htmlFor={`d-${l.prelevement.id}`}>Rejet au milieu le {l.libelle}</label>
-                                  <select id={`d-${l.prelevement.id}`} name="devenir" defaultValue={l.prelevement.devenir || "À confirmer"}>
-                                    {DEVENIRS.map((d) => <option key={d} value={d}>{libelleDevenir(d)}</option>)}
-                                  </select>
-                                  <button type="submit" className="bouton-secondaire">OK</button>
-                                </form>
-                              ) : (
-                                libelleDevenir(l.prelevement.devenir)
-                              )}
-                            </td>
-                            <td>{l.prelevement.debitM3h === null ? "—" : `${nombre(l.prelevement.debitM3h)} m³/h`}</td>
-                            <td>{l.prelevement.numeroRapport || "—"}</td>
-                            {r.colonnes.map((p) => {
-                              const c = l.cellules.get(p.id);
-                              if (!c) return <td key={p.id}>—</td>;
-                              const reperes = reperesCellule(c);
-                              const depasse = c.etat === "non_conforme";
-                              return (
-                                <td key={p.id} className={depasse ? "depasse" : undefined}>
-                                  {depasse && <Voyant etat="non_conforme" />} {valeurCellule(c.mesure, estMetal(p), nombre)}
-                                  {reperes && <span className="reperes"> {reperes}</span>}
-                                </td>
-                              );
-                            })}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <TableauEauxTraitees r={r} colonnes={r.colonnesTracees} titreId="t-tous" editable={(d) => peutChangerDevenir(d, peutSaisir, peutCorriger)} />
                   <p className="explication">
-                    Métaux en µg/L. <span className="depasse">Orange gras avec carré</span> : au-dessus du seuil « {referentiel} », pour une eau rejetée au milieu ou dont le devenir est à confirmer. Eaux recirculées : pas de rejet, donc pas de conformité jugée ; ces analyses servent à vérifier l&apos;efficacité du traitement.
+                    Métaux en µg/L. <span className="depasse-vle">Valeur en rouge gras</span> : au-dessus du seuil « {referentiel} », pour une eau rejetée au milieu ou dont le devenir est à confirmer. Eaux recirculées : pas de rejet, donc pas de conformité jugée ; ces analyses servent à vérifier l&apos;efficacité du traitement.
                     « &lt; » : inférieur à la limite de quantification (valeur = LQ, jamais 0). ▲ : accréditation retirée par le laboratoire.
                     # : délai de mise en analyse dépassé. ⚠ : limite de quantification supérieure au seuil, résultat non interprétable.
                     « Rejet au milieu » : renseigné par SOLREM, corrigeable par l&apos;administratrice ; il conditionne le calcul du flux rejeté (eaux recirculées : pas de flux).

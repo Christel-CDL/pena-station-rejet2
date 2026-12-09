@@ -126,7 +126,16 @@ button.bouton { border: 0; cursor: pointer; }
 .filtre > span { min-width: 4.5rem; font-size: 0.9rem; color: #3f4540; }
 .filtres .pastille { color: var(--texte); border-color: #9aa39d; background: #fff; font-size: 0.9rem; }
 .filtres .pastille[aria-current="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
-.grille-courbes { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.grille-courbes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+@media (max-width: 760px) { .grille-courbes { grid-template-columns: minmax(0, 1fr); } }
+.carte-note-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.carte-note-ligne .carte-note { margin: 0; }
+.grille-courbes .choix-autre-ligne { margin: 0 0 6px; }
+.grille-courbes .choix-autre-ligne select { min-width: 0; flex: 1 1 160px; }
+/* Dépassement dans les tableaux de résultats : la valeur en rouge gras suffit (contraste 6,5:1). */
+.depasse-vle { color: #B91C1C; font-weight: 700; }
+.bloc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.fenetre-formulaire.fenetre-large { width: min(1100px, 96vw); }
 .grille-courbes .carte { margin-bottom: 0; }
 .carte-note { font-size: 0.85rem; color: #3f4540; margin: 0 0 6px; }
 .bloc { background: #fff; border: 1px solid #d5d8d2; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
