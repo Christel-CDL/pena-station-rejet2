@@ -17,6 +17,9 @@ describe("matrice des rôles (PASSATION § 3)", () => {
   it("pilotage (PENA) : Contrat, exports, rapports, saisie pour son personnel et journal ; pas de correction ni de comptes", () => {
     expect(can("pilotage", "consulter_contrat")).toBe(true);
     expect(can("pilotage", "exporter")).toBe(true);
+    expect(can("pilotage", "exporter_bilan")).toBe(false);
+    expect(can("prestataire", "exporter_bilan")).toBe(false);
+    expect(can("admin", "exporter_bilan")).toBe(true);
     expect(can("pilotage", "deposer_rapport")).toBe(true);
     expect(can("pilotage", "planifier_passage")).toBe(true);
     expect(can("pilotage", "saisir_passage")).toBe(true);

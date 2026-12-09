@@ -8,6 +8,7 @@ export const PERMISSIONS = [
   "consulter_suivis",
   "consulter_contrat",
   "exporter",
+  "exporter_bilan", // bilan mensuel d'autosurveillance pour l'inspection : administratrice seule (décision du 09/12/2026)
   "saisir_passage",
   "planifier_passage",
   "deposer_rapport",

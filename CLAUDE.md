@@ -27,6 +27,7 @@ Pile alignée sur `pena-suivi-app` (décision du 08/12/2026) : Next.js 16 (App R
 - Conforme : point vert #1F8A4C (avec `aria-label`). Non conforme : carré orange #C2410C. Pas de « × n » de dépassement.
 - Tableaux de résultats (écran Résultats) : un dépassement s'affiche par la valeur elle-même en rouge gras #B91C1C (texte « au-dessus du seuil » pour les lecteurs d'écran), sans carré (décision du 09/12/2026).
 - Écran Résultats : courbes permanentes pH, conductivité | DCO, MES | métaux totaux, cuivre | zinc, plomb | nickel, cadmium, puis la seconde somme des métaux totaux (Mn+Fe+Co+Ni+Cu+Zn+Ag+Pb) et un paramètre de l'arrêté au choix ; explications longues en fenêtre (pop-up) ; tableau limité aux paramètres tracés, tableau complet en fenêtre. Les campagnes LPL de 2026 en sortie du décanteur lamellaire sont affichées comme référence « avant finition » (libellé « déc. »), jamais comme rejet après l'unité.
+- Bilan mensuel pour l'inspection (`/bilan`, administratrice seule) : prélèvements validés seulement, référentiel applicable au mois, règles sourcées et commentaires validés séparés ; PDF produit par l'impression du navigateur.
 - Formater les nombres côté app (Airtable renvoie des précisions d'affichage erronées).
 - Écrans en français, accessibles (contraste 4.5:1, cibles 44 px), saisie terrain pensée pour le téléphone.
 
