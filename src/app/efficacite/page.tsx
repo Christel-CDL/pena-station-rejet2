@@ -10,7 +10,7 @@ import { estMetal, uniteColonne } from "@/lib/resultats";
 import { dateCourte, nombre } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
 import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
-import { BarresAbattement, HalteresEntreeSortie, ROUGE, couleurSerie, type Repere } from "@/components/GraphiquesEfficacite";
+import { BarresHorizontales, HalteresEntreeSortie, ROUGE, couleurSerie, type Repere } from "@/components/GraphiquesEfficacite";
 
 /** Référence « avant finition » (décanteur seul) : gris, comme les points « avant finition » de l'écran Résultats. */
 const GRIS_REFERENCE = "#5f6b66";
@@ -96,16 +96,22 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
     ...unite.map((x) => `${x.libelle}${x.sortie.debitM3h !== null ? ` · ${nombre(x.sortie.debitM3h)} m³/h` : ""}`),
   ];
   const couleurs = [...e.reference.map(() => GRIS_REFERENCE), ...unite.map((_, i) => couleurSerie(i, unite.length))];
+  // Barres : paramètres avec au moins un abattement après l'unité de finition (la comparaison porte sur
+  // l'unité) ; ceux analysés seulement en référence « décanteur seul » sont lus dans le tableau de référence.
+  const aBarre = (p: (typeof e.parametres)[number], liste: typeof apres) => liste.some((x) => x.mesures.get(p.id)?.abattement);
   const groupes = e.parametres
+    .filter((p) => aBarre(p, unite))
     .map((p) => ({
       libelle: p.symbole || p.nom,
       barres: apres.map((x, i) => {
         const a = x.mesures.get(p.id)?.abattement ?? null;
         return { serie: series[i], pourcent: a ? a.pourcent : null, texte: texteAbattement(a) };
       }),
-    }))
-    .filter((g) => g.barres.some((b) => b.pourcent !== null));
-
+    }));
+  const referenceSeule = e.parametres.filter((p) => !aBarre(p, unite) && aBarre(p, e.reference));
+  // Tableaux : seulement les paramètres ayant au moins un abattement dans le tableau.
+  const colonnesPaliers = e.parametres.filter((p) => aBarre(p, e.paliers.flatMap((pa) => pa.paires)));
+  const lignesReference = e.parametres.filter((p) => aBarre(p, apres));
   const cuivre = e.parametres.find((p) => p.nom === "Cuivre") ?? e.parametres[0];
   const choisi = e.parametres.find((p) => p.id === param("param")) ?? cuivre;
   const es = choisi ? graphiqueEntreeSortie(e, choisi.id) : null;
@@ -142,17 +148,22 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
                 <h2 id="g-barres">Abattement par paramètre (%)</h2>
                 <p className="carte-note">
                   {e.reference.length > 0 && "En gris : référence avant finition, décanteur lamellaire seul (campagne LPL). En bleu : décanteur + unité de finition, après la mise en route. "}
-                  Un abattement négatif (sortie plus chargée que l&apos;entrée) est tracé à 0 et écrit sous le paramètre.
+                  Un abattement négatif (sortie plus chargée que l&apos;entrée) est tracé à 0 et écrit au bout de la ligne.
                 </p>
                 {groupes.length === 0 ? (
                   <p className="vide">Pas encore de prélèvement après la mise en route.</p>
                 ) : (
-                  <BarresAbattement
+                  <BarresHorizontales
                     groupes={groupes}
                     series={series}
                     couleurs={couleurs}
                     description={`Abattement par paramètre pour les prélèvements ${series.join(", ")}`}
                   />
+                )}
+                {referenceSeule.length > 0 && (
+                  <p className="carte-note">
+                    Analysés seulement en référence (décanteur seul), voir le tableau de référence : {referenceSeule.map((p) => p.symbole || p.nom).join(", ")}.
+                  </p>
                 )}
               </section>
 
@@ -187,7 +198,7 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
                     <tr>
                       <th scope="col">Palier</th>
                       <th scope="col">Prélèvements</th>
-                      {e.parametres.map((p) => <th key={p.id} scope="col">{p.symbole || p.nom}</th>)}
+                      {colonnesPaliers.map((p) => <th key={p.id} scope="col">{p.symbole || p.nom}</th>)}
                       <th scope="col">Contexte</th>
                     </tr>
                   </thead>
@@ -196,7 +207,7 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
                       <tr key={String(pa.debitM3h)}>
                         <th scope="row">{pa.debitM3h === null ? "Débit non renseigné" : `${nombre(pa.debitM3h)} m³/h`}</th>
                         <td>{pa.paires.map((x) => x.libelle).join(" · ")}</td>
-                        {e.parametres.map((p) => (
+                        {colonnesPaliers.map((p) => (
                           <td key={p.id}>{pa.paires.map((x) => texteAbattement(x.mesures.get(p.id)?.abattement)).join(" · ")}</td>
                         ))}
                         <td className="contexte">
@@ -241,17 +252,17 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
                     <table className="conformite resultats">
                       <thead>
                         <tr>
-                          <th scope="col">Prélèvement</th>
-                          <th scope="col">Traitement</th>
-                          {e.parametres.map((p) => <th key={p.id} scope="col">{p.symbole || p.nom}</th>)}
+                          <th scope="col">Paramètre</th>
+                          {e.reference.map((x) => <th key={x.sortie.id} scope="col" className="colonne-avant-finition">{x.libelle} · décanteur seul ({x.sortie.laboratoire || "LPL"})</th>)}
+                          {unite.map((x) => <th key={x.sortie.id} scope="col">{x.libelle} · décanteur + finition{x.sortie.debitM3h !== null ? `, ${nombre(x.sortie.debitM3h)} m³/h` : ""}</th>)}
                         </tr>
                       </thead>
                       <tbody>
-                        {[...e.reference.map((x) => ({ x, ref: true })), ...unite.map((x) => ({ x, ref: false }))].map(({ x, ref }) => (
-                          <tr key={x.sortie.id} className={ref ? "ligne-avant-finition" : undefined}>
-                            <th scope="row">{x.libelle}</th>
-                            <td>{ref ? `Décanteur seul (${x.sortie.laboratoire || "LPL"})` : `Décanteur + finition${x.sortie.debitM3h !== null ? `, ${nombre(x.sortie.debitM3h)} m³/h` : ""}`}</td>
-                            {e.parametres.map((p) => <td key={p.id}>{texteAbattement(x.mesures.get(p.id)?.abattement)}</td>)}
+                        {lignesReference.map((p) => (
+                          <tr key={p.id}>
+                            <th scope="row">{p.symbole || p.nom}</th>
+                            {e.reference.map((x) => <td key={x.sortie.id} className="colonne-avant-finition">{texteAbattement(x.mesures.get(p.id)?.abattement)}</td>)}
+                            {unite.map((x) => <td key={x.sortie.id}>{texteAbattement(x.mesures.get(p.id)?.abattement)}</td>)}
                           </tr>
                         ))}
                       </tbody>
@@ -259,8 +270,8 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
                   </div>
                 )}
                 <p className="carte-note">
-                  Abattement entre l&apos;entrée du décanteur lamellaire (point d&apos;eaux brutes de SOLREM) et, sur fond beige, la sortie du décanteur
-                  (autosurveillance LPL 2026, bilan 24 h) ou, sur fond blanc, la sortie de l&apos;unité de finition (prélèvements après la mise en route).
+                  Abattement entre l&apos;entrée du décanteur lamellaire (point d&apos;eaux brutes de SOLREM) et, colonnes sur fond beige, la sortie du décanteur
+                  (autosurveillance LPL 2026, bilan 24 h) ou, colonnes sur fond blanc, la sortie de l&apos;unité de finition (prélèvements après la mise en route).
                   Les campagnes et les prélèvements ne sont pas simultanés : la comparaison est indicative.
                   {e.referenceSansEntree.length > 0 && ` Campagnes en sortie du décanteur sans analyse de l'entrée, donc sans abattement (concentrations dans l'écran Résultats) : ${e.referenceSansEntree.join(", ")}.`}
                 </p>

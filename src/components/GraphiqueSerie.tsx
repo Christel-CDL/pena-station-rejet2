@@ -24,8 +24,10 @@ const LARGEUR_LIBELLE = 62; // en dessous, les dates sont inclinées pour ne pas
 /**
  * Série temporelle en SVG, rendue côté serveur (aucun script). Les valeurs < LQ sont tracées
  * à la LQ avec un marqueur creux ; un tableau des valeurs accompagne le graphique.
- * Les points « avant finition » (sortie du décanteur) forment un groupe séparé : carrés gris,
- * trait distinct, intervalle et légende sous l'axe, pour ne pas les confondre avec le rejet après l'unité.
+ * Toutes les courbes d'un écran partagent les mêmes abscisses (un emplacement par prélèvement, dans l'ordre
+ * des dates, décision du 09/12/2026) ; un paramètre non analysé un jour donné n'y a aucun point, et le trait
+ * s'interrompt plutôt que de suggérer une valeur. Les points « avant finition » (sortie du décanteur) sont des
+ * carrés gris, les points après l'unité de finition des ronds verts, sans regroupement ni séparation.
  */
 export function GraphiqueSerie({
   titre,
@@ -44,13 +46,11 @@ export function GraphiqueSerie({
 }) {
   if (points.length === 0) return <p className="vide">Aucune mesure à tracer.</p>;
   const largeur = L - G - D;
-  const avant = points.filter((p) => p.avantFinition).length;
-  const deuxGroupes = avant > 0 && avant < points.length;
-  // Emplacements : un intervalle vide sépare les deux groupes.
-  const place = (i: number) => (deuxGroupes && !points[i].avantFinition ? i + 1 : i);
-  const emplacements = points.length + (deuxGroupes ? 1 : 0);
+  const avant = points.filter((p) => p.avantFinition && p.valeur !== null).length;
+  const apres = points.filter((p) => !p.avantFinition && p.valeur !== null).length;
+  const emplacements = points.length;
   const pas = emplacements > 1 ? largeur / (emplacements - 1) : 0;
-  const x = (i: number) => G + (emplacements > 1 ? place(i) * pas : largeur / 2);
+  const x = (i: number) => G + (emplacements > 1 ? i * pas : largeur / 2);
   const incline = emplacements > 1 && pas < LARGEUR_LIBELLE;
   const texte = (p: PointGraphique) => (incline && p.sousLibelle ? `${p.libelle} (${p.sousLibelle})` : p.libelle);
   const basAxe = HAUT + HAUTEUR;
@@ -70,14 +70,17 @@ export function GraphiqueSerie({
   });
   const demi = emplacements > 1 ? pas / 2 : largeur / 2;
 
-  const trace = (filtre: (p: PointGraphique) => boolean) =>
-    points
-      .map((p, i) => (p.valeur === null || !filtre(p) ? null : `${x(i)},${y(p.valeur)}`))
-      .filter(Boolean)
-      .join(" ");
-  const iDernierAvant = points.findLastIndex((p) => p.avantFinition);
-  const xSeparation = deuxGroupes ? G + (place(iDernierAvant) + 1) * pas : null;
-  const centre = (debut: number, fin: number) => (x(debut) + x(fin)) / 2;
+  // Tronçons : points consécutifs mesurés et de même nature ; une absence de mesure interrompt le trait.
+  const troncons: { avantFinition: boolean; coords: string[] }[] = [];
+  points.forEach((p, i) => {
+    if (p.valeur === null) return;
+    const dernier = troncons.at(-1);
+    const precedent = points[i - 1];
+    const suite = dernier && precedent && precedent.valeur !== null && !!precedent.avantFinition === !!p.avantFinition;
+    const coord = `${x(i)},${y(p.valeur)}`;
+    if (suite) dernier.coords.push(coord);
+    else troncons.push({ avantFinition: !!p.avantFinition, coords: [coord] });
+  });
 
   return (
     <figure className="graphique">
@@ -100,7 +103,6 @@ export function GraphiqueSerie({
             <text x={G - 6} y={y(g) + 4} textAnchor="end" fontSize="11" fill="#3f4540">{nombre(g)}</text>
           </g>
         ))}
-        {xSeparation !== null && <line x1={xSeparation} x2={xSeparation} y1={HAUT} y2={basAxe} stroke="#8a918c" strokeDasharray="3 3" />}
         {lignes.filter((l) => l.valeur <= yMax).map((l) => (
           <g key={l.libelle}>
             {/* Seuils en rouge (demande de Christel, 08/12/2026) pour les distinguer de la courbe. */}
@@ -108,8 +110,9 @@ export function GraphiqueSerie({
             <text x={L - D - 4} y={y(l.valeur) - 5} textAnchor="end" fontSize="11" fontWeight="600" fill={ROUGE_SEUIL}>{l.libelle}</text>
           </g>
         ))}
-        {avant > 0 && <polyline points={trace((p) => !!p.avantFinition)} fill="none" stroke={GRIS} strokeWidth="2" strokeDasharray="5 3" />}
-        <polyline points={trace((p) => !p.avantFinition)} fill="none" stroke={VERT} strokeWidth="2" />
+        {troncons.filter((t) => t.coords.length > 1).map((t, i) => (
+          <polyline key={`t${i}`} points={t.coords.join(" ")} fill="none" stroke={t.avantFinition ? GRIS : VERT} strokeWidth="2" strokeDasharray={t.avantFinition ? "5 3" : undefined} />
+        ))}
         {points.map((p, i) => {
           if (p.valeur === null) return null;
           const cx = x(i);
@@ -132,12 +135,8 @@ export function GraphiqueSerie({
         )}
         {avant > 0 && (
           <g fontSize="11" fontWeight="600">
-            <text x={deuxGroupes ? centre(0, iDernierAvant) : G + largeur / 2} y={yLegende} textAnchor="middle" fill={GRIS}>
-              ■ Avant finition (sortie décanteur)
-            </text>
-            {deuxGroupes && (
-              <text x={centre(iDernierAvant + 1, points.length - 1)} y={yLegende} textAnchor="middle" fill={VERT}>● Après l&apos;unité de finition</text>
-            )}
+            <text x={G} y={yLegende} fill={GRIS}>■ Avant finition (sortie décanteur)</text>
+            {apres > 0 && <text x={G + 230} y={yLegende} fill={VERT}>● Après l&apos;unité de finition</text>}
           </g>
         )}
       </svg>
@@ -146,10 +145,10 @@ export function GraphiqueSerie({
         <table className="tableau-compact">
           <thead><tr><th scope="col">Prélèvement</th><th scope="col">Valeur</th><th scope="col">Devenir</th></tr></thead>
           <tbody>
-            {points.map((p, i) => (
+            {points.filter((p) => p.valeur !== null).map((p, i) => (
               <tr key={i}>
                 <td>{p.libelle}{p.sousLibelle ? ` (${p.sousLibelle})` : ""}{p.avantFinition ? " — sortie décanteur, avant finition" : ""}</td>
-                <td>{p.valeur === null ? "—" : `${p.inferieurLQ ? "< " : ""}${nombre(p.valeur)}`}</td>
+                <td>{`${p.inferieurLQ ? "< " : ""}${nombre(p.valeur as number)}`}</td>
                 <td>{p.avantFinition ? "Rejet (avant l'unité)" : p.recircule ? "Recirculé" : "Rejet ou à confirmer"}</td>
               </tr>
             ))}

@@ -275,6 +275,7 @@ td.etat-equipement { white-space: normal; min-width: 150px; }
 }
 /* Résultats : sortie du décanteur, référence « avant finition » (décision du 09/12/2026). */
 tr.ligne-avant-finition th, tr.ligne-avant-finition td { background: #f3f1ea; }
+.colonne-avant-finition { background: #f3f1ea; }
 
 /* Téléphone (vérification globale du 09/12/2026) : formulaires sur une colonne, champs sans largeur minimale
    intrinsèque, tableau de valeurs des graphiques défilant dans sa carte. */

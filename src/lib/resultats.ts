@@ -37,7 +37,9 @@ export type LigneResultat = {
 export type Serie = {
   parametre: Parametre;
   seuil: Seuil | null;
-  points: { libelle: string; mesure: Mesure; recircule: boolean; avantFinition: boolean; manquants?: string[] }[];
+  // Un point par prélèvement de la période, dans l'ordre des dates : les mêmes abscisses pour toutes les
+  // courbes (décision du 09/12/2026). mesure = null : paramètre non analysé ce jour-là, rien n'est tracé.
+  points: { libelle: string; mesure: Mesure | null; recircule: boolean; avantFinition: boolean; manquants?: string[] }[];
 };
 
 export type Resultats = {
@@ -132,11 +134,9 @@ export function construireResultats(
   const courbe = (p: Parametre): Serie => ({
       parametre: p,
       seuil: seuilDe(p.id),
-      points: lignes.flatMap((l) => {
+      points: lignes.map((l) => {
         const c = l.cellules.get(p.id);
-        return c
-          ? [{ libelle: l.libelle, mesure: c.mesure, recircule: l.prelevement.devenir === "Recirculé vers le bassin", avantFinition: l.avantFinition, manquants: c.manquants }]
-          : [];
+        return { libelle: l.libelle, mesure: c?.mesure ?? null, recircule: l.prelevement.devenir === "Recirculé vers le bassin", avantFinition: l.avantFinition, manquants: c?.manquants };
       }),
     });
   const somme = (parametre: Parametre): Serie => ({ ...courbe(parametre), seuil: seuilSomme });
@@ -147,7 +147,7 @@ export function construireResultats(
     ...metaux.map(courbe),
     somme(PARAMETRE_METAUX_TOTAUX_2),
     ...(autre ? [courbe(autre)] : []),
-  ].filter((s) => s.points.length > 0);
+  ].filter((s) => s.points.some((pt) => pt.mesure !== null));
   const colonnesTracees = series.map((s) => s.parametre);
 
   const relevesRetenus = releves
