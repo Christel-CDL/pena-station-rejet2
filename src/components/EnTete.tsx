@@ -38,6 +38,7 @@ export function EnTete({
     ...ONGLETS,
     ...(can(utilisateur.role, "saisir_passage") ? [{ libelle: "Saisie terrain", href: "/saisie" }] : []),
     ...(can(utilisateur.role, "corriger_saisie") ? [{ libelle: "Corrections", href: "/corrections" }] : []),
+    ...(can(utilisateur.role, "gerer_comptes") ? [{ libelle: "Comptes", href: "/comptes" }] : []),
   ];
   const lien = (r: Referentiel) => `?${new URLSearchParams({ ...parametresUrl, ref: cleDuReferentiel(r) })}`;
   return (

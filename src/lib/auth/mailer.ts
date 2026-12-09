@@ -36,3 +36,22 @@ export async function sendMagicLinkEmail(to: string, loginUrl: string): Promise<
   });
   return { accepte: info.accepted.length, refuse: info.rejected.length };
 }
+
+/** Invitation d'un nouveau compte : lien vers la page de connexion (pas de jeton : il expirerait en 15 minutes). */
+export async function sendInvitationEmail(to: string, loginPageUrl: string): Promise<{ accepte: number; refuse: number }> {
+  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
+  const info = await getTransport().sendMail({
+    from,
+    to,
+    subject: "Accès à l'application Station du rejet 2",
+    text: `Bonjour,\n\nUn accès à l'application Station du rejet 2 (PENA Métaux, Mérignac) vient de vous être ouvert.\n\nPour vous connecter, ouvrez la page suivante et saisissez cette adresse e-mail : vous recevrez un lien de connexion, sans mot de passe.\n${loginPageUrl}\n\nSi vous ne vous attendiez pas à ce message, ignorez-le.`,
+    html: `
+      <p>Bonjour,</p>
+      <p>Un accès à l'application Station du rejet 2 (PENA Métaux, Mérignac) vient de vous être ouvert.</p>
+      <p>Pour vous connecter, ouvrez la page suivante et saisissez cette adresse e-mail : vous recevrez un lien de connexion, sans mot de passe.</p>
+      <p><a href="${echapperHtml(loginPageUrl)}">${echapperHtml(loginPageUrl)}</a></p>
+      <p style="color:#666;font-size:13px">Si vous ne vous attendiez pas à ce message, ignorez-le.</p>
+    `,
+  });
+  return { accepte: info.accepted.length, refuse: info.rejected.length };
+}
