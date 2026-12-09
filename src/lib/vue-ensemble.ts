@@ -20,6 +20,8 @@ import {
 } from "@/lib/conformite/regles";
 
 export const POINTS_SORTIE = ["Sortie résine (eaux traitées)", "Regard du rejet"];
+/** Rejet 2 après le décanteur lamellaire, avant l'unité de finition (autosurveillance LPL de 2026). */
+export const POINT_SORTIE_DECANTEUR = "Sortie décanteur (avant unité de finition)";
 export const POINTS_ENTREE = ["Bassin (eaux brutes)", "Entrée unité"];
 
 // Ordre d'affichage (décisions du 09/12/2026) : d'abord les paramètres qui seront mesurés en continu
