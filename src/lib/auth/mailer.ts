@@ -80,13 +80,13 @@ export async function sendAccesFermeEmail(to: string, loginPageUrl: string): Pro
  * Alerte d'exploitation aux comptes administratrice et pilotage. Destinataires en copie cachée :
  * aucune adresse n'est montrée aux autres destinataires.
  */
-export async function sendAlerteEmail(destinataires: string[], sujet: string, texte: string): Promise<{ accepte: number; refuse: number }> {
+export async function sendAlerteEmail(destinataires: string[], sujet: string, texte: string, prefixe = "Alerte"): Promise<{ accepte: number; refuse: number }> {
   const from = process.env.SMTP_FROM || process.env.SMTP_USER;
   const info = await getTransport().sendMail({
     from,
     to: from,
     bcc: destinataires,
-    subject: `[Alerte] ${sujet} — ${TITRE_APP}`,
+    subject: `[${prefixe}] ${sujet} — ${TITRE_APP}`,
     text: `Bonjour,\n\n${texte}\n\nMessage automatique de l'application ${TITRE_APP} (${SOUS_TITRE_APP}).`,
     html: `
       <p>Bonjour,</p>

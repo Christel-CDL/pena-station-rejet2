@@ -196,3 +196,65 @@ export const PARAMETRES_BASSIN_FIELDS = {
   MODIFIE_PAR: "fldYNy5v98CEEdOg2",
   HISTORIQUE: "fldRKpSsuJMlnnQlI",
 } as const;
+
+// Tables du contrat SOLREM (onglet Contrat, décisions du 09/12/2026 ; docs/airtable-schema.md).
+export const TABLES_CONTRAT = {
+  POSTES: "tblRMY3WmsnwBC1L8",
+  SITUATIONS: "tblyofkdgSgfCdJS0",
+  ENGAGEMENTS: "tblRV34BBtu5Zkacc",
+  PLANNING: "tblR0O9IHtyY8GrqL",
+} as const;
+
+export const POSTES_FIELDS = {
+  POSTE: "fldYm95ADV4qruYRM",
+  LIBELLE: "fldIAZ3pR1z3ZqCwT",
+  CHAPITRE: "fldO2H3tvUG7wt5Xc",
+  UNITE: "fldxJ9T65tgPQD7hf",
+  QUANTITE: "fldDXJCNiBKLkOs4T",
+  PRIX_UNITAIRE: "fldRllKIAhDZPZnld",
+  MONTANT: "fldsCcl17AY0bKbiT",
+  POUR_MEMOIRE: "fldcFqXvCsp7pHjcy",
+  CUMUL_FACTURE: "fldgmYhHIonFzpm3w",
+} as const;
+
+export const SITUATIONS_FIELDS = {
+  NOM: "fldZo78I421qnCChN",
+  DATE: "fldl4eS87WoFppSue",
+  MONTANT_HT: "fldzn4NlvZwT08wpS",
+  TVA: "fldOYCRnnuQsH1dFN",
+  MONTANT_TTC: "fld7G2LDr4c1aVTHE",
+  BON_A_PAYER: "fldwqEuQRwDVcGbtW", // décision finale du pilotage PENA
+  OBSERVATIONS_CDL: "flds8wEf0cGI39dV8", // commentaire de l'avis de l'administratrice
+  SOURCE: "fld8GA75JQjKotZMG",
+  TOTAL_LIGNES: "fldkkeQjSgUzu3fvC",
+  PDF: "fld3ylFsF2Qh0obYL",
+  DEPOSEE_PAR: "fldAtIwt7KhOHYdnI",
+  DEPOSEE_LE: "fldjkkL2WDaY02D4G",
+  AVIS_CDL: "fldMQVrflF0jnsQfQ",
+  AVIS_LE: "fldlFoJ9W90BkBMGh",
+  DECIDE_PAR: "fldedEo0eP9KtLxsg",
+  DECISION_LE: "fld1KF81PbeBpvPk5",
+  MOTIF_DECISION: "fldVhn1L5upl8XTjw",
+  HISTORIQUE: "fld9bYzaMo4c4PskK",
+} as const;
+
+export const ENGAGEMENTS_FIELDS = {
+  NOM: "fldy9DD88mEDlKPdI",
+  TYPE: "fldQjBM2kJi6nQN49",
+  PREVU: "fldTRPnEiDgUkQoSi",
+  REALISE: "fldp4MDPfLSsFFPI7",
+  STATUT: "fldK9sbqJWXMrjRia",
+  DATE_CONSTAT: "fld2ugIFMfFsjPl8v",
+} as const;
+
+export const PLANNING_FIELDS = {
+  JALON: "fldDuVfRO7TeAjG6Y",
+  DEBUT_PREVU: "fldqsjkShmvp8x2R1",
+  FIN_PREVUE: "fldB5ZnuOYlDKbDq2",
+  DEBUT_RECALE: "fldS7pqYzh9Yyybre",
+  FIN_RECALEE: "fldBMBsr39WAvANct",
+  DEBUT_REEL: "fldCOBqvefMMBlTuI",
+  FIN_REELLE: "fldkwLDdzbCzF2TwQ",
+  CAUSE: "fldGToZVYXoliKgxW",
+  STATUT: "fldeu72A8hR08k1O4",
+} as const;

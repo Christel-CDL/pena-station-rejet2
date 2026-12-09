@@ -307,3 +307,12 @@ figure.graphique details { overflow-x: auto; }
   .bilan .voyant, .bilan svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 th.non-analyse { color: #5f6b66; font-weight: 500; }
+
+/* Onglet Contrat */
+.contrat-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; margin-top: 8px; }
+.contrat-chiffre { border: 1px solid #d5d8d2; border-radius: 6px; padding: 10px 12px; }
+.contrat-libelle { margin: 0; font-size: 0.85rem; color: #4a504c; }
+.contrat-valeur { margin: 4px 0; font-size: 1.2rem; font-weight: 700; }
+.carte-titre-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.carte-titre-actions h2 { margin: 0; }
+.contrat-actions { display: flex; flex-wrap: wrap; gap: 6px; }
