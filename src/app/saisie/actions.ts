@@ -11,8 +11,8 @@ import { proposerAuSuivi } from "@/lib/airtable/suivi";
 import { aRemonterAuSuivi, evenementsDeSaisie } from "@/lib/journal-auto";
 import { lireParametresBassin } from "@/lib/airtable/parametres-bassin";
 import { valeursBassin } from "@/lib/parametres-bassin";
-import { alertesSaisie, destinatairesAlertes, evenementVidange, texteAlerte, type Alerte } from "@/lib/alertes";
-import { sendAlerteEmail } from "@/lib/auth/mailer";
+import { alertesSaisie, evenementVidange, type Alerte } from "@/lib/alertes";
+import { prevenirParEmail } from "@/lib/envoi-alertes";
 import { intervenantsPossibles, maintenantParis } from "@/lib/passages-regles";
 import {
   CLES_MESURES,
@@ -74,23 +74,6 @@ async function lireSeuils(): Promise<{ seuilBouesCm: number | null; seuilHcSepar
   }
 }
 
-/** E-mail aux comptes administratrice et pilotage actifs ; aucune adresse dans les journaux, seulement des nombres. */
-async function prevenir(alertes: Alerte[], utilisateurs: Utilisateur[]): Promise<string | null> {
-  if (alertes.length === 0) return null;
-  const destinataires = destinatairesAlertes(utilisateurs);
-  if (destinataires.length === 0) return "Aucun compte administratrice ou pilotage actif à prévenir : signalez l'alerte par téléphone.";
-  const base = (process.env.APP_URL ?? "").replace(/\/$/, "");
-  const { sujet, texte } = texteAlerte(alertes, `${base}/exploitation`);
-  try {
-    const r = await sendAlerteEmail(destinataires, sujet, texte);
-    console.info(`[alerte] e-mail envoyé (${r.accepte} accepté(s), ${r.refuse} refusé(s))`);
-    return "L'administratrice et le pilotage ont été prévenus par e-mail.";
-  } catch (e) {
-    console.error("[alerte] e-mail non envoyé :", e instanceof Error ? e.name : "erreur inconnue");
-    return "L'alerte n'a pas pu être envoyée par e-mail : prévenez l'administratrice.";
-  }
-}
-
 /** Enregistrer une saisie terrain. Droits revérifiés ici, jamais seulement masqués dans l'interface. */
 export async function enregistrerPassage(_prec: EtatSaisie, formData: FormData): Promise<EtatSaisie> {
   const utilisateur = await getCurrentUser();
@@ -129,7 +112,7 @@ export async function enregistrerPassage(_prec: EtatSaisie, formData: FormData):
   const seuils = await lireSeuils();
   const aPrevenir = alertesSaisie(saisie, seuils);
   const journal = await journaliser(saisie, precedent, organismeDepuis((intervenant ?? utilisateur).organisation), aPrevenir);
-  const envoi = await prevenir(aPrevenir, utilisateurs);
+  const envoi = await prevenirParEmail(aPrevenir, utilisateurs, "/exploitation");
   if (envoi) journal.push(envoi);
   if (!seuils.lus && (saisie.mesures.bouesDecanteur !== undefined || saisie.mesures.hcSeparateur !== undefined)) {
     journal.push("Seuils de vidange illisibles : le niveau du décanteur n'a pas pu être contrôlé. Prévenez l'administratrice.");

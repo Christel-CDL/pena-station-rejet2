@@ -93,12 +93,38 @@ export function trierParDate(ps: Prelevement[]): Prelevement[] {
   return [...ps].sort((a, b) => a.date.localeCompare(b.date) || a.numeroRapport.localeCompare(b.numeroRapport) || a.nom.localeCompare(b.nom));
 }
 
+/**
+ * Résultats d'un prélèvement comparés au référentiel : concentration ET flux (AP du 23/01/2023, art. 4.3.9.1),
+ * flux = concentration × volume du jour ; eaux recirculées : pas de flux rejeté. Triés dans l'ordre d'affichage.
+ */
+export function lignesAnalyse(d: DonneesMesures, p: Prelevement, referentiel: Referentiel): Ligne[] {
+  const parametres = new Map(d.parametres.map((x) => [x.id, x]));
+  const recircule = p.devenir === "Recirculé vers le bassin";
+  const volume = volumeDuJour(p.volume24h, p.debitM3h);
+  const lignes: Ligne[] = [];
+  for (const r of d.resultats.filter((x) => x.prelevementId === p.id)) {
+    const parametre = parametres.get(r.parametreId);
+    if (!parametre) continue;
+    const seuil = d.seuils.find((s) => s.parametreId === parametre.id && s.referentiel === referentiel)?.seuil ?? null;
+    const flux = fluxDuJour(r.mesure, volume, recircule);
+    lignes.push({
+      parametre,
+      mesure: r.mesure,
+      reserves: reserves(r.mesure.valeurRapportee),
+      seuil,
+      etatConcentration: conformiteSelonRejet(conformiteConcentration(r.mesure, seuil), recircule),
+      flux: seuil?.fluxMax != null || flux?.type === "pas_de_rejet" ? flux : null,
+      etatFlux: conformiteFlux(flux, seuil),
+    });
+  }
+  return lignes.sort((a, b) => rang(a.parametre.nom) - rang(b.parametre.nom) || a.parametre.nom.localeCompare(b.parametre.nom));
+}
+
 export function construireVueEnsemble(
   d: DonneesMesures,
   referentiel: Referentiel,
   inclureNonValides: boolean,
 ): VueEnsemble {
-  const parametres = new Map(d.parametres.map((p) => [p.id, p]));
   const seuilDe = (parametreId: string, ref: Referentiel) =>
     d.seuils.find((s) => s.parametreId === parametreId && s.referentiel === ref)?.seuil ?? null;
   const resultatsDe = (prelevementId: string) => d.resultats.filter((r) => r.prelevementId === prelevementId);
@@ -111,25 +137,7 @@ export function construireVueEnsemble(
   const recircule = analyse?.devenir === "Recirculé vers le bassin";
   const volume = analyse ? volumeDuJour(analyse.volume24h, analyse.debitM3h) : null;
 
-  const lignes: Ligne[] = [];
-  if (analyse) {
-    for (const r of resultatsDe(analyse.id)) {
-      const parametre = parametres.get(r.parametreId);
-      if (!parametre) continue;
-      const seuil = seuilDe(parametre.id, referentiel);
-      const flux = fluxDuJour(r.mesure, volume, recircule);
-      lignes.push({
-        parametre,
-        mesure: r.mesure,
-        reserves: reserves(r.mesure.valeurRapportee),
-        seuil,
-        etatConcentration: conformiteSelonRejet(conformiteConcentration(r.mesure, seuil), recircule),
-        flux: seuil?.fluxMax != null || flux?.type === "pas_de_rejet" ? flux : null,
-        etatFlux: conformiteFlux(flux, seuil),
-      });
-    }
-    lignes.sort((a, b) => rang(a.parametre.nom) - rang(b.parametre.nom) || a.parametre.nom.localeCompare(b.parametre.nom));
-  }
+  const lignes: Ligne[] = analyse ? lignesAnalyse(d, analyse, referentiel) : [];
 
   const mesures = new Set(lignes.map((l) => l.parametre.id));
   const nonAnalyses = analyse

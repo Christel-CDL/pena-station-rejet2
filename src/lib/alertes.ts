@@ -14,7 +14,7 @@ import { PH_MAX, PH_MIN, type Saisie } from "@/lib/saisie-regles";
 /** Prestataire vidangeur actuel (décanteur lamellaire et séparateur d'hydrocarbures intégré). */
 export const PRESTATAIRE_VIDANGE = "SANEO";
 
-export type Alerte = { code: "ph" | "boues" | "separateur" | "hydrocarbures"; titre: string; detail: string };
+export type Alerte = { code: "ph" | "boues" | "separateur" | "hydrocarbures" | "vle"; titre: string; detail: string };
 
 export type SeuilsVidange = { seuilBouesCm: number | null; seuilHcSeparateurCm: number | null };
 
