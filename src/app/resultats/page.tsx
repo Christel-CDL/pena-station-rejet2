@@ -138,7 +138,7 @@ function TableauEauxTraitees({ r, colonnes, titreId, editable }: {
                   <form action={changerDevenir} className="form-ligne">
                     <input type="hidden" name="id" value={l.prelevement.id} />
                     <label className="sr" htmlFor={`d-${l.prelevement.id}`}>Rejet au milieu le {l.libelle}</label>
-                    <select id={`d-${l.prelevement.id}`} name="devenir" defaultValue={l.prelevement.devenir || "À confirmer"}>
+                    <select id={`d-${l.prelevement.id}`} name="devenir" defaultValue={l.prelevement.devenir || "Rejeté au milieu"}>
                       {DEVENIRS.map((d) => <option key={d} value={d}>{libelleDevenir(d)}</option>)}
                     </select>
                     <button type="submit" className="bouton-secondaire">OK</button>

@@ -2,12 +2,12 @@
 
 Maquette : `maquettes/Meteo.dc.html`. Route : `/meteo` (permission `consulter_suivis`). Référentiel choisi dans l'en-tête.
 
-Le calcul complet relève de la phase 3 (sonde de niveau, automate, asservissement des pompes). L'écran montre dès maintenant ce qui est connu ; un paramètre manquant est affiché « à renseigner », jamais remplacé par une valeur type. L'application propose un débit, elle ne commande pas les pompes.
+Le calcul complet relève de la phase 3 (raccordement des sondes de niveau, automate, asservissement des pompes). L'écran montre dès maintenant ce qui est connu ; un paramètre manquant est affiché « à renseigner », jamais remplacé par une valeur type. L'application propose un débit, elle ne commande pas les pompes.
 
 ## Les quatre étapes
 1. **Prévision** : J+1 à J+3 de la table MÉTÉO (pas journalier) ; total sur 72 h seulement si les trois jours sont connus.
 2. **Volume ruisselé** = pluie (mm) × surface du bassin versant (ha) × 10 × coefficient de ruissellement. Surface et coefficient : à renseigner.
-3. **Remplissage du bassin** : dernier niveau relevé (relevés validés CDL). Le niveau relevé est la **distance entre la bordure de référence du bassin et l'eau**, pas la hauteur d'eau (C. Lacome, 09/12/2026). Hauteur d'eau = hauteur utile − distance (ex. 280 − 175 = 105 cm), bornée entre 0 et la hauteur utile ; taux = hauteur d'eau ÷ hauteur utile (`hauteurEau`, `remplissage`, `src/lib/meteo-debit.ts`).
+3. **Remplissage du bassin** : dernier niveau relevé (relevés validés CDL). Le niveau relevé est la **hauteur d'eau indiquée par SOLREM** (sondes de niveau), prise telle quelle ; la conversion « hauteur utile − distance sous la bordure » a été abandonnée après vérification (C. Lacome, 09/12/2026). Taux = hauteur d'eau ÷ hauteur utile, borné entre 0 et 100 % (`remplissage`, `src/lib/meteo-debit.ts`).
 4. **Débit conseillé** = le plus petit des plafonds connus ; aucun conseil sans plafond qualité ; provisoire tant que le plafond efficacité n'est pas fixé.
 
 ## Les trois plafonds

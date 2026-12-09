@@ -87,3 +87,26 @@ describe("flux", () => {
     expect(regrouper(f.lignes).map((g) => (g.type === "recircule" ? g.lignes.length : g.ligne.libelle))).toEqual([2, "24/11", "25/11", "26/11"]);
   });
 });
+
+describe("flux : référence avant finition (sortie du décanteur)", () => {
+  const DEC = "Sortie décanteur (avant unité de finition)";
+  const avecRef: DonneesMesures = {
+    ...d,
+    prelevements: [
+      ...d.prelevements,
+      prel("d13", "2026-01-13", null, "", { point: DEC, volume24h: 45.3, laboratoire: "LPL" }),
+      prel("d2025", "2025-06-11", null, "", { point: DEC, volume24h: 100 }),
+    ],
+    resultats: [...d.resultats, res("d13", "cu", 0.105), res("d2025", "cu", 1)],
+  };
+  const f = construireFlux(avecRef, "VLE au 01/01/2027", false);
+  it("campagne de 2026 en tête, rejetée, volume mesuré, sans débit conseillé ; 2025 écartée", () => {
+    const l = f.lignes[0];
+    expect(f.lignes.map((x) => x.prelevement.id).filter((id) => id.startsWith("d"))).toEqual(["d13"]);
+    expect(l.avantFinition).toBe(true);
+    expect([l.recircule, l.aConfirmer, l.debitMax]).toEqual([false, false, null]);
+    expect(l.volume?.methode).not.toBe("debit_x_24h");
+    expect(l.cellules.get("cu")?.flux?.type).toBe("valeur");
+    expect(f.lignes.filter((x) => !x.avantFinition).every((x) => x.prelevement.point !== DEC)).toBe(true);
+  });
+});

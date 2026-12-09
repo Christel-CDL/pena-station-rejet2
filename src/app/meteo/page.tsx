@@ -9,7 +9,6 @@ import { referentielDepuisCle } from "@/lib/conformite/regles";
 import { maintenantParis } from "@/lib/passages-regles";
 import {
   capaciteStation,
-  hauteurEau,
   debitConseille,
   dernierNiveau,
   dernierePrevision,
@@ -71,7 +70,6 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
   const qualite = plafondQualite(mesures, referentiel, apercu);
   const paliers = paliersTestes(mesures, apercu);
   const capacite = capaciteStation(referentiel);
-  const eau = hauteurEau(niveau?.cm ?? null, B.hauteurMaxCm);
   const conseil = debitConseille(qualite, null, capacite);
   const lienApercu = `?${new URLSearchParams({ ...(param("ref") ? { ref: param("ref") as string } : {}), ...(apercu ? {} : { apercu: "1" }) })}`;
 
@@ -81,7 +79,7 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
       <main className="tableau">
         <h1 className="titre-page">Météo et débit de rejet conseillé</h1>
         <p className="explication">
-          Le calcul complet (volume ruisselé, remplissage du bassin) est prévu en phase 3, après la pose de la sonde de niveau et de l&apos;automate.
+          Le calcul complet (volume ruisselé, remplissage du bassin) est prévu en phase 3, après le raccordement des sondes de niveau et de l&apos;automate à l&apos;application.
           Cet écran montre dès maintenant ce qui est connu ; un paramètre manquant est signalé « {A_RENSEIGNER} », jamais remplacé par une valeur type.
           L&apos;application propose un débit : elle ne commande pas les pompes.
         </p>
@@ -112,12 +110,12 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
           </section>
           <section className="carte">
             <h2>3 · Remplissage du bassin</h2>
-            <p className="chiffre">{taux !== null ? pourcent(taux) : niveau ? `${nombre(niveau.cm)} cm sous la bordure` : "—"}</p>
+            <p className="chiffre">{taux !== null ? pourcent(taux) : niveau ? `${nombre(niveau.cm)} cm d'eau` : "—"}</p>
             <p className="carte-note">
               {niveau
-                ? `Relevé le ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""} : eau à ${nombre(niveau.cm)} cm sous la bordure de référence${eau !== null ? `, soit ${nombre(eau)} cm d'eau (${nombre(B.hauteurMaxCm as number)} − ${nombre(niveau.cm)})` : ""}. `
+                ? `Relevé le ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""} : ${nombre(niveau.cm)} cm d'eau (hauteur indiquée par SOLREM, sondes de niveau)${taux !== null ? `, rapportée à la hauteur utile de ${nombre(B.hauteurMaxCm as number)} cm` : ""}. `
                 : "Aucun niveau relevé. "}
-              Capacité : {texteOuManque(B.capaciteM3, "m³")} ; hauteur correspondante : {texteOuManque(B.hauteurMaxCm, "cm")}. Sonde de niveau : phase 2.
+              Capacité : {texteOuManque(B.capaciteM3, "m³")} ; hauteur correspondante : {texteOuManque(B.hauteurMaxCm, "cm")}.
             </p>
           </section>
           <section className="carte">

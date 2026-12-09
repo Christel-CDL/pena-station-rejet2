@@ -18,3 +18,7 @@ Maquette : `maquettes/Efficacite.dc.html`. Route : `/efficacite` (permission `co
 
 ## Reste à faire
 - Commentaire d'analyse : construit, commun aux écrans (docs/commentaires-analyse.md).
+
+## Référence avant finition (09/12/2026)
+
+Campagnes LPL de 2026 en sortie du décanteur lamellaire appariées à l'entrée du décanteur (point « Bassin (eaux brutes) », point d'eaux brutes de SOLREM) : abattement du décanteur seul, affiché en gris à côté de l'abattement décanteur + unité de finition (`reference`, `referenceSansEntree` dans `src/lib/efficacite.ts`). Les campagnes sans analyse de l'entrée sont listées sans abattement. Comparaison indicative : les campagnes et les prélèvements de l'unité ne sont pas simultanés.

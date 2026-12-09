@@ -82,3 +82,27 @@ describe("efficacité", () => {
     expect(texteAbattement({ pourcent: 100.4, minorant: false })).toBe("100 %");
   });
 });
+
+describe("efficacité : référence avant finition (décanteur seul)", () => {
+  const DEC = "Sortie décanteur (avant unité de finition)";
+  const avecRef: DonneesMesures = {
+    ...d,
+    prelevements: [
+      ...d.prelevements,
+      prel("d13", "2026-01-13", DEC, "1235989", null, { laboratoire: "LPL" }),
+      prel("b13", "2026-01-13", E, "1235988", null, { laboratoire: "LPL" }),
+      prel("d02", "2026-02-04", DEC, "", null, { laboratoire: "LPL" }),
+      prel("d2025", "2025-06-11", DEC, "", null),
+    ],
+    resultats: [...d.resultats, res("d13", "cu", 0.105), res("b13", "cu", 0.35), res("d02", "cu", 0.255)],
+  };
+  const r = construireEfficacite(avecRef, false);
+  const e0 = construireEfficacite(d, false);
+  it("apparie la sortie du décanteur à l'unique eau brute du jour, à part des paires de l'unité", () => {
+    expect(r.reference.map((x) => [x.libelle, x.entree.id])).toEqual([["13/01", "b13"]]);
+    expect(Math.round(r.reference[0].mesures.get("cu")!.abattement!.pourcent)).toBe(70);
+    expect(r.referenceSansEntree).toEqual(["04/02"]);
+    expect(r.paires.map((x) => x.sortie.id)).toEqual(e0.paires.map((x) => x.sortie.id));
+    expect(r.paliers.flatMap((p) => p.paires).some((x) => x.sortie.point === DEC)).toBe(false);
+  });
+});

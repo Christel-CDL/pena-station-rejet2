@@ -10,7 +10,10 @@ import { estMetal, uniteColonne } from "@/lib/resultats";
 import { dateCourte, nombre } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
 import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
-import { BarresAbattement, HalteresEntreeSortie, ROUGE, type Repere } from "@/components/GraphiquesEfficacite";
+import { BarresAbattement, HalteresEntreeSortie, ROUGE, couleurSerie, type Repere } from "@/components/GraphiquesEfficacite";
+
+/** Référence « avant finition » (décanteur seul) : gris, comme les points « avant finition » de l'écran Résultats. */
+const GRIS_REFERENCE = "#5f6b66";
 
 const COURT = { "VLE en vigueur": "VLE en vigueur", "VLE au 01/01/2027": "VLE 2027", "Proposition Antea vA": "Antea vA (non validée)" } as const;
 const STYLE_REPERE = {
@@ -28,7 +31,8 @@ function graphiqueEntreeSortie(e: Efficacite, parametreId: string) {
     const v = m.inferieurLQ ? m.lq : m.valeur;
     return v === null ? null : v * facteur(m);
   };
-  const lignes = e.paires
+  // Référence « avant finition » (décanteur seul) en tête, puis l'unité.
+  const lignes = [...e.reference.map((x) => ({ ...x, libelle: `${x.libelle} décanteur seul` })), ...e.paires]
     .filter((x) => x.mesures.has(p.id))
     .map((x) => {
       const m = x.mesures.get(p.id)!;
@@ -84,9 +88,14 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
     return `?${q}`;
   };
 
-  // Barres : prélèvements après la mise en route seulement (résine en régime établi).
-  const apres = e.paires.filter((x) => !x.miseEnRoute);
-  const series = apres.map((x) => `${x.libelle}${x.sortie.debitM3h !== null ? ` · ${nombre(x.sortie.debitM3h)} m³/h` : ""}`);
+  // Barres : référence « décanteur seul » (gris), puis prélèvements de l'unité après la mise en route (résine en régime établi).
+  const unite = e.paires.filter((x) => !x.miseEnRoute);
+  const apres = [...e.reference, ...unite];
+  const series = [
+    ...e.reference.map((x) => `${x.libelle} · décanteur seul`),
+    ...unite.map((x) => `${x.libelle}${x.sortie.debitM3h !== null ? ` · ${nombre(x.sortie.debitM3h)} m³/h` : ""}`),
+  ];
+  const couleurs = [...e.reference.map(() => GRIS_REFERENCE), ...unite.map((_, i) => couleurSerie(i, unite.length))];
   const groupes = e.parametres
     .map((p) => ({
       libelle: p.symbole || p.nom,
@@ -112,6 +121,8 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
           en sortie de résine du même rapport Eurofins. Quand la sortie est inférieure à la limite de quantification,
           l&apos;abattement est calculé avec la LQ et affiché « supérieur à » (« &gt; x % »). Les prélèvements jusqu&apos;au {jFin}/{mFin} inclus
           (mise en route, résine neuve) sont repérés à part. pH, conductivité et température ne sont pas des grandeurs abattues : ils n&apos;apparaissent pas ici.
+          En référence « avant finition », l&apos;abattement du décanteur lamellaire seul (campagne LPL de 2026 avec analyse de l&apos;entrée du décanteur)
+          est comparé à celui du décanteur suivi de l&apos;unité de finition.
         </p>
         {peutValider && (
           <p className="filtre">
@@ -122,20 +133,24 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
         )}
         {apercu && <p className="alerte">Aperçu administratrice : les analyses non validées sont incluses.</p>}
 
-        {e.paires.length === 0 ? (
+        {e.paires.length === 0 && e.reference.length === 0 ? (
           <p className="vide">Aucun prélèvement validé ne dispose à la fois de l&apos;eau brute et de l&apos;eau traitée.</p>
         ) : (
           <>
             <div className="grille-courbes">
               <section className="carte" aria-labelledby="g-barres">
                 <h2 id="g-barres">Abattement par paramètre (%)</h2>
-                <p className="carte-note">Prélèvements après la mise en route. Un abattement négatif (sortie plus chargée que l&apos;entrée) est tracé à 0 et écrit sous le paramètre.</p>
+                <p className="carte-note">
+                  {e.reference.length > 0 && "En gris : référence avant finition, décanteur lamellaire seul (campagne LPL). En bleu : décanteur + unité de finition, après la mise en route. "}
+                  Un abattement négatif (sortie plus chargée que l&apos;entrée) est tracé à 0 et écrit sous le paramètre.
+                </p>
                 {groupes.length === 0 ? (
                   <p className="vide">Pas encore de prélèvement après la mise en route.</p>
                 ) : (
                   <BarresAbattement
                     groupes={groupes}
                     series={series}
+                    couleurs={couleurs}
                     description={`Abattement par paramètre pour les prélèvements ${series.join(", ")}`}
                   />
                 )}
@@ -215,6 +230,42 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
                 {e.sansEntree.length > 0 && ` Sans eau brute appariée, donc sans abattement : ${e.sansEntree.join(", ")}.`}
               </p>
             </section>
+
+            {(e.reference.length > 0 || e.referenceSansEntree.length > 0) && (
+              <section aria-labelledby="t-reference" className="bloc">
+                <h2 id="t-reference">Référence avant finition : décanteur seul comparé à décanteur + finition</h2>
+                {e.reference.length === 0 ? (
+                  <p className="vide">Aucune campagne en sortie du décanteur ne dispose d&apos;une analyse de l&apos;entrée du décanteur le même jour.</p>
+                ) : (
+                  <div className="defilement" tabIndex={0} role="region" aria-labelledby="t-reference">
+                    <table className="conformite resultats">
+                      <thead>
+                        <tr>
+                          <th scope="col">Prélèvement</th>
+                          <th scope="col">Traitement</th>
+                          {e.parametres.map((p) => <th key={p.id} scope="col">{p.symbole || p.nom}</th>)}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[...e.reference.map((x) => ({ x, ref: true })), ...unite.map((x) => ({ x, ref: false }))].map(({ x, ref }) => (
+                          <tr key={x.sortie.id} className={ref ? "ligne-avant-finition" : undefined}>
+                            <th scope="row">{x.libelle}</th>
+                            <td>{ref ? `Décanteur seul (${x.sortie.laboratoire || "LPL"})` : `Décanteur + finition${x.sortie.debitM3h !== null ? `, ${nombre(x.sortie.debitM3h)} m³/h` : ""}`}</td>
+                            {e.parametres.map((p) => <td key={p.id}>{texteAbattement(x.mesures.get(p.id)?.abattement)}</td>)}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                <p className="carte-note">
+                  Abattement entre l&apos;entrée du décanteur lamellaire (point d&apos;eaux brutes de SOLREM) et, sur fond beige, la sortie du décanteur
+                  (autosurveillance LPL 2026, bilan 24 h) ou, sur fond blanc, la sortie de l&apos;unité de finition (prélèvements après la mise en route).
+                  Les campagnes et les prélèvements ne sont pas simultanés : la comparaison est indicative.
+                  {e.referenceSansEntree.length > 0 && ` Campagnes en sortie du décanteur sans analyse de l'entrée, donc sans abattement (concentrations dans l'écran Résultats) : ${e.referenceSansEntree.join(", ")}.`}
+                </p>
+              </section>
+            )}
           </>
         )}
         <p className="carte-note">Mise à jour : {dateCourte(maintenantParis().date)}.</p>

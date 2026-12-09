@@ -5,9 +5,6 @@ import { can } from "@/lib/auth/roles";
 import { lireMesures } from "@/lib/airtable/mesures";
 import { lireMeteo } from "@/lib/airtable/exploitation";
 import { lireReleves } from "@/lib/airtable/releves";
-import { lireParametresBassin } from "@/lib/airtable/parametres-bassin";
-import { valeursBassin } from "@/lib/parametres-bassin";
-import { hauteurEau } from "@/lib/meteo-debit";
 import { decalerJours } from "@/lib/saisie-regles";
 import { colonnesJours, colonnesMois, construireJours, dernierIndex } from "@/lib/exploitation";
 import { referentielDepuisCle } from "@/lib/conformite/regles";
@@ -76,21 +73,12 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
   };
   const lienApercu = lien({ apercu: apercu ? "" : "1" });
 
-  // Hauteur utile du bassin (paramètres du bassin) : une lecture impossible laisse le niveau en distance brute.
-  let hauteurMax: number | null = null;
-  try {
-    hauteurMax = valeursBassin(await lireParametresBassin()).hauteurMaxCm;
-  } catch (e) {
-    console.error("[flux] paramètres du bassin illisibles :", e instanceof Error ? e.message : "erreur inconnue");
-  }
-  // Le niveau relevé est la distance bordure de référence → eau ; converti en hauteur d'eau quand la hauteur utile est connue.
-  const eauConnue = hauteurMax !== null;
-  const libelleNiveau = eauConnue ? "Hauteur d'eau dans le bassin" : "Distance bordure – eau";
+  // Le niveau relevé est la hauteur d'eau indiquée par SOLREM (sondes de niveau), prise telle quelle : aucune
+  // soustraction à la hauteur du bassin (vérification de C. Lacome, 09/12/2026).
+  const libelleNiveau = "Hauteur d'eau dans le bassin";
 
   // Bassin : relevés validés par CDL seulement, sauf aperçu administratrice (même règle que les analyses).
-  const releves = tousReleves
-    .filter((r) => r.valide || apercu)
-    .map((r) => (eauConnue ? { ...r, hauteur: hauteurEau(r.hauteur, hauteurMax) } : r));
+  const releves = tousReleves.filter((r) => r.valide || apercu);
   const relevesNonValides = tousReleves.filter((r) => !r.valide).length;
   const debut = periode === "route" ? DEBUT_MISE_EN_ROUTE : decalerJours(aujourdhui, periode === "30j" ? -29 : -89);
   const jours = construireJours(meteo, releves, debut, aujourdhui);
@@ -102,20 +90,28 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
   const pluie7j = meteo.filter((m) => m.date > decalerJours(aujourdhui, -7) && m.date <= aujourdhui);
   const cumul7j = pluie7j.reduce((s, m) => s + (m.pluieSite ?? m.pluieMerignac ?? 0), 0);
 
-  // Graphique : prélèvements avec rejet (ou devenir à confirmer) seulement ; flux quantifiés en % de la VLE flux.
-  const rejetes = f.lignes.filter((l) => !l.recircule);
-  const series = rejetes.map((l) => `${l.libelle}${l.volume ? ` · ${nombre(l.volume.m3)} m³/j` : ""}${l.aConfirmer ? " (à confirmer)" : ""}`);
-  const groupes = f.colonnes
-    .map((c) => ({
-      libelle: c.parametre.symbole || c.parametre.nom,
-      barres: rejetes.map((l, i) => {
-        const cel = l.cellules.get(c.parametre.id);
-        const quantifie = cel?.flux?.type === "valeur" && cel.pourcent !== null;
-        const texte = !cel || cel.pourcent === null ? "—" : `${cel.flux?.type === "inferieur" ? "< " : ""}${pourcent(cel.pourcent)}`;
-        return { serie: series[i], pourcent: quantifie ? cel!.pourcent : null, texte };
-      }),
-    }))
-    .filter((g) => g.barres.some((b) => b.pourcent !== null));
+  // Graphiques : prélèvements avec rejet (ou devenir à confirmer) seulement ; flux quantifiés en % de la VLE flux.
+  // L'unité de finition et la référence « avant finition » (sortie du décanteur) ont chacune leur graphique.
+  const barres = (lignes: typeof f.lignes) => {
+    const series = lignes.map((l) => `${l.libelle}${l.volume ? ` · ${nombre(l.volume.m3)} m³/j` : ""}${l.aConfirmer ? " (à confirmer)" : ""}`);
+    const groupes = f.colonnes
+      .map((c) => ({
+        libelle: c.parametre.symbole || c.parametre.nom,
+        barres: lignes.map((l, i) => {
+          const cel = l.cellules.get(c.parametre.id);
+          const quantifie = cel?.flux?.type === "valeur" && cel.pourcent !== null;
+          const texte = !cel || cel.pourcent === null ? "—" : `${cel.flux?.type === "inferieur" ? "< " : ""}${pourcent(cel.pourcent)}`;
+          return { serie: series[i], pourcent: quantifie ? cel!.pourcent : null, texte };
+        }),
+      }))
+      .filter((g) => g.barres.some((b) => b.pourcent !== null));
+    return { series, groupes };
+  };
+  const { series, groupes } = barres(f.lignes.filter((l) => !l.recircule && !l.avantFinition));
+  const reference = barres(f.lignes.filter((l) => l.avantFinition));
+  // Gris du plus clair au plus foncé (référence « avant finition », comme dans l'écran Résultats).
+  const GRIS = ["#aab2ae", "#8a938e", "#6b7570", "#4f5853", "#363d39", "#1f2421"];
+  const grisSerie = (i: number, n: number) => GRIS[(GRIS.length - Math.min(n, GRIS.length) + i) % GRIS.length];
   // Échelle fixe plafonnée à 150 % (demande du 09/12/2026) : les barres restent lisibles ; une barre au-delà est tronquée et marquée ▲.
   const yMax = 150;
 
@@ -148,14 +144,14 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
           <>
             <div className="grille-courbes">
               <section className="carte" aria-labelledby="g-flux">
-                <h2 id="g-flux">Flux du jour en % de la {COURT[referentiel]}</h2>
+                <h2 id="g-flux">Après l&apos;unité de finition : flux du jour en % de la {COURT[referentiel]}</h2>
                 <p className="carte-note">
                   Au-dessus de 100 % : non conforme en flux. Eaux recirculées : pas de rejet, donc ni flux ni conformité ; elles ne figurent pas ici.
                   Flux inférieurs à la limite de quantification : pas de barre, valeur « &lt; » écrite sous le paramètre.
                   Échelle limitée à 150 % : une barre qui dépasse est coupée et marquée ▲ ; sa valeur exacte est écrite sous le paramètre.
                 </p>
                 {groupes.length === 0 ? (
-                  <p className="vide">Aucun flux quantifié sur un prélèvement avec rejet.</p>
+                  <p className="vide">Aucun flux quantifié sur un prélèvement de l&apos;unité avec rejet.</p>
                 ) : (
                   <BarresAbattement
                     groupes={groupes}
@@ -166,6 +162,24 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
                   />
                 )}
               </section>
+
+              {reference.groupes.length > 0 && (
+                <section className="carte" aria-labelledby="g-flux-ref">
+                  <h2 id="g-flux-ref">Référence avant finition : sortie du décanteur, en % de la {COURT[referentiel]}</h2>
+                  <p className="carte-note">
+                    Campagnes d&apos;autosurveillance LPL de 2026 en sortie du décanteur lamellaire, avant l&apos;unité de finition : bilans 24 h,
+                    volume rejeté mesuré. Elles ne jugent pas l&apos;unité ; elles montrent le rejet avant sa mise en service.
+                  </p>
+                  <BarresAbattement
+                    groupes={reference.groupes}
+                    series={reference.series}
+                    couleurs={reference.series.map((_, i) => grisSerie(i, reference.series.length))}
+                    yMax={yMax}
+                    reference={`100 % de la ${COURT[referentiel]}`}
+                    description={`Référence avant finition, flux du jour en pourcentage de la ${COURT[referentiel]}, campagnes ${reference.series.join(", ")}`}
+                  />
+                </section>
+              )}
 
               <section className="carte" aria-labelledby="t-regles">
                 <h2 id="t-regles">Ce qui s&apos;applique</h2>
@@ -224,7 +238,7 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
                       }
                       const l = g.ligne;
                       return (
-                        <tr key={l.prelevement.id}>
+                        <tr key={l.prelevement.id} className={l.avantFinition ? "ligne-avant-finition" : undefined}>
                           <th scope="row">{l.libelle}{!l.prelevement.valide && <span className="reserve"> non validé</span>}</th>
                           <td>{l.prelevement.debitM3h === null ? "—" : `${nombre(l.prelevement.debitM3h)} m³/h`}</td>
                           <td>
@@ -233,7 +247,7 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
                           </td>
                           {f.colonnes.map((c) => <Cellule key={c.parametre.id} c={l.cellules.get(c.parametre.id)} />)}
                           <td>{l.debitMax ? `${nombre(l.debitMax.m3h)} m³/h (${l.debitMax.parametre.toLowerCase()})` : "—"}</td>
-                          <td>{libelleDevenir(l.prelevement.devenir)}</td>
+                          <td>{l.avantFinition ? "Oui · sortie décanteur, avant finition" : libelleDevenir(l.prelevement.devenir)}</td>
                         </tr>
                       );
                     })}
@@ -243,6 +257,7 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
               <p className="carte-note">
                 « &lt; » : concentration inférieure à la limite de quantification, flux calculé avec la LQ (jamais 0) ; conforme si ce majorant respecte la VLE, sinon non interprétable.
                 Débit maximal conseillé = VLE flux ÷ concentration ÷ 24 h, pour le paramètre le plus limitant (référentiel choisi).
+                Sur fond beige : référence avant finition (sortie du décanteur, campagnes LPL de 2026, volume mesuré sur 24 h), sans débit conseillé.
               </p>
             </section>
           </>
@@ -264,12 +279,10 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
             </section>
             <section className="carte">
               <h3>Niveau du bassin</h3>
-              <p className="chiffre">{niveau ? `${nombre(niveau.hauteur as number)} cm${eauConnue ? " d'eau" : " sous la bordure"}` : "—"}</p>
+              <p className="chiffre">{niveau ? `${nombre(niveau.hauteur as number)} cm d'eau` : "—"}</p>
               <p className="note">
-                {niveau ? `Relevé du ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""}. ` : "Aucun relevé validé. Sonde de niveau prévue en phase 2. "}
-                {eauConnue
-                  ? `Hauteur d'eau = hauteur utile (${nombre(hauteurMax as number)} cm) − distance relevée sous la bordure de référence.`
-                  : "Distance relevée sous la bordure de référence ; hauteur utile du bassin à renseigner (écran Météo et débit)."}
+                {niveau ? `Relevé du ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""}. ` : "Aucun relevé validé. "}
+                Hauteur d&apos;eau indiquée par SOLREM (sondes de niveau, ou pige si elle est installée).
               </p>
             </section>
             <section className="carte">
@@ -292,7 +305,7 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
               ? "Depuis la mise en route, une colonne par mois : pluie et volume traité cumulés sur le mois, niveau du bassin moyenné sur les relevés du mois. "
               : "Une colonne par jour. Fond gris : recirculation constatée au passage. Volume en bleu clair : écart d'index couvrant plusieurs jours, porté au jour du relevé. "}
             Sources : relevés de passage validés (volume du jour, à défaut écart d&apos;index du compteur avec le relevé précédent ; niveau du bassin) et table MÉTÉO.
-            Le pluviomètre, les débitmètres et la sonde de niveau (phase 2) prendront le relais.
+            Le pluviomètre, les débitmètres et le raccordement des sondes de niveau à l&apos;application (phase 2) prendront le relais.
           </p>
           <div className="graphique-exploitation"><GraphiqueBassin colonnes={colonnes} mode={periode === "route" ? "mois" : "jour"} niveau={libelleNiveau} /></div>
           <details>

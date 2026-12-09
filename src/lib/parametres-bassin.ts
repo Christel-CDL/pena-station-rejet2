@@ -13,7 +13,7 @@ export const DEFINITIONS: Record<CleBassin, { libelle: string; unite: string; mi
   surfaceHa: { libelle: "Surface du bassin versant", unite: "ha", min: 0.01, max: 1000, aide: "Surface drainée vers le bassin du rejet 2, en hectares." },
   coefRuissellement: { libelle: "Coefficient de ruissellement", unite: "", min: 0.01, max: 1, aide: "Entre 0 et 1 (part de la pluie qui ruisselle)." },
   capaciteM3: { libelle: "Capacité utile du bassin", unite: "m³", min: 1, max: 1_000_000, aide: "Volume utilisable du bassin." },
-  hauteurMaxCm: { libelle: "Hauteur d'eau correspondant à la capacité utile", unite: "cm", min: 1, max: 5000, aide: "Profondeur utile sous la bordure de référence : hauteur d'eau = cette valeur − niveau relevé (distance sous la bordure)." },
+  hauteurMaxCm: { libelle: "Hauteur d'eau correspondant à la capacité utile", unite: "cm", min: 1, max: 5000, aide: "Hauteur d'eau quand le bassin est plein ; le niveau relevé (hauteur d'eau) y est rapporté pour le taux de remplissage." },
   seuilBouesCm: { libelle: "Seuil de vidange : hauteur de boues dans le décanteur lamellaire", unite: "cm", min: 1, max: 1000, aide: "Hauteur de boues à partir de laquelle une vidange est demandée au prestataire vidangeur (consigne du constructeur ou du vidangeur)." },
   seuilHcSeparateurCm: { libelle: "Seuil de vidange : couche d'hydrocarbures dans le séparateur", unite: "cm", min: 0.1, max: 500, aide: "Épaisseur d'hydrocarbures à partir de laquelle une vidange est demandée (notice du séparateur, souvent liée au volume de stockage)." },
 };
