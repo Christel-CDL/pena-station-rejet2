@@ -49,7 +49,7 @@ main.tableau { max-width: 1180px; padding: 20px; }
 .legende span { display: inline-flex; gap: 6px; align-items: center; }
 .voyant { vertical-align: middle; }
 .voyant-texte { font-size: 0.85rem; color: #3f4540; }
-.defilement { overflow-x: auto; }
+.defilement { overflow-x: auto; position: relative; } /* relative : les libellés .sr (absolus) restent dans la zone de défilement */
 table.conformite { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 0.92rem; }
 .conformite td { white-space: nowrap; }
 .conformite td.note { white-space: normal; }
@@ -57,7 +57,7 @@ table.conformite { border-collapse: collapse; width: 100%; min-width: 760px; fon
 .conformite thead th { font-size: 0.82rem; color: #3f4540; font-weight: 600; border-bottom: 2px solid #d5d8d2; }
 .conformite tbody th { font-weight: 600; }
 .reserve { display: block; font-size: 0.8rem; color: #8a3a0c; }
-.deux-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+.deux-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
 .graphique { margin: 0; }
 .graphique svg { width: 100%; height: auto; display: block; }
 .graphique summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 0.9rem; }
@@ -200,7 +200,7 @@ td.etat-equipement { white-space: normal; min-width: 150px; }
 .commentaires-analyse fieldset { border: 0; padding: 0; margin: 0; }
 
 /* Corrections de saisie (administratrice) */
-.fiche { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.5rem 0; }
+.fiche { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0.5rem 0; }
 .fiche dt { font-weight: 600; }
 .fiche dd { margin: 0; }
 .historique { padding-left: 1.25rem; }
@@ -274,3 +274,14 @@ td.etat-equipement { white-space: normal; min-width: 150px; }
   .depot .deux-colonnes { grid-template-columns: minmax(0, 1fr); }
   .depot input:not([type="hidden"]), .depot select, .depot textarea { min-width: 0; max-width: 100%; }
 }
+/* Résultats : sortie du décanteur, référence « avant finition » (décision du 09/12/2026). */
+tr.ligne-avant-finition th, tr.ligne-avant-finition td { background: #f3f1ea; }
+
+/* Téléphone (vérification globale du 09/12/2026) : formulaires sur une colonne, champs sans largeur minimale
+   intrinsèque, tableau de valeurs des graphiques défilant dans sa carte. */
+@media (max-width: 480px) {
+  .formulaire .deux-colonnes, .deux-colonnes { grid-template-columns: minmax(0, 1fr); }
+  .fiche { grid-template-columns: minmax(0, 1fr); }
+  .formulaire input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), .formulaire select, .formulaire textarea { min-width: 0; max-width: 100%; }
+}
+figure.graphique details { overflow-x: auto; }

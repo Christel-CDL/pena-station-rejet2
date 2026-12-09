@@ -66,7 +66,7 @@ L'onglet **Contrat** (bordereau, situations, jalons) est réservé à PENA et à
 
 Conventions validées le 08/12/2026 :
 - **Les prélèvements sont repérés par leur date** (jamais « Rejet n » ni « Rn ») ; deux prélèvements le même jour : « 19/11 n°1 », « 19/11 n°2 ». Les graphiques ont la date en abscisse : ce sont des analyses ponctuelles.
-- Résultats (décision du 09/12/2026) : titre « Résultats analytiques au point de rejet » ; courbes permanentes pH, conductivité | DCO, MES | métaux totaux, cuivre | zinc, plomb | nickel, cadmium, puis une courbe au choix parmi les paramètres de l'arrêté ; explications longues en fenêtre ; tableau « Eaux traitées » limité aux valeurs tracées (dépassement = valeur en rouge gras), tableau complet en fenêtre « Toutes les analyses ».
+- Résultats (décision du 09/12/2026) : titre « Résultats analytiques au point de rejet » ; courbes permanentes pH, conductivité | DCO, MES | métaux totaux, cuivre | zinc, plomb | nickel, cadmium, puis une courbe au choix parmi les paramètres de l'arrêté ; explications longues en fenêtre ; tableau « Eaux traitées » limité aux valeurs tracées (dépassement = valeur en rouge gras), tableau complet en fenêtre « Toutes les analyses ». Depuis le 09/12/2026, les campagnes LPL de 2026 en sortie du décanteur lamellaire (13/01, 04/02, 10/03, 09/04, 04/05, 01/06) y figurent comme référence « avant finition », repérées « déc. » ; la période « Depuis janvier 2026 » remplace « Tout ». Les 14 prélèvements SOLREM et leurs 112 résultats ont été renommés par date (« AAAA-MM-JJ[ n°k] SOLREM … ») ; 19/11 n°1 = rapport 26E209153, 19/11 n°2 = 26E209155.
 - Tableau « Tous les résultats » : date en première colonne et **interrupteur « Rejet au milieu »** (oui / non) par prélèvement, saisi par SOLREM, corrigeable par l'admin ; il conditionne le flux rejeté.
 - **Séparer les règles réglementaires** (fixes, citées avec leur article) **des commentaires d'analyse** (évolutifs, encadrés à part, signés : auteur, date, statut « à valider » / « validé »). Seule l'administratrice crée ou valide un commentaire.
 - **Passages** : planification (date, créneau, intervenant, motif, répétition sur les jours de pluie) par SOLREM ou l'admin ; rappel la veille ; confirmation sur place par l'enregistrement de la saisie mobile (statut « Réalisé » horodaté) ; à 18 h, un passage prévu sans saisie devient « Non réalisé » avec alerte ; saisie d'un passage imprévu possible.
@@ -131,7 +131,7 @@ Règles :
 - **Campagnes LPL de 2025 (indication de Christel, 09/12/2026)** : le décanteur lamellaire a été installé fin 2025 ; les 11 campagnes de 2025 sont donc rattachées au point « Rejet 2 sans traitement (avant décanteur) » et ne doivent pas être lues comme une performance du décanteur.
 - Lecture automatique des XLS Eurofins et LPL : fichiers exemples du laboratoire à fournir.
 - Protocole de l'automate SOLREM (phase 2), en attente.
-- Surface du bassin versant du rejet 2, coefficient de ruissellement, capacité du bassin (phase 3).
+- Paramètres du bassin (phase 3) : surface 2,408 ha, coefficient de ruissellement 0,9 (ANTEA), capacité 1 480 m³ (plan), hauteur maximale 280 cm, saisis le 09/12/2026 ; restent à renseigner les seuils de vidange (boues, hydrocarbures du séparateur).
 - Devenir des rejets 6 et 7 (rejetés ou recirculés) à confirmer par SOLREM.
 - Résultats des rejets 3 et 4 en eaux brutes : présents dans Airtable, à intégrer aux calculs d'abattement.
 

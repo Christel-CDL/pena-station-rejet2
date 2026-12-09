@@ -4,9 +4,9 @@ import type { DonneesMesures } from "@/lib/airtable/mesures";
 import type { Devenir, Parametre, Prelevement } from "@/lib/airtable/mesures-regles";
 import type { Releve } from "@/lib/airtable/releves-regles";
 import { conformiteConcentration, conformiteSelonRejet, reserves, type Etat, type Mesure, type Referentiel, type Seuil } from "@/lib/conformite/regles";
-import { COURBES_AVANT_METAUX, METAUX_SOLREM, PARAMETRES_PRINCIPAUX, POINTS_SORTIE, estRetenu, libellesParDate, rang, trierParDate } from "@/lib/vue-ensemble";
+import { COURBES_AVANT_METAUX, METAUX_SOLREM, PARAMETRES_PRINCIPAUX, POINTS_SORTIE, POINT_SORTIE_DECANTEUR, estRetenu, libellesParDate, rang, trierParDate } from "@/lib/vue-ensemble";
 
-export const PERIODES = { tout: "Depuis la mise en route", "30j": "30 derniers jours", mois: "Mois en cours" } as const;
+export const PERIODES = { tout: "Depuis janvier 2026", "30j": "30 derniers jours", mois: "Mois en cours" } as const;
 export type Periode = keyof typeof PERIODES;
 export const SOURCES = { tout: "Laboratoire + in situ", labo: "Laboratoire", insitu: "In situ" } as const;
 export type Source = keyof typeof SOURCES;
@@ -29,7 +29,8 @@ export type Cellule = { mesure: Mesure; etat: Etat; reserves: string[] };
 
 export type LigneResultat = {
   prelevement: Prelevement;
-  libelle: string; // « 19/11 n°1 »
+  libelle: string; // « 19/11 n°1 » ; « 13/01 déc. » pour la sortie du décanteur
+  avantFinition: boolean; // sortie du décanteur lamellaire, avant l'unité de finition (référence « avant »)
   cellules: Map<string, Cellule>; // par id de paramètre
 };
 
@@ -71,7 +72,12 @@ export function construireResultats(
   const parametres = new Map(d.parametres.map((p) => [p.id, p]));
   const seuilDe = (parametreId: string) => d.seuils.find((s) => s.parametreId === parametreId && s.referentiel === referentiel)?.seuil ?? null;
 
-  const sortiesRejet2 = d.prelevements.filter((p) => p.rejet === "Rejet 2" && POINTS_SORTIE.includes(p.point));
+  // Eaux rejetées du rejet 2 : sortie de l'unité de finition et, en référence « avant finition », sortie du
+  // décanteur lamellaire (campagnes LPL de 2026, décision du 09/12/2026). Les campagnes de 2025, antérieures
+  // au décanteur, ne sont pas reprises.
+  const sortiesRejet2 = d.prelevements.filter(
+    (p) => p.rejet === "Rejet 2" && (POINTS_SORTIE.includes(p.point) || (p.point === POINT_SORTIE_DECANTEUR && p.date >= "2026-01-01")),
+  );
   // Libellés calculés sur tous les prélèvements retenus, pour qu'un « n°2 » ne change pas avec la période.
   const retenus = trierParDate(sortiesRejet2.filter((p) => estRetenu(p, inclureNonValides)));
   const libelles = libellesParDate(retenus);
@@ -83,7 +89,9 @@ export function construireResultats(
       if (!parametres.has(r.parametreId)) continue;
       cellules.set(r.parametreId, { mesure: r.mesure, etat: conformiteSelonRejet(conformiteConcentration(r.mesure, seuilDe(r.parametreId)), p.devenir === "Recirculé vers le bassin"), reserves: reserves(r.mesure.valeurRapportee) });
     }
-    return { prelevement: p, libelle: libelles.get(p.id) ?? p.date, cellules };
+    const avantFinition = p.point === POINT_SORTIE_DECANTEUR;
+    const libelle = libelles.get(p.id) ?? p.date;
+    return { prelevement: p, libelle: avantFinition ? `${libelle} déc.` : libelle, avantFinition, cellules };
   });
 
   const presents = new Set(lignes.flatMap((l) => [...l.cellules.keys()]));

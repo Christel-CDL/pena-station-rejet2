@@ -60,6 +60,29 @@ const releve = (id: string, date: string, valide: boolean): Releve => ({
 });
 const releves = [releve("v1", "2026-11-20", true), releve("v2", "2026-12-08", false)];
 
+describe("résultats : référence avant finition", () => {
+  const dec: DonneesMesures = {
+    ...d,
+    prelevements: [
+      ...d.prelevements,
+      prel("dec", "2026-01-13", { point: "Sortie décanteur (avant unité de finition)", devenir: "", laboratoire: "LPL" }),
+      prel("dec2025", "2025-11-01", { point: "Sortie décanteur (avant unité de finition)", devenir: "" }),
+      prel("sans", "2025-06-11", { point: "Rejet 2 sans traitement (avant décanteur)", devenir: "" }),
+    ],
+    resultats: [...d.resultats, res("dec", "zn", 0.3), res("dec", "cd", 0.002), res("dec2025", "zn", 1), res("sans", "zn", 2)],
+  };
+  const r = construireResultats(dec, [], "VLE au 01/01/2027", false, "tout", "2026-12-08");
+  it("sortie du décanteur de 2026 reprise en tête, repérée « déc. », jugée comme un rejet", () => {
+    expect(r.lignes.map((l) => l.libelle)).toEqual(["13/01 déc.", "01/10", "19/11 n°1", "19/11 n°2", "25/11"]);
+    expect(r.lignes[0].avantFinition).toBe(true);
+    expect(r.lignes[0].cellules.get("zn")?.etat).toBe("non_conforme");
+  });
+  it("période courte : la référence sort de la période comme les autres", () => {
+    const m = construireResultats(dec, [], "VLE au 01/01/2027", false, "30j", "2026-12-08");
+    expect(m.lignes.some((l) => l.avantFinition)).toBe(false);
+  });
+});
+
 describe("résultats", () => {
   const r = construireResultats(d, releves, "VLE au 01/01/2027", false, "tout", "2026-12-08");
 

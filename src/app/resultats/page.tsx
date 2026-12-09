@@ -124,10 +124,12 @@ function TableauEauxTraitees({ r, colonnes, titreId, editable }: {
         </thead>
         <tbody>
           {r.lignes.map((l) => (
-            <tr key={l.prelevement.id}>
+            <tr key={l.prelevement.id} className={l.avantFinition ? "ligne-avant-finition" : undefined}>
               <th scope="row">{l.libelle}{!l.prelevement.valide && <span className="reserve"> non validé</span>}</th>
               <td>
-                {editable(l.prelevement.devenir) ? (
+                {l.avantFinition ? (
+                  "Oui · avant finition"
+                ) : editable(l.prelevement.devenir) ? (
                   <form action={changerDevenir} className="form-ligne">
                     <input type="hidden" name="id" value={l.prelevement.id} />
                     <label className="sr" htmlFor={`d-${l.prelevement.id}`}>Rejet au milieu le {l.libelle}</label>
@@ -254,7 +256,9 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
         {montrerLabo && (
           <>
             <p className="explication">
-              Chaque point est une analyse ponctuelle à la date du prélèvement, au point de rejet (eaux traitées en sortie de traitement).
+              Chaque point est une analyse à la date du prélèvement, au point de rejet : eaux traitées par l&apos;unité de finition et,
+              en référence « avant finition », campagnes d&apos;autosurveillance LPL de 2026 en sortie du décanteur lamellaire (repérées « déc. », bilans 24 h,
+              analyses complètes de l&apos;arrêté).
               {doublons.size > 0 && ` Plusieurs prélèvements le même jour sont numérotés (n° 1, n° 2) : ${[...doublons].join(", ")}.`}{" "}
               Point plein : valeur mesurée ; point creux : inférieur à la limite de quantification (tracé à la LQ). Zone grise : eaux recirculées, pas de rejet au milieu.
             </p>
