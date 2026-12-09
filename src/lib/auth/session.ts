@@ -27,11 +27,6 @@ export function optionsCookieSession(maxAge: number) {
   };
 }
 
-export async function createSessionCookie(email: string) {
-  const store = await cookies();
-  store.set(NOM_COOKIE_SESSION, await creerJetonSession(email), optionsCookieSession(DUREE_SESSION_SECONDES));
-}
-
 export async function clearSessionCookie() {
   const store = await cookies();
   store.delete(NOM_COOKIE_SESSION);

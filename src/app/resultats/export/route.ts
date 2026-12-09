@@ -42,13 +42,14 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const entete = [
-    "Date", "Prélèvement", "Rejet au milieu", "Débit (m³/h)", "N° de rapport", "Laboratoire", "Validé CDL",
+    "Date", "Prélèvement", "Point", "Rejet au milieu", "Débit (m³/h)", "N° de rapport", "Laboratoire", "Validé CDL",
     ...r.colonnes.map((p) => (uniteColonne(p) ? `${p.nom} (${uniteColonne(p)})` : p.nom)),
   ];
   const lignes = r.lignes.map((l) => [
     l.prelevement.date,
     l.libelle,
-    libelleDevenir(l.prelevement.devenir),
+    l.avantFinition ? "Sortie du décanteur (avant finition)" : "Sortie de l'unité de finition",
+    l.avantFinition ? "Oui" : libelleDevenir(l.prelevement.devenir),
     l.prelevement.debitM3h === null ? "" : nombreCsv(l.prelevement.debitM3h),
     l.prelevement.numeroRapport,
     l.prelevement.laboratoire,
@@ -58,13 +59,15 @@ export async function GET(request: Request): Promise<Response> {
       if (!c) return "";
       const reperes = reperesCellule(c);
       const depasse = c.etat === "non_conforme" ? " (> seuil)" : "";
-      return `${valeurCellule(c.mesure, estMetal(p), nombreCsv)}${reperes ? ` ${reperes}` : ""}${depasse}`;
+      const partielle = c.manquants && c.manquants.length > 0 ? " *" : "";
+      return `${valeurCellule(c.mesure, estMetal(p), nombreCsv)}${partielle}${reperes ? ` ${reperes}` : ""}${depasse}`;
     }),
   ]);
   const notes = [
     [],
     [`Rejet 2, eaux traitées. Seuils comparés : ${referentiel}${referentiel === "Proposition Antea vA" ? " (proposition non validée)" : ""}. Période : ${PERIODES[periode]}. Extrait le ${aujourdhui}.`],
     ["< : inférieur à la limite de quantification (valeur = LQ, jamais 0). ▲ : accréditation retirée par le laboratoire. # : délai de mise en analyse dépassé. ⚠ : LQ supérieure au seuil, non interprétable. (> seuil) : au-dessus du seuil choisi."],
+    ["Colonne vide : paramètre non analysé ce jour-là. Métaux totaux en mg/L, calculés (somme des composants, < LQ comptés à la LQ) ; * : somme partielle, composants non analysés."],
   ];
   const csv = [entete, ...lignes, ...notes].map((ligne) => ligne.map(celluleCsv).join(";")).join("\r\n");
   console.info("[resultats] export");

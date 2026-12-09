@@ -72,9 +72,11 @@ describe("résultats : référence avant finition", () => {
     resultats: [...d.resultats, res("dec", "zn", 0.3), res("dec", "cd", 0.002), res("dec2025", "zn", 1), res("sans", "zn", 2)],
   };
   const r = construireResultats(dec, [], "VLE au 01/01/2027", false, "tout", "2026-12-08");
-  it("sortie du décanteur de 2026 reprise en tête, repérée « déc. », jugée comme un rejet", () => {
-    expect(r.lignes.map((l) => l.libelle)).toEqual(["13/01 déc.", "01/10", "19/11 n°1", "19/11 n°2", "25/11"]);
-    expect(r.lignes[0].avantFinition).toBe(true);
+  it("sortie du décanteur de 2026 reprise en tête, datée seule (pas de « déc. »), jugée comme un rejet", () => {
+    expect(r.lignes.map((l) => l.libelle)).toEqual(["13/01", "01/10", "19/11 n°1", "19/11 n°2", "25/11"]);
+    expect(r.lignes.map((l) => l.avantFinition)).toEqual([true, false, false, false, false]);
+    const zn = r.series.find((s) => s.parametre.id === "zn")!;
+    expect(zn.points.map((p) => p.avantFinition)).toEqual([true, false, false, false, false]);
     expect(r.lignes[0].cellules.get("zn")?.etat).toBe("non_conforme");
   });
   it("période courte : la référence sort de la période comme les autres", () => {
@@ -91,8 +93,14 @@ describe("résultats", () => {
     expect(r.nonValides).toBe(1);
   });
 
-  it("colonnes dans l'ordre d'affichage, paramètres présents seulement", () => {
-    expect(r.colonnes.map((p) => p.id)).toEqual(["ph", "cond", "zn", "cd"]);
+  it("tableau complet : tous les paramètres de l'arrêté, analysés ou non, sommes après les métaux", () => {
+    const avecHg: DonneesMesures = { ...d, parametres: [...d.parametres, { id: "hg", nom: "Mercure", symbole: "Hg", unite: "mg/L", famille: "Métaux", suiviArrete: true }, { id: "pfos", nom: "PFOS", symbole: "PFOS", unite: "µg/L", famille: "Organiques", suiviArrete: true }] };
+    const t = construireResultats(avecHg, releves, "VLE au 01/01/2027", false, "tout", "2026-12-08");
+    expect(t.colonnes.map((p) => p.id)).toEqual(["ph", "cond", "zn", "cd", "hg", "metaux-totaux", "metaux-totaux-2", "pfos"]);
+    expect([...t.nonAnalyses]).toEqual(["hg", "pfos"]);
+    const somme = t.lignes[3].cellules.get("metaux-totaux")!;
+    expect(somme.mesure.inferieurLQ).toBe(true); // Cd < LQ compté à sa LQ : majorant
+    expect(somme.manquants).toContain("Pb");
   });
 
   it("eaux recirculées : pas de conformité jugée, réserves conservées", () => {
@@ -115,7 +123,7 @@ describe("résultats", () => {
 
   it("courbes : pH, conductivité, DCO, MES, métaux totaux puis métaux SOLREM ; eaux recirculées signalées", () => {
     expect(r.series.map((s) => s.parametre.id)).toEqual(["ph", "cond", "metaux-totaux", "zn", "cd", "metaux-totaux-2"]);
-    expect(r.colonnesTracees.map((p) => p.id)).toEqual(["ph", "cond", "zn", "cd"]);
+    expect(r.colonnesTracees.map((p) => p.id)).toEqual(["ph", "cond", "metaux-totaux", "zn", "cd", "metaux-totaux-2"]);
     const zn = r.series.find((s) => s.parametre.id === "zn")!;
     expect(zn.points.map((p) => p.recircule)).toEqual([true, true, true, false]);
   });

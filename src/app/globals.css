@@ -27,9 +27,8 @@ main.tableau { max-width: 1180px; padding: 20px; }
 .pastille { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid #9fb8b3; text-decoration: none; }
 .pastille[aria-current="true"] { background: #fff; color: var(--entete); font-weight: 600; }
 .onglets { gap: 0; margin-top: 8px; }
-.onglets a, .onglet-futur { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; text-decoration: none; border-bottom: 3px solid transparent; }
+.onglets a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; text-decoration: none; border-bottom: 3px solid transparent; }
 .onglets a[aria-current="page"] { border-bottom-color: #fff; font-weight: 600; }
-.onglet-futur { color: #b9c9c5; }
 .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
 .carte { background: #fff; border: 1px solid #d5d8d2; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; min-width: 0; }
 .cartes .carte { margin-bottom: 0; }
@@ -307,3 +306,4 @@ figure.graphique details { overflow-x: auto; }
   .bilan h2 { break-after: avoid; }
   .bilan .voyant, .bilan svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+th.non-analyse { color: #5f6b66; font-weight: 500; }
