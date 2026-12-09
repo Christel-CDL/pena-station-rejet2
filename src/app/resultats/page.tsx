@@ -40,15 +40,15 @@ const COURT: Record<Referentiel, string> = { "VLE en vigueur": "VLE en vigueur",
 
 function Courbe({ s, referentiel, choix }: { s: Serie; referentiel: Referentiel; choix?: ReactNode }) {
   const metal = estMetal(s.parametre);
-  const facteur = metal && s.points.some((p) => p.mesure.unite === "mg/L") ? 1000 : 1;
+  const facteur = metal && s.points.some((p) => p.mesure?.unite === "mg/L") ? 1000 : 1;
   const unite = uniteColonne(s.parametre);
   const val = (v: number | null) => (v === null ? null : v * facteur);
   const somme = estSommeMetaux(s.parametre.id);
   const composants = s.parametre.id === PARAMETRE_METAUX_TOTAUX.id ? "Pb + Cu + Cr + Ni + Zn + Sn + Cd + Hg + Fe + Al" : "Mn + Fe + Co + Ni + Cu + Zn + Ag + Pb";
   const points = s.points.map((p) => ({
     libelle: p.manquants && p.manquants.length > 0 ? `${p.libelle} *` : p.libelle,
-    valeur: val(p.mesure.inferieurLQ ? p.mesure.lq : p.mesure.valeur),
-    inferieurLQ: p.mesure.inferieurLQ,
+    valeur: p.mesure === null ? null : val(p.mesure.inferieurLQ ? p.mesure.lq : p.mesure.valeur),
+    inferieurLQ: p.mesure?.inferieurLQ ?? false,
     recircule: p.recircule,
     avantFinition: p.avantFinition,
   }));

@@ -83,6 +83,65 @@ export function BarresAbattement({
   );
 }
 
+/**
+ * Barres horizontales (écran Efficacité) : une ligne par paramètre, une barre par prélèvement mesuré,
+ * valeur écrite au bout de la barre. Lisible quel que soit le nombre de paramètres (le libellé ne se
+ * chevauche jamais) ; un prélèvement sans abattement pour ce paramètre n'a pas de barre.
+ */
+export function BarresHorizontales({ groupes, series, couleurs, description }: { groupes: Groupe[]; series: string[]; couleurs: string[]; description: string }) {
+  const L = 560, G = 110, D = 70, HAUT = 30, BARRE = 18, ECART = 4, ESPACE = 16; // largeur proche de la carte : textes à leur taille réelle
+  const largeur = L - G - D;
+  const x = (p: number) => G + (Math.max(0, Math.min(100, p)) / 100) * largeur;
+  const blocs: { g: Groupe; barres: Barre[]; debut: number }[] = [];
+  for (const g of groupes) {
+    const barres = g.barres.filter((b) => b.pourcent !== null);
+    const prec = blocs.at(-1);
+    const debut = prec ? prec.debut + prec.barres.length * (BARRE + ECART) - ECART + ESPACE : HAUT;
+    blocs.push({ g, barres, debut });
+  }
+  const dernier = blocs.at(-1);
+  const curseur = dernier ? dernier.debut + dernier.barres.length * (BARRE + ECART) - ECART + ESPACE : HAUT;
+  const H = curseur + 4;
+  return (
+    <>
+      <div className="legende">
+        {series.map((s, i) => (
+          <span key={s}><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" fill={couleurs[i]} /></svg>{s}</span>
+        ))}
+      </div>
+      <svg viewBox={`0 0 ${L} ${H}`} className="svg-plein" role="img" aria-label={description}>
+        {[0, 25, 50, 75, 100].map((v) => (
+          <g key={v}>
+            <line x1={x(v)} y1={HAUT - 6} x2={x(v)} y2={H - 4} stroke={v === 0 ? "#9AA4A1" : "#E4E8E5"} />
+            <text x={x(v)} y={HAUT - 14} fontSize="13" fill="#4A5552" textAnchor="middle">{v} %</text>
+          </g>
+        ))}
+        {blocs.map(({ g, barres, debut }, gi) => {
+          const milieu = debut + (barres.length * (BARRE + ECART) - ECART) / 2;
+          return (
+            <g key={g.libelle}>
+              {gi > 0 && <line x1={6} y1={debut - ESPACE / 2} x2={L - 6} y2={debut - ESPACE / 2} stroke="#EEF0EC" />}
+              <text x={G - 10} y={milieu + 4} fontSize="14" fontWeight="600" fill="#18211F" textAnchor="end">{g.libelle}</text>
+              {barres.map((b, i) => {
+                const y0 = debut + i * (BARRE + ECART);
+                const fin = x(b.pourcent as number);
+                return (
+                  <g key={b.serie}>
+                    <rect x={G} y={y0} width={Math.max(0, fin - G)} height={BARRE} fill={couleurs[series.indexOf(b.serie)]}>
+                      <title>{`${g.libelle} · ${b.serie} : ${b.texte}`}</title>
+                    </rect>
+                    <text x={Math.max(fin, G) + 4} y={y0 + BARRE - 4} fontSize="13" fill="#18211F">{b.texte}</text>
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })}
+      </svg>
+    </>
+  );
+}
+
 export type Haltere = { libelle: string; entree: number | null; entreeLQ: boolean; sortie: number | null; sortieLQ: boolean; texte: string; miseEnRoute: boolean };
 export type Repere = { valeur: number; libelle: string; couleur: string; tirets?: string };
 

@@ -79,6 +79,13 @@ describe("résultats : référence avant finition", () => {
     expect(zn.points.map((p) => p.avantFinition)).toEqual([true, false, false, false, false]);
     expect(r.lignes[0].cellules.get("zn")?.etat).toBe("non_conforme");
   });
+  it("mêmes abscisses pour toutes les courbes ; aucune valeur quand le paramètre n'est pas analysé", () => {
+    for (const s of r.series) expect(s.points.map((p) => p.libelle)).toEqual(r.lignes.map((l) => l.libelle));
+    const cd = r.series.find((s) => s.parametre.id === "cd")!;
+    const absents = cd.points.filter((p, i) => !r.lignes[i].cellules.has("cd"));
+    expect(absents.length).toBeGreaterThan(0);
+    expect(absents.every((p) => p.mesure === null)).toBe(true);
+  });
   it("période courte : la référence sort de la période comme les autres", () => {
     const m = construireResultats(dec, [], "VLE au 01/01/2027", false, "30j", "2026-12-08");
     expect(m.lignes.some((l) => l.avantFinition)).toBe(false);

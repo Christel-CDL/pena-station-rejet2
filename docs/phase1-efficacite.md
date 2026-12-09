@@ -12,9 +12,9 @@ Maquette : `maquettes/Efficacite.dc.html`. Route : `/efficacite` (permission `co
 - Seules les analyses « Validé CDL » sont retenues (aperçu administratrice `?apercu=1`).
 
 ## Contenu
-1. Barres : abattement par paramètre, prélèvements après la mise en route.
+1. Barres horizontales (`BarresHorizontales`) : une ligne par paramètre mesuré après l'unité de finition, une barre par prélèvement (référence « décanteur seul » en gris, unité en bleu), valeur écrite au bout de la barre. Les paramètres analysés seulement en référence sont cités sous le graphique et lus dans le tableau de référence (09/12/2026 : l'ancien graphique en barres verticales devenait illisible avec les nombreux paramètres de la campagne LPL).
 2. Entrée → sortie pour un paramètre (Cuivre par défaut, `?param=`), seuils en lignes verticales (VLE en rouge, Antea en violet, signalée non validée). Un seuil > 1,5 × la plus forte mesure est écrit « hors échelle » sous le graphique.
-3. Tableau par palier de débit (débit lors du prélèvement) avec une colonne « Contexte » : mise en route, nombre de prélèvements, faits datés du JOURNAL avec leur source.
+3. Tableau par palier de débit (débit lors du prélèvement), limité aux paramètres ayant un abattement, avec une colonne « Contexte » : mise en route, nombre de prélèvements, faits datés du JOURNAL avec leur source.
 
 ## Reste à faire
 - Commentaire d'analyse : construit, commun aux écrans (docs/commentaires-analyse.md).
@@ -22,3 +22,5 @@ Maquette : `maquettes/Efficacite.dc.html`. Route : `/efficacite` (permission `co
 ## Référence avant finition (09/12/2026)
 
 Campagnes LPL de 2026 en sortie du décanteur lamellaire appariées à l'entrée du décanteur (point « Bassin (eaux brutes) », point d'eaux brutes de SOLREM) : abattement du décanteur seul, affiché en gris à côté de l'abattement décanteur + unité de finition (`reference`, `referenceSansEntree` dans `src/lib/efficacite.ts`). Les campagnes sans analyse de l'entrée sont listées sans abattement. Comparaison indicative : les campagnes et les prélèvements de l'unité ne sont pas simultanés.
+
+- Tableau de référence transposé (09/12/2026) : paramètres en lignes, prélèvements en colonnes (colonne « décanteur seul » sur fond beige).
