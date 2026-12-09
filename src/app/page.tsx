@@ -237,18 +237,24 @@ export default async function VueEnsemblePage({
                 {vue.journal.length === 0 ? (
                   <p className="vide">Aucun événement.</p>
                 ) : (
-                  <ul className="journal">
-                    {vue.journal.map((e) => (
-                      <li key={e.id}>
-                        <span className="journal-date">{dateCourte(e.date)}</span>
-                        <span>
-                          <strong>{e.titre}</strong>
-                          {e.type && <span className="note"> · {e.type}</span>}
-                          {e.statut === "Ouvert" && <span className="etiquette">Ouvert</span>}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <table className="table-journal">
+                    <caption className="sr">Derniers événements d&apos;exploitation</caption>
+                    <colgroup><col className="col-date" /><col className="col-type" /><col /><col /></colgroup>
+                    <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Événement</th><th scope="col">Incidence</th></tr></thead>
+                    <tbody>
+                      {vue.journal.map((e) => (
+                        <tr key={e.id}>
+                          <td>{dateCourte(e.date)}</td>
+                          <td>{e.type || "—"}</td>
+                          <th scope="row">
+                            {e.titre}
+                            {e.statut === "Ouvert" && <> <span className="etiquette">Ouvert</span></>}
+                          </th>
+                          <td>{e.incidence || "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 )}
               </section>
             </div>
