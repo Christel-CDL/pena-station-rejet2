@@ -61,3 +61,30 @@ export function createRecord(tableId: string, fields: Record<string, unknown>): 
 export function updateRecord(tableId: string, recordId: string, fields: Record<string, unknown>): Promise<AirtableRecord> {
   return ecrire("PATCH", `${tableId}/${recordId}`, { fields });
 }
+
+/** Crée plusieurs enregistrements, par lots de 10 (limite de l'API). Droits vérifiés par l'appelant. */
+export async function createRecords(tableId: string, liste: Record<string, unknown>[]): Promise<AirtableRecord[]> {
+  const crees: AirtableRecord[] = [];
+  for (let i = 0; i < liste.length; i += 10) {
+    const lot = liste.slice(i, i + 10).map((fields) => ({ fields }));
+    const r = (await ecrire("POST", tableId, { records: lot })) as unknown as { records: AirtableRecord[] };
+    crees.push(...r.records);
+  }
+  return crees;
+}
+
+/**
+ * Téléverse un fichier (5 Mo au plus) dans un champ pièce jointe d'un enregistrement existant
+ * (API « uploadAttachment » d'Airtable, contenu en base64). Droits vérifiés par l'appelant.
+ */
+export async function televerserPieceJointe(recordId: string, champId: string, nom: string, typeMime: string, contenu: Uint8Array): Promise<void> {
+  const pat = process.env.AIRTABLE_PAT;
+  if (!pat) throw new Error("AIRTABLE_PAT manquant (variable d'environnement serveur).");
+  const reponse = await fetch(`https://content.airtable.com/v0/${BASE_ID}/${recordId}/${champId}/uploadAttachment`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${pat}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ contentType: typeMime, filename: nom, file: Buffer.from(contenu).toString("base64") }),
+    cache: "no-store",
+  });
+  if (!reponse.ok) throw new Error(`Airtable pièce jointe : HTTP ${reponse.status}`);
+}

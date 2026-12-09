@@ -99,6 +99,7 @@ Règles :
 - Le PDF d'origine est stocké et lié au prélèvement (preuve pour la DREAL).
 - Notification à PENA et à Christel à chaque nouveau dépôt ; alerte immédiate si une valeur dépasse une VLE.
 - **Fait le 09/12/2026** : onglet « Validation » (administratrice) listant les prélèvements du rejet 2 non validés, comparés au référentiel applicable à leur date ; case de contrôle obligatoire ; à la validation, e-mail en cas de dépassement de VLE (concentration et/ou flux) ou d'hydrocarbures ≥ 70 % de la VLE (`src/lib/validation.ts`, `src/app/validation/`). Restent : dépôt et lecture des XLS Eurofins et LPL (fichiers exemples nécessaires), stockage du PDF, détection des doublons.
+- **Fait le 09/12/2026** : onglet « Déposer un rapport » (`deposer_rapport` : admin, pilotage, prestataire ; `src/app/deposer/`, règles dans `src/lib/depot-rapport.ts`). Le PDF du laboratoire (5 Mo au plus, contrôlé comme PDF) est joint au prélèvement (champ « Rapport (PDF) ») ; les valeurs sont **recopiées depuis le rapport** (saisie assistée : « 105 » en µg/L, « <5 » conservé « < LQ » avec la LQ, jamais 0 ; conversion µg/L → mg/L faite par l'app, texte d'origine gardé dans « Valeur rapportée »). Doublon refusé si même n° de dossier (espaces et casse ignorés) **ou** même date + point + laboratoire, sur tout le rejet 2, validé ou non. Le prélèvement est créé « à valider » avec « Déposé par » / « Déposé le » ; l'administratrice et le pilotage sont prévenus par e-mail ; l'onglet Validation affiche le lien vers le PDF. **La lecture automatique des XLS (Eurofins, LPL) reste à faire** : le classeur reçu le 09/12/2026 est la compilation des résultats tenue par PENA (2016-2026), pas un fichier du laboratoire.
 - Option ultérieure : adresse mail dédiée de réception (le laboratoire ou SOLREM y envoie le rapport, l'import est identique).
 
 À fournir pour développer les lecteurs : un exemple de fichier XLS Eurofins (disponible dans le dossier SOLREM) et un exemple de fichier XLS LPL (à demander à PENA ou au laboratoire).
@@ -112,16 +113,20 @@ Règles :
 | 2 | à la pose de la cuve (S2-S3 janvier 2027) | Connexion de l'automate, séries temporelles, alertes de dépassement |
 | 3 | après asservissement des pompes | Écran Météo et débit |
 
-## 7. État des données au 08/12/2026
+## 7. État des données au 09/12/2026
 
 - **Essais SOLREM** : 7 rejets Eurofins (17 → 25/11), eaux brutes + traitées, saisis dans `PRÉLÈVEMENTS` / `RÉSULTATS` (cadre « Suivi des performances SOLREM »). Rejets 1 à 5 recirculés (mise en route, pas de rejet au milieu).
 - **Autosurveillance PENA (LPL, 24 h asservi au débit)** : 16 campagnes 2025-2026 (point « Sortie décanteur (avant unité de finition) »), désormais complètes pour tous les paramètres de l'AP présents dans le classeur historique. Rien après le 01/06/2026 ; **le prélèvement 24 h de novembre 2026 est attendu** et sera ajouté.
+  - Contrôle du 09/12/2026 contre la compilation PENA (classeur historique BV1-BV4 2016-2026, onglet BV4, année 2026 seule) : les 5 campagnes 2026 (02/04, 10/03, 09/04, 04/05, 01/06) étaient déjà dans Airtable avec des valeurs identiques ; **aucun ajout, pas de doublon créé**.
+  - **Campagne du 13/01/2026 ajoutée le 09/12/2026** (rapport LPL « Décanteur BV4 - 2601 v2 », PDF du 30/01/2026, absente du classeur) : sortie décanteur (n° 1235989) et nouveau point « Entrée décanteur (eaux brutes) » (n° 1235988), 20 résultats chacun, **non validés** (à contrôler dans l'onglet Validation). Indice phénol, fluorures et AOX figurent au rapport mais ne sont pas suivis dans `PARAMÈTRES` (voir § 8).
 - **Seuils** : référentiels « VLE en vigueur » (jusqu'au 31/12/2026), « VLE au 01/01/2027 », « Proposition Antea vA » (non validée). Les 40 seuils réglementaires (concentration et flux, 20 paramètres × 2 référentiels) ont été **vérifiés et alignés sur le PDF de l'AP le 08/12/2026** (statut « Vérifié sur le document d'origine »). pH 5,5–8,5 : règle ICPE retenue par Christel.
 - **Limite connue** : la précision d'affichage des champs rollup/formule Airtable ne se règle pas par l'API (des 0 apparaissent) ; l'app doit formater elle-même.
 
 ## 8. Points ouverts
 
 - Pile technique et dépôt de `suivi-pena` à confirmer.
+- Indice phénol, fluorures et AOX : paramètres de l'AP présents dans les rapports LPL mais absents de la table `PARAMÈTRES` (et donc des seuils) ; à créer avec leurs VLE si Christel le valide.
+- Lecture automatique des XLS Eurofins et LPL : fichiers exemples du laboratoire à fournir.
 - Protocole de l'automate SOLREM (phase 2), en attente.
 - Surface du bassin versant du rejet 2, coefficient de ruissellement, capacité du bassin (phase 3).
 - Devenir des rejets 6 et 7 (rejetés ou recirculés) à confirmer par SOLREM.

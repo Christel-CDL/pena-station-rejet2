@@ -10,6 +10,7 @@ Demande de Christel Lacome du 09/12/2026. Règles dans `src/lib/alertes.ts` (mod
 | Boues du décanteur lamellaire ≥ seuil de vidange | saisie terrain | e-mail + événement « Vidange » (Ouvert) au journal |
 | Couche d'hydrocarbures du séparateur intégré ≥ seuil de vidange | saisie terrain | idem, un seul événement pour les deux |
 | Hydrocarbures totaux en sortie ≥ 70 % de la VLE | affichage de Vue d'ensemble et Résultats | bandeau d'alerte |
+| Nouveau rapport d'analyse déposé | dépôt (onglet « Déposer un rapport ») | e-mail « Nouveau rapport d'analyse à valider » avec lien vers l'onglet Validation ; la comparaison aux VLE se fait à la validation (ligne suivante), pas au dépôt, pour ne pas alerter sur une valeur mal recopiée |
 | Dépassement de VLE (concentration et/ou flux) sur les eaux traitées rejetées, ou hydrocarbures ≥ 70 % de la VLE | validation d'une analyse (onglet Validation, administratrice) | e-mail ; référentiel applicable à la date du prélèvement ; eaux recirculées (indiqué par SOLREM) : pas d'alerte |
 
 Les seuils de vidange sont des paramètres de l'écran Météo (`seuilBouesCm`, `seuilHcSeparateurCm`), **à renseigner** : tant qu'ils sont vides, aucune alerte de vidange n'est émise (aucune valeur supposée). Source attendue : notice du constructeur du décanteur ou consigne du vidangeur.

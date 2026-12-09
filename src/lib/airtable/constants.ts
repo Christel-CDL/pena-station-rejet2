@@ -43,9 +43,15 @@ export const PRELEVEMENTS_FIELDS = {
   // Validation dans l'application (créés le 09/12/2026) : date et compte, remplis par l'app.
   VALIDE_LE: "fldSphNpLsWfQyquz",
   VALIDE_PAR: "fldLjgy07mdHlMBsZ",
+  // Dépôt d'un rapport dans l'application (créés le 09/12/2026) : PDF du laboratoire, compte et date.
+  RAPPORT_PDF: "fldG0ZOT9l1Ld5hhr",
+  DEPOSE_PAR: "fldf2XajYTTElanYN",
+  DEPOSE_LE: "fldW6OjjagBmoMaTE",
+  SOURCE: "fldvfbzw1qECwezYc",
 } as const;
 
 export const RESULTATS_FIELDS = {
+  NOM: "fldh9f0twrlmaggSE",
   VALEUR_RAPPORTEE: "fldcWIpDxhXeLgW2h",
   VALEUR: "fldo7bQucMjJ9VOFw",
   INFERIEUR_LQ: "fld8voEnTFgduk9Nm",

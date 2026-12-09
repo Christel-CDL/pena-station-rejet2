@@ -26,8 +26,15 @@ function Analyse({ a }: { a: AnalyseAValider }) {
       {p.observations && <p className="note">Observations : {p.observations}</p>}
       {a.sortie ? (
         <p className="note">Comparaison au référentiel applicable à la date du prélèvement : <strong>{a.referentiel}</strong>.</p>
+      ) : p.point.startsWith("Sortie décanteur") ? (
+        <p className="note">Sortie du décanteur (autosurveillance LPL, avant l&apos;unité de finition) : affichée pour information, sans comparaison aux VLE dans cette file.</p>
       ) : (
         <p className="note">Eaux brutes : pas de comparaison aux VLE (elles servent au calcul de l&apos;abattement).</p>
+      )}
+      {p.rapportPdf ? (
+        <p className="note"><a href={p.rapportPdf.url} target="_blank" rel="noopener noreferrer">Ouvrir le rapport PDF ({p.rapportPdf.nom})</a> pour contrôler les valeurs.</p>
+      ) : (
+        <p className="note">Pas de PDF joint dans l&apos;application : contrôlez sur le rapport d&apos;origine.</p>
       )}
       {(a.depassements.length > 0 || a.alerteHc) && (
         <div role="alert" className="alerte">

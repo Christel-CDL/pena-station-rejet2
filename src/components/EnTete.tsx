@@ -38,6 +38,7 @@ export function EnTete({
   const onglets = [
     ...ONGLETS,
     ...(can(utilisateur.role, "saisir_passage") ? [{ libelle: "Saisie terrain", href: "/saisie" }] : []),
+    ...(can(utilisateur.role, "deposer_rapport") ? [{ libelle: "Déposer un rapport", href: "/deposer" }] : []),
     ...(can(utilisateur.role, "valider_prelevement") ? [{ libelle: "Validation", href: "/validation" }] : []),
     ...(can(utilisateur.role, "corriger_saisie") ? [{ libelle: "Corrections", href: "/corrections" }] : []),
     ...(can(utilisateur.role, "gerer_comptes") ? [{ libelle: "Comptes", href: "/comptes" }] : []),
