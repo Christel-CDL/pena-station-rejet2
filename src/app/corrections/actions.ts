@@ -1,10 +1,11 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { can } from "@/lib/auth/roles";
-import { appliquerCorrection, lireRelevesCorrigeables } from "@/lib/airtable/releves";
-import { CHAMPS_CORRIGEABLES, avertissements, ligneHistorique, validerCorrection } from "@/lib/correction-saisie";
+import { appliquerCorrection, lireRelevesCorrigeables, marquerSupprime } from "@/lib/airtable/releves";
+import { CHAMPS_CORRIGEABLES, avertissements, ligneHistorique, ligneSuppression, validerCorrection, validerSuppression } from "@/lib/correction-saisie";
 import { maintenantParis } from "@/lib/passages-regles";
 import type { Erreur } from "@/lib/saisie-regles";
 
@@ -47,4 +48,31 @@ export async function corrigerReleve(_prec: EtatCorrection, formData: FormData):
     console.error("[corrections] correction impossible :", e instanceof Error ? e.message : "erreur inconnue");
     return { statut: "erreur", message: "Enregistrement impossible pour le moment. Réessayez dans quelques minutes.", valeurs: brut, envoi: Date.now() };
   }
+}
+
+export type EtatSuppression = { statut: "repos" | "erreur"; message?: string; erreurs?: Erreur[]; motif?: string; envoi?: number };
+
+/**
+ * Suppression d'un relevé par l'administratrice (droit corriger_saisie revérifié ici).
+ * Le relevé reste dans Airtable, daté « Supprimé le », avec le motif dans son historique ;
+ * l'app ne l'affiche plus et ne l'utilise plus dans les calculs.
+ */
+export async function supprimerReleve(_prec: EtatSuppression, formData: FormData): Promise<EtatSuppression> {
+  const u = await getCurrentUser();
+  if (!u || !can(u.role, "corriger_saisie")) return { statut: "erreur", message: "Seule l'administratrice peut supprimer un relevé.", envoi: Date.now() };
+  const id = String(formData.get("id") ?? "");
+  const brut = { motif: String(formData.get("motif") ?? ""), confirmation: String(formData.get("confirmation") ?? "") };
+  const v = validerSuppression(brut);
+  if (!v.ok) return { statut: "erreur", message: "Le relevé n'a pas été supprimé.", erreurs: v.erreurs, motif: brut.motif, envoi: Date.now() };
+  const aujourdhui = maintenantParis().date;
+  try {
+    const avant = (await lireRelevesCorrigeables()).find((r) => r.id === id);
+    if (!avant) return { statut: "erreur", message: "Relevé introuvable : il a peut-être déjà été supprimé.", envoi: Date.now() };
+    await marquerSupprime(avant, ligneSuppression(aujourdhui, u.nom, v.motif), aujourdhui);
+    console.info("[corrections] relevé supprimé");
+  } catch (e) {
+    console.error("[corrections] suppression impossible :", e instanceof Error ? e.message : "erreur inconnue");
+    return { statut: "erreur", message: "Suppression impossible pour le moment. Réessayez dans quelques minutes.", motif: brut.motif, envoi: Date.now() };
+  }
+  redirect("/corrections?supprime=1");
 }
