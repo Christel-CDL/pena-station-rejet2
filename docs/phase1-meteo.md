@@ -7,7 +7,7 @@ Le calcul complet relève de la phase 3 (raccordement des sondes de niveau, auto
 ## Les quatre étapes
 1. **Prévision** : J+1 à J+3 de la table MÉTÉO (pas journalier) ; total sur 72 h seulement si les trois jours sont connus.
 2. **Volume ruisselé** = pluie (mm) × surface du bassin versant (ha) × 10 × coefficient de ruissellement. Surface et coefficient : à renseigner.
-3. **Remplissage du bassin** : dernier niveau relevé (relevés validés CDL). Le niveau relevé est la **hauteur d'eau indiquée par SOLREM** (sondes de niveau), prise telle quelle ; la conversion « hauteur utile − distance sous la bordure » a été abandonnée après vérification (C. Lacome, 09/12/2026). Taux = hauteur d'eau ÷ hauteur utile, borné entre 0 et 100 % (`remplissage`, `src/lib/meteo-debit.ts`).
+3. **Niveau d'eau du bassin** : dernier niveau relevé (relevés validés CDL). Le niveau relevé est la **hauteur d'eau indiquée par SOLREM** (sondes de niveau), prise telle quelle ; la conversion « hauteur utile − distance sous la bordure » a été abandonnée après vérification (C. Lacome, 09/12/2026). Aucun taux de remplissage n'est calculé : le rapport hauteur d'eau ÷ hauteur utile (280 cm) ne représente pas le remplissage réel (C. Lacome, 09/12/2026) ; la relation hauteur–volume du bassin reste à établir (phase 3).
 4. **Débit conseillé** = le plus petit des plafonds connus ; aucun conseil sans plafond qualité ; provisoire tant que le plafond efficacité n'est pas fixé.
 
 ## Les trois plafonds
