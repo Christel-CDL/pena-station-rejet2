@@ -23,8 +23,7 @@ export function evenementsDeSaisie(s: Saisie, etatPrecedent: string | null, orga
     evenements.push({
       date: s.date,
       titre: "Passage en recirculation",
-      // La liste « Type » du journal n'a pas de valeur « Recirculation » : réglage d'exploitation, pour information.
-      type: "Réglage",
+      type: "Recirculation",
       statut: "Pour information",
       description: [
         `Recirculation constatée au passage du ${dateLongue(s.date)} à ${s.heure}${etatPrecedent ? ` (état précédent : ${etatPrecedent.toLowerCase()})` : ""}.`,
@@ -53,7 +52,7 @@ export function evenementsDeSaisie(s: Saisie, etatPrecedent: string | null, orga
 
 /** Remontent à l'app de suivi : les incidents (pannes) et les passages en recirculation. */
 export function aRemonterAuSuivi(ev: Pick<NouvelEvenement, "type" | "titre">): boolean {
-  return ev.type === "Incident" || ev.titre === "Passage en recirculation";
+  return ev.type === "Incident" || ev.type === "Recirculation";
 }
 
 // App de suivi PENA, base app6sehe4hMHO1NXe (docs/SOLREM_acces_donnees.md § 6), table ENTRÉES À VALIDER.

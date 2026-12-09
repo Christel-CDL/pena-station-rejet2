@@ -62,7 +62,7 @@ export async function CommentairesAnalyse({ ecran, utilisateur }: { ecran: Ecran
       ))}
       <p className="carte-note">
         Analyse évolutive, distincte des règles réglementaires. Chaque commentaire porte son auteur et sa date ; seule l&apos;administratrice peut en ajouter ou les valider.
-        {admin && " Un commentaire à valider n'est visible que de vous ; une fois validé, il est montré aux autres comptes selon sa diffusion."}
+        {admin && " Un commentaire à valider est visible de vous, du pilotage et du prestataire (signalé « à valider ») ; la lecture seule ne voit que les commentaires validés. « Sans SOLREM » le cache aux comptes SOLREM."}
       </p>
       {admin && retires.length > 0 && (
         <details>

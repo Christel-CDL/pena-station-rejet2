@@ -34,7 +34,7 @@ const d: DonneesMesures = {
     { id: "ph", nom: "pH", symbole: "pH", unite: "unité pH", famille: "Physico-chimie", suiviArrete: true },
   ],
   seuils: [{ parametreId: "cu", referentiel: "VLE au 01/01/2027", seuil: { concMax: 0.011, concMin: null, fluxMax: null, unite: "mg/L", source: "AP", statut: "" } }],
-  journal: [{ id: "j", date: "2026-11-24", titre: "Changement de palier", type: "", description: "", incidence: "", statut: "", source: "CR SOLREM" }],
+  journal: [{ id: "j", date: "2026-11-24", titre: "Changement de palier", type: "", description: "", incidence: "", statut: "", source: "CR SOLREM", commentaire: "" }],
 };
 
 describe("efficacité", () => {

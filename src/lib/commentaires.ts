@@ -3,7 +3,9 @@
 // Règles pures, testées.
 import { COMMENTAIRES_FIELDS as F } from "@/lib/airtable/constants";
 
-export const ECRANS = ["Vue d'ensemble", "Résultats", "Efficacité", "Flux", "Exploitation", "Météo et débit"] as const;
+// Écrans qui affichent les commentaires (décision du 09/12/2026). Un commentaire rattaché à un autre écran
+// reste dans Airtable mais n'est plus affiché.
+export const ECRANS = ["Vue d'ensemble", "Résultats", "Efficacité"] as const;
 export type Ecran = (typeof ECRANS)[number];
 export const STATUTS_COMMENTAIRE = ["À valider", "Validé", "Retiré"] as const;
 export type StatutCommentaire = (typeof STATUTS_COMMENTAIRE)[number];
@@ -49,14 +51,17 @@ export function versCommentaire(id: string, c: Record<string, unknown>): Comment
 export type Lecteur = { role: string; organisation: string };
 
 /**
- * Visibilité : l'administratrice voit les commentaires à valider et validés ; les autres comptes, les seuls
- * commentaires validés, et pas ceux diffusés « Sans SOLREM » si leur organisation est SOLREM. Un commentaire
- * retiré n'est plus affiché (il reste dans Airtable).
+ * Visibilité (décision du 09/12/2026) : l'administratrice, le pilotage et le prestataire voient les commentaires
+ * à valider (signalés comme tels) et validés ; la lecture seule, les seuls commentaires validés. Pour tout compte
+ * autre que l'administratrice, un commentaire diffusé « Sans SOLREM » est caché si son organisation est SOLREM.
+ * Un commentaire retiré n'est plus affiché (il reste dans Airtable).
  */
+export const ROLES_VOYANT_A_VALIDER = ["admin", "pilotage", "prestataire"] as const;
+
 export function estVisible(c: Commentaire, lecteur: Lecteur): boolean {
   if (c.statut === "Retiré") return false;
   if (lecteur.role === "admin") return true;
-  if (c.statut !== "Validé") return false;
+  if (c.statut === "À valider" && !(ROLES_VOYANT_A_VALIDER as readonly string[]).includes(lecteur.role)) return false;
   return c.diffusion === "Tous les comptes" || !lecteur.organisation.toLowerCase().includes("solrem");
 }
 
