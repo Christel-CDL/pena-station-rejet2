@@ -18,7 +18,7 @@ Pile alignée sur `pena-suivi-app` (décision du 08/12/2026) : Next.js 16 (App R
 - pH : plage 5,5 – 8,5.
 - Trois référentiels : VLE en vigueur (jusqu'au 31/12/2026), VLE au 01/01/2027, proposition Antea vA (non validée, à signaler comme telle).
 - Résultats Eurofins avec réserve (▲ accréditation retirée, # délai dépassé) : afficher la réserve.
-- Eaux recirculées : pas de flux rejeté.
+- Eaux recirculées : pas de flux rejeté. Un prélèvement ou un relevé n'est mis en recirculation (« Recirculé vers le bassin », « Recirculation ») **que si SOLREM l'indique** (fiche, relevé ou courriel), jamais sur une déclaration d'un tiers ; à défaut, « Rejeté au milieu » / « Rejet ouvert » (décision du 09/12/2026).
 - Vocabulaire : « rejet 2 », jamais « BV4a » seul. Les prélèvements sont repérés par leur date, jamais « Rejet n » ou « Rn ».
 - Règles réglementaires (fixes, sourcées) et commentaires d'analyse (évolutifs, signés auteur + date + statut) toujours affichés séparément.
 

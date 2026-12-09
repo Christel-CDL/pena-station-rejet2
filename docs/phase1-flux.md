@@ -55,3 +55,7 @@ Valeurs antérieures, pour revenir en arrière si besoin :
 | 23/11/2026 | 20 m³/h | Recirculé vers le bassin |
 | 24/11/2026 | 20 m³/h | À confirmer |
 | 25/11/2026 | 25 m³/h | À confirmer |
+
+## Règle de recirculation (09/12/2026)
+
+Christel a précisé : la recirculation n'est retenue **que si SOLREM l'indique**. Les valeurs « Recirculé vers le bassin » ci-dessus reposaient sur sa déclaration du 08/12, pas sur SOLREM. Les courriels de V. Lorcet (SOLREM) du 18/11, 23/11, 27/11 et 08/12 ne mentionnent aucune recirculation : celui du 18/11 signale seulement que l'alimentation de l'unité a été suspendue la nuit. Les 7 prélèvements restent donc « Rejeté au milieu ». Une ligne datée du 09/12/2026 a été ajoutée aux Observations des 5 prélèvements qui citaient la recirculation, sans réécrire le texte d'origine.
