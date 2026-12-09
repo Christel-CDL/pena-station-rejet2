@@ -7,7 +7,7 @@ import { accesContrat, can } from "@/lib/auth/roles";
 import { REFERENTIELS, cleDuReferentiel, type Referentiel } from "@/lib/conformite/regles";
 
 // Onglets de la maquette Main.dc.html. Seuls les écrans livrés sont des liens.
-const ONGLETS: { libelle: string; href?: string }[] = [
+const ONGLETS: { libelle: string; href: string }[] = [
   { libelle: "Vue d'ensemble", href: "/" },
   { libelle: "Résultats", href: "/resultats" },
   { libelle: "Efficacité", href: "/efficacite" },
@@ -71,13 +71,9 @@ export function EnTete({
         </nav>
       )}
       <nav aria-label="Écrans" className="onglets">
-        {onglets.map((o) =>
-          o.href ? (
-            <Link key={o.libelle} href={o.href} aria-current={o.libelle === actif ? "page" : undefined}>{o.libelle}</Link>
-          ) : (
-            <span key={o.libelle} className="onglet-futur" title="Écran à venir (phase 1)">{o.libelle}</span>
-          ),
-        )}
+        {onglets.map((o) => (
+          <Link key={o.libelle} href={o.href} aria-current={o.libelle === actif ? "page" : undefined}>{o.libelle}</Link>
+        ))}
       </nav>
     </header>
   );

@@ -11,10 +11,6 @@ const LIBELLES: Record<Etat, string> = {
   pas_de_rejet: "Pas de rejet (eaux recirculées)",
 };
 
-export function libelleEtat(etat: Etat): string {
-  return LIBELLES[etat];
-}
-
 export function Voyant({ etat }: { etat: Etat }) {
   const label = LIBELLES[etat];
   if (etat === "sans_seuil" || etat === "sans_mesure") return <span className="voyant-texte">—<span className="sr">{label}</span></span>;

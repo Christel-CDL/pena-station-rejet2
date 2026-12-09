@@ -50,6 +50,7 @@ function Courbe({ s, referentiel, choix }: { s: Serie; referentiel: Referentiel;
     valeur: val(p.mesure.inferieurLQ ? p.mesure.lq : p.mesure.valeur),
     inferieurLQ: p.mesure.inferieurLQ,
     recircule: p.recircule,
+    avantFinition: p.avantFinition,
   }));
   const estPh = s.parametre.nom === "pH";
   const max = s.seuil?.concMax ?? null;
@@ -101,7 +102,7 @@ function Courbe({ s, referentiel, choix }: { s: Serie; referentiel: Referentiel;
   );
 }
 
-/** Tableau des eaux traitées : sur l'écran, les paramètres tracés ; en fenêtre, tous les paramètres analysés. */
+/** Tableau des eaux traitées : sur l'écran, les paramètres tracés ; en fenêtre, tous les paramètres de l'arrêté. */
 function TableauEauxTraitees({ r, colonnes, titreId, editable }: {
   r: ReturnType<typeof construireResultats>;
   colonnes: Parametre[];
@@ -118,7 +119,11 @@ function TableauEauxTraitees({ r, colonnes, titreId, editable }: {
             <th scope="col">Débit</th>
             <th scope="col">Rapport</th>
             {colonnes.map((p) => (
-              <th key={p.id} scope="col">{p.symbole || p.nom}{uniteColonne(p) && !estMetal(p) ? <span className="unite"> {uniteColonne(p)}</span> : null}</th>
+              <th key={p.id} scope="col" className={r.nonAnalyses.has(p.id) ? "non-analyse" : undefined}>
+                {estSommeMetaux(p.id) ? (p.id === PARAMETRE_METAUX_TOTAUX.id ? "Métaux totaux" : "Métaux totaux (2ᵉ somme)") : p.symbole || p.nom}
+                {uniteColonne(p) && !estMetal(p) ? <span className="unite"> {uniteColonne(p)}</span> : null}
+                {r.nonAnalyses.has(p.id) && <span className="unite"> non analysé</span>}
+              </th>
             ))}
           </tr>
         </thead>
@@ -128,7 +133,7 @@ function TableauEauxTraitees({ r, colonnes, titreId, editable }: {
               <th scope="row">{l.libelle}{!l.prelevement.valide && <span className="reserve"> non validé</span>}</th>
               <td>
                 {l.avantFinition ? (
-                  "Oui · avant finition"
+                  "Oui · sortie décanteur, avant finition"
                 ) : editable(l.prelevement.devenir) ? (
                   <form action={changerDevenir} className="form-ligne">
                     <input type="hidden" name="id" value={l.prelevement.id} />
@@ -153,6 +158,7 @@ function TableauEauxTraitees({ r, colonnes, titreId, editable }: {
                 return (
                   <td key={p.id} className={depasse ? "depasse-vle" : undefined}>
                     {valeurCellule(c.mesure, estMetal(p), nombre)}
+                    {c.manquants && c.manquants.length > 0 && <abbr title={`Somme partielle : ${c.manquants.join(", ")} non analysé(s)`}> *</abbr>}
                     {depasse && <span className="sr"> (au-dessus du seuil)</span>}
                     {reperes && <span className="reperes"> {reperes}</span>}
                   </td>
@@ -257,8 +263,9 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
           <>
             <p className="explication">
               Chaque point est une analyse à la date du prélèvement, au point de rejet : eaux traitées par l&apos;unité de finition et,
-              en référence « avant finition », campagnes d&apos;autosurveillance LPL de 2026 en sortie du décanteur lamellaire (repérées « déc. », bilans 24 h,
-              analyses complètes de l&apos;arrêté).
+              en référence « avant finition », campagnes d&apos;autosurveillance LPL de 2026 en sortie du décanteur lamellaire (bilans 24 h,
+              analyses complètes de l&apos;arrêté), tracées à gauche en carrés gris et séparées des eaux traitées par l&apos;unité (ronds verts).
+              Dates au format jour/mois (2026).
               {doublons.size > 0 && ` Plusieurs prélèvements le même jour sont numérotés (n° 1, n° 2) : ${[...doublons].join(", ")}.`}{" "}
               Point plein : valeur mesurée ; point creux : inférieur à la limite de quantification (tracé à la LQ). Zone grise : eaux recirculées, pas de rejet au milieu.
             </p>
@@ -305,7 +312,11 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
                     <div className="bloc-actions">
                       <Fenetre libelle="Toutes les analyses" titre="Toutes les analyses – eaux traitées" large>
                         <TableauEauxTraitees r={r} colonnes={r.colonnes} titreId="t-tous" editable={() => false} />
-                        <p className="explication">Tous les paramètres analysés sur la période (métaux en µg/L). Rouge gras : au-dessus du seuil « {referentiel} ».</p>
+                        <p className="explication">
+                          Tous les paramètres de l&apos;arrêté préfectoral du 23/01/2023 pour le rejet 2, analysés ou non (« non analysé » : aucune analyse sur la période),
+                          puis ceux mesurés hors arrêté. Métaux en µg/L ; métaux totaux en mg/L, calculés par l&apos;application (* : somme partielle, composants
+                          non analysés ce jour-là). Rouge gras : au-dessus du seuil « {referentiel} ». Faire défiler horizontalement pour voir toutes les colonnes.
+                        </p>
                       </Fenetre>
                       {peutExporter && <a className="bouton-secondaire" href={`/resultats/export${lien({})}`}>Exporter (Excel)</a>}
                     </div>

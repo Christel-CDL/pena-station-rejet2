@@ -25,11 +25,11 @@ export function debutPeriode(periode: Periode, aujourdhui: string): string | nul
   return null;
 }
 
-export type Cellule = { mesure: Mesure; etat: Etat; reserves: string[] };
+export type Cellule = { mesure: Mesure; etat: Etat; reserves: string[]; manquants?: string[] }; // manquants : somme partielle
 
 export type LigneResultat = {
   prelevement: Prelevement;
-  libelle: string; // « 19/11 n°1 » ; « 13/01 déc. » pour la sortie du décanteur
+  libelle: string; // « 19/11 n°1 » : la date seule, le point est porté par avantFinition
   avantFinition: boolean; // sortie du décanteur lamellaire, avant l'unité de finition (référence « avant »)
   cellules: Map<string, Cellule>; // par id de paramètre
 };
@@ -37,11 +37,12 @@ export type LigneResultat = {
 export type Serie = {
   parametre: Parametre;
   seuil: Seuil | null;
-  points: { libelle: string; mesure: Mesure; recircule: boolean; manquants?: string[] }[];
+  points: { libelle: string; mesure: Mesure; recircule: boolean; avantFinition: boolean; manquants?: string[] }[];
 };
 
 export type Resultats = {
-  colonnes: Parametre[]; // tous les paramètres mesurés (tableau complet, en fenêtre)
+  colonnes: Parametre[]; // tableau complet (fenêtre, export) : tous les paramètres de l'arrêté, analysés ou non, et ceux mesurés hors arrêté
+  nonAnalyses: Set<string>; // colonnes sans aucune analyse sur la période
   colonnesTracees: Parametre[]; // paramètres représentés par une courbe (tableau de l'écran)
   lignes: LigneResultat[];
   series: Serie[]; // courbes permanentes, métaux totaux, métaux SOLREM, puis le paramètre choisi
@@ -89,15 +90,34 @@ export function construireResultats(
       if (!parametres.has(r.parametreId)) continue;
       cellules.set(r.parametreId, { mesure: r.mesure, etat: conformiteSelonRejet(conformiteConcentration(r.mesure, seuilDe(r.parametreId)), p.devenir === "Recirculé vers le bassin"), reserves: reserves(r.mesure.valeurRapportee) });
     }
-    const avantFinition = p.point === POINT_SORTIE_DECANTEUR;
-    const libelle = libelles.get(p.id) ?? p.date;
-    return { prelevement: p, libelle: avantFinition ? `${libelle} déc.` : libelle, avantFinition, cellules };
+    return { prelevement: p, libelle: libelles.get(p.id) ?? p.date, avantFinition: p.point === POINT_SORTIE_DECANTEUR, cellules };
   });
 
   const presents = new Set(lignes.flatMap((l) => [...l.cellules.keys()]));
-  const colonnes = [...presents]
-    .map((id) => parametres.get(id) as Parametre)
-    .sort((a, b) => rang(a.nom) - rang(b.nom) || a.nom.localeCompare(b.nom));
+  const ordre = (a: Parametre, b: Parametre) => rang(a.nom) - rang(b.nom) || a.nom.localeCompare(b.nom);
+  const colonnes = [...presents].map((id) => parametres.get(id) as Parametre).sort(ordre);
+
+  // Sommes des métaux totaux de l'AP (calculées), ajoutées aux cellules de chaque prélèvement.
+  const nomDe = (id: string) => parametres.get(id)?.nom ?? "";
+  const seuilSomme = seuilMetauxTotaux(referentiel);
+  for (const l of lignes) {
+    const parNom = new Map([...l.cellules].map(([id, c]) => [nomDe(id), c.mesure]));
+    for (const [parametre, composants] of [[PARAMETRE_METAUX_TOTAUX, COMPOSANTS_METAUX_TOTAUX], [PARAMETRE_METAUX_TOTAUX_2, COMPOSANTS_METAUX_TOTAUX_2]] as const) {
+      const s = sommeMetauxTotaux(parNom, composants);
+      if (!s) continue;
+      const etat = conformiteSelonRejet(conformiteConcentration(s.mesure, seuilSomme), l.prelevement.devenir === "Recirculé vers le bassin");
+      l.cellules.set(parametre.id, { mesure: s.mesure, etat, reserves: [], manquants: s.manquants });
+    }
+  }
+  const sommes = [PARAMETRE_METAUX_TOTAUX, PARAMETRE_METAUX_TOTAUX_2];
+  const sommesPresentes = sommes.filter((p) => lignes.some((l) => l.cellules.has(p.id)));
+
+  // Tableau complet : chaque paramètre de l'arrêté a sa colonne, même non analysé (« — »), pour que
+  // l'absence d'analyse se voie ; les sommes de métaux totaux suivent les métaux.
+  const tous = [...d.parametres.filter((p) => p.suiviArrete || presents.has(p.id))].sort(ordre);
+  const dernierMetal = tous.findLastIndex((p) => estMetal(p));
+  const colonnesCompletes = [...tous.slice(0, dernierMetal + 1), ...sommes, ...tous.slice(dernierMetal + 1)];
+  const nonAnalyses = new Set(colonnesCompletes.filter((p) => !presents.has(p.id) && !sommesPresentes.includes(p)).map((p) => p.id));
 
   // Courbes permanentes (décision du 09/12/2026) : pH, conductivité, DCO, MES, puis la somme des métaux
   // totaux, puis les métaux suivis par SOLREM en commençant par le cuivre. Tout autre paramètre (ceux de
@@ -114,34 +134,29 @@ export function construireResultats(
       seuil: seuilDe(p.id),
       points: lignes.flatMap((l) => {
         const c = l.cellules.get(p.id);
-        return c ? [{ libelle: l.libelle, mesure: c.mesure, recircule: l.prelevement.devenir === "Recirculé vers le bassin" }] : [];
+        return c
+          ? [{ libelle: l.libelle, mesure: c.mesure, recircule: l.prelevement.devenir === "Recirculé vers le bassin", avantFinition: l.avantFinition, manquants: c.manquants }]
+          : [];
       }),
     });
-  const nomDe = (id: string) => parametres.get(id)?.nom ?? "";
-  const somme = (parametre: Parametre, composants: readonly string[]): Serie => ({
-    parametre,
-    seuil: seuilMetauxTotaux(referentiel),
-    points: lignes.flatMap((l) => {
-      const s = sommeMetauxTotaux(new Map([...l.cellules].map(([id, c]) => [nomDe(id), c.mesure])), composants);
-      return s ? [{ libelle: l.libelle, mesure: s.mesure, recircule: l.prelevement.devenir === "Recirculé vers le bassin", manquants: s.manquants }] : [];
-    }),
-  });
+  const somme = (parametre: Parametre): Serie => ({ ...courbe(parametre), seuil: seuilSomme });
   // Seconde somme de l'AP après les métaux SOLREM (la première reste à la place du cuivre, décision du 09/12/2026).
   const series: Serie[] = [
     ...avant.map(courbe),
-    somme(PARAMETRE_METAUX_TOTAUX, COMPOSANTS_METAUX_TOTAUX),
+    somme(PARAMETRE_METAUX_TOTAUX),
     ...metaux.map(courbe),
-    somme(PARAMETRE_METAUX_TOTAUX_2, COMPOSANTS_METAUX_TOTAUX_2),
+    somme(PARAMETRE_METAUX_TOTAUX_2),
     ...(autre ? [courbe(autre)] : []),
   ].filter((s) => s.points.length > 0);
-  const colonnesTracees = series.map((s) => s.parametre).filter((p) => presents.has(p.id));
+  const colonnesTracees = series.map((s) => s.parametre);
 
   const relevesRetenus = releves
     .filter((r) => (r.valide || inclureNonValides) && dansPeriode(r.date))
     .sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure));
 
   return {
-    colonnes,
+    colonnes: colonnesCompletes,
+    nonAnalyses,
     colonnesTracees,
     lignes,
     series,
