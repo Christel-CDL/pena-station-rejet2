@@ -27,6 +27,13 @@ export const PARAMETRES_BASSIN: ParametresBassin = {
 
 /** Débit nominal maximal de la station : palier Q6 du plan d'essais SOLREM (docs/SOLREM_acces_donnees.md). */
 export const CAPACITE_STATION_M3H = 35;
+/** Débit maximal conseillé avec les VLE au 01/01/2027 : 32,40 m³/h, et non 35 (C. Lacome, 09/12/2026). */
+export const CAPACITE_VLE_2027_M3H = 32.4;
+
+/** Plafond « capacité » selon le référentiel choisi. */
+export function capaciteStation(referentiel: Referentiel): number {
+  return referentiel === "VLE au 01/01/2027" ? CAPACITE_VLE_2027_M3H : CAPACITE_STATION_M3H;
+}
 
 export type Prevision = { date: string; source: string; jours: [number | null, number | null, number | null]; total: number | null };
 
@@ -53,10 +60,20 @@ export function dernierNiveau(releves: Releve[]): { date: string; heure: string;
   return r ? { date: r.date, heure: r.heure, cm: r.hauteur as number } : null;
 }
 
-/** Taux de remplissage (%) à partir du niveau ; null tant que la hauteur maximale n'est pas connue. */
-export function remplissage(niveauCm: number | null, hauteurMaxCm: number | null): number | null {
-  if (niveauCm === null || hauteurMaxCm === null || hauteurMaxCm <= 0) return null;
-  return (niveauCm / hauteurMaxCm) * 100;
+/**
+ * Le niveau relevé (sonde ou mesure) est la distance entre la bordure de référence du bassin et l'eau (cm),
+ * pas la hauteur d'eau (C. Lacome, 09/12/2026). Hauteur d'eau = hauteur utile − distance, bornée à [0, hauteur utile].
+ * Null tant que la hauteur utile n'est pas connue.
+ */
+export function hauteurEau(distanceCm: number | null, hauteurMaxCm: number | null): number | null {
+  if (distanceCm === null || hauteurMaxCm === null || hauteurMaxCm <= 0) return null;
+  return Math.min(hauteurMaxCm, Math.max(0, hauteurMaxCm - distanceCm));
+}
+
+/** Taux de remplissage (%) à partir de la distance bordure-eau relevée ; null tant que la hauteur utile n'est pas connue. */
+export function remplissage(distanceCm: number | null, hauteurMaxCm: number | null): number | null {
+  const eau = hauteurEau(distanceCm, hauteurMaxCm);
+  return eau === null ? null : (eau / (hauteurMaxCm as number)) * 100;
 }
 
 export type PlafondQualite = { date: string; parametre: string; m3h: number; concentrationMgL: number; fluxMaxGj: number };
@@ -99,10 +116,14 @@ export type Conseil = { m3h: number; limitant: "qualité" | "efficacité" | "cap
  * Débit conseillé = le plus petit des plafonds connus. Le plafond « efficacité » n'est pas encore fixé
  * (paliers 30 et 35 m³/h à réaliser) : le conseil est donc provisoire. Proposition seulement.
  */
-export function debitConseille(qualite: PlafondQualite | null, plafondEfficacite: number | null = null): Conseil | null {
+export function debitConseille(
+  qualite: PlafondQualite | null,
+  plafondEfficacite: number | null = null,
+  capacite: number = CAPACITE_STATION_M3H,
+): Conseil | null {
   if (!qualite) return null; // sans plafond qualité, aucun conseil : la capacité seule ne garantit pas la conformité
   const candidats: { m3h: number; limitant: Conseil["limitant"] }[] = [
-    { m3h: CAPACITE_STATION_M3H, limitant: "capacité" },
+    { m3h: capacite, limitant: "capacité" },
     { m3h: qualite.m3h, limitant: "qualité" },
   ];
   if (plafondEfficacite !== null) candidats.push({ m3h: plafondEfficacite, limitant: "efficacité" });

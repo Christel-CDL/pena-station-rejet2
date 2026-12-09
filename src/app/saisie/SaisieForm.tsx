@@ -215,7 +215,7 @@ function Champs({
             {message("debit")}
           </label>
           <label htmlFor="hauteur">
-            Niveau bassin (cm)
+            Niveau bassin (cm sous la bordure)
             <input type="text" inputMode="decimal" autoComplete="off" {...attributs("hauteur")} />
             {message("hauteur")}
           </label>

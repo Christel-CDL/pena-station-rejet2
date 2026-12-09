@@ -26,7 +26,7 @@ export const MESURES = {
   turbSortie: { libelle: "Turbidité sortie", min: 0, max: 10000 },
   index: { libelle: "Index compteur", min: 0, max: 1e9 },
   debit: { libelle: "Débit", min: 0, max: 200 },
-  hauteur: { libelle: "Niveau bassin", min: 0, max: 1000 },
+  hauteur: { libelle: "Niveau bassin (sous la bordure)", min: 0, max: 1000 },
 } as const satisfies Record<string, Borne>;
 export type CleMesure = keyof typeof MESURES;
 export const CLES_MESURES = Object.keys(MESURES) as CleMesure[];

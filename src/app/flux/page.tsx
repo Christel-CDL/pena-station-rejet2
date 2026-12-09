@@ -5,6 +5,9 @@ import { can } from "@/lib/auth/roles";
 import { lireMesures } from "@/lib/airtable/mesures";
 import { lireMeteo } from "@/lib/airtable/exploitation";
 import { lireReleves } from "@/lib/airtable/releves";
+import { lireParametresBassin } from "@/lib/airtable/parametres-bassin";
+import { valeursBassin } from "@/lib/parametres-bassin";
+import { hauteurEau } from "@/lib/meteo-debit";
 import { decalerJours } from "@/lib/saisie-regles";
 import { colonnesJours, colonnesMois, construireJours, dernierIndex } from "@/lib/exploitation";
 import { referentielDepuisCle } from "@/lib/conformite/regles";
@@ -73,8 +76,21 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
   };
   const lienApercu = lien({ apercu: apercu ? "" : "1" });
 
+  // Hauteur utile du bassin (paramètres du bassin) : une lecture impossible laisse le niveau en distance brute.
+  let hauteurMax: number | null = null;
+  try {
+    hauteurMax = valeursBassin(await lireParametresBassin()).hauteurMaxCm;
+  } catch (e) {
+    console.error("[flux] paramètres du bassin illisibles :", e instanceof Error ? e.message : "erreur inconnue");
+  }
+  // Le niveau relevé est la distance bordure de référence → eau ; converti en hauteur d'eau quand la hauteur utile est connue.
+  const eauConnue = hauteurMax !== null;
+  const libelleNiveau = eauConnue ? "Hauteur d'eau dans le bassin" : "Distance bordure – eau";
+
   // Bassin : relevés validés par CDL seulement, sauf aperçu administratrice (même règle que les analyses).
-  const releves = tousReleves.filter((r) => r.valide || apercu);
+  const releves = tousReleves
+    .filter((r) => r.valide || apercu)
+    .map((r) => (eauConnue ? { ...r, hauteur: hauteurEau(r.hauteur, hauteurMax) } : r));
   const relevesNonValides = tousReleves.filter((r) => !r.valide).length;
   const debut = periode === "route" ? DEBUT_MISE_EN_ROUTE : decalerJours(aujourdhui, periode === "30j" ? -29 : -89);
   const jours = construireJours(meteo, releves, debut, aujourdhui);
@@ -248,8 +264,13 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
             </section>
             <section className="carte">
               <h3>Niveau du bassin</h3>
-              <p className="chiffre">{niveau ? `${nombre(niveau.hauteur as number)} cm` : "—"}</p>
-              <p className="note">{niveau ? `Relevé du ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""}.` : "Aucun relevé validé. Sonde de niveau prévue en phase 2."}</p>
+              <p className="chiffre">{niveau ? `${nombre(niveau.hauteur as number)} cm${eauConnue ? " d'eau" : " sous la bordure"}` : "—"}</p>
+              <p className="note">
+                {niveau ? `Relevé du ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""}. ` : "Aucun relevé validé. Sonde de niveau prévue en phase 2. "}
+                {eauConnue
+                  ? `Hauteur d'eau = hauteur utile (${nombre(hauteurMax as number)} cm) − distance relevée sous la bordure de référence.`
+                  : "Distance relevée sous la bordure de référence ; hauteur utile du bassin à renseigner (écran Météo et débit)."}
+              </p>
             </section>
             <section className="carte">
               <h3>Pluie sur 7 jours</h3>
@@ -273,7 +294,7 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
             Sources : relevés de passage validés (volume du jour, à défaut écart d&apos;index du compteur avec le relevé précédent ; niveau du bassin) et table MÉTÉO.
             Le pluviomètre, les débitmètres et la sonde de niveau (phase 2) prendront le relais.
           </p>
-          <div className="graphique-exploitation"><GraphiqueBassin colonnes={colonnes} mode={periode === "route" ? "mois" : "jour"} /></div>
+          <div className="graphique-exploitation"><GraphiqueBassin colonnes={colonnes} mode={periode === "route" ? "mois" : "jour"} niveau={libelleNiveau} /></div>
           <details>
             <summary>Valeurs du graphique ({avecDonnees.length} {periode === "route" ? "mois" : `jour${avecDonnees.length > 1 ? "s" : ""}`} renseigné{avecDonnees.length > 1 ? "s" : ""})</summary>
             <div className="defilement" tabIndex={0} role="region" aria-label="Valeurs du graphique">
@@ -283,7 +304,7 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
                     <th scope="col">{periode === "route" ? "Mois" : "Date"}</th>
                     <th scope="col">{periode === "route" ? "Pluie cumulée" : "Pluie"}</th>
                     <th scope="col">{periode === "route" ? "Volume traité cumulé" : "Volume traité"}</th>
-                    <th scope="col">{periode === "route" ? "Niveau moyen du bassin" : "Niveau du bassin"}</th>
+                    <th scope="col">{periode === "route" ? `${libelleNiveau} (moyenne)` : libelleNiveau}</th>
                     {periode !== "route" && <th scope="col">État du rejet</th>}
                   </tr>
                 </thead>

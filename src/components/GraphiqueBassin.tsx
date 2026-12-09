@@ -14,7 +14,7 @@ const AXE = 30;
 
 type Panneau = { titre: string; unite: string; couleur: string; type: "barres" | "points"; valeurs: (number | null)[] };
 
-export function GraphiqueBassin({ colonnes, mode }: { colonnes: Colonne[]; mode: "jour" | "mois" }) {
+export function GraphiqueBassin({ colonnes, mode, niveau = "Niveau du bassin" }: { colonnes: Colonne[]; mode: "jour" | "mois"; niveau?: string }) {
   const n = Math.max(1, colonnes.length);
   const pas = (L - G - D) / n;
   const larg = mode === "mois" ? Math.min(72, pas * 0.6) : Math.max(2, Math.min(18, pas * 0.7));
@@ -22,7 +22,7 @@ export function GraphiqueBassin({ colonnes, mode }: { colonnes: Colonne[]; mode:
   const panneaux: Panneau[] = [
     { titre: mode === "mois" ? "Pluie, cumul mensuel (mm)" : "Pluie (mm)", unite: "mm", couleur: "#2F7F99", type: "barres", valeurs: colonnes.map((c) => c.pluie) },
     { titre: mode === "mois" ? "Volume traité, cumul mensuel (m³)" : "Volume traité (m³)", unite: "m³", couleur: "#0B4F66", type: "barres", valeurs: colonnes.map((c) => c.volume) },
-    { titre: mode === "mois" ? "Niveau moyen du bassin (cm)" : "Niveau du bassin (cm)", unite: "cm", couleur: "#18211F", type: "points", valeurs: colonnes.map((c) => c.hauteur) },
+    { titre: mode === "mois" ? `${niveau}, moyenne mensuelle (cm)` : `${niveau} (cm)`, unite: "cm", couleur: "#18211F", type: "points", valeurs: colonnes.map((c) => c.hauteur) },
   ];
   const hautDe = (k: number) => TITRE + k * (HAUT + TITRE + ECART);
   const basGraphe = hautDe(panneaux.length - 1) + HAUT;
