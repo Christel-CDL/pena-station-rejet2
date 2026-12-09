@@ -40,11 +40,11 @@ Copie de travail de ce dossier : OneDrive CDL Expertises, `CLAUDE/APPLICATIONS/P
 | Rôle | Personnes | Droits |
 |---|---|---|
 | Administratrice | Christel Lacome (CDL Expertises) | Tout : comptes, seuils, corrections de saisie, exports |
-| Pilotage (PENA) | Cédric Desforges, Sylvie Recrosio | Tous les suivis, onglet Contrat, exports PDF, alertes |
-| Prestataire (SOLREM) | Victor Lorcet ou un remplaçant SOLREM | Saisie des passages et planification ; **consultation de tous les suivis** (résultats, efficacité, flux, exploitation, météo). Pas d'accès au Contrat ni aux exports |
+| Pilotage (PENA) | Cédric Desforges, Sylvie Recrosio | Tous les suivis, onglet Contrat (décision du bon à payer des situations), export Excel, alertes |
+| Prestataire (SOLREM) | Victor Lorcet ou un remplaçant SOLREM | Saisie des passages et planification ; **consultation de tous les suivis** (résultats, efficacité, flux, exploitation, météo). Onglet Contrat en consultation et dépôt des situations mensuelles (comptes SOLREM seulement) ; pas d'exports |
 | Lecture seule | à créer au besoin | Suivis sans Contrat ni export |
 
-L'onglet **Contrat** (bordereau, situations, jalons) est réservé à PENA et à l'administratrice.
+L'onglet **Contrat** (bordereau, situations, jalons, engagements) est visible de l'administratrice, du pilotage PENA et des comptes SOLREM ; ni des opérateurs terrain PENA (rôle prestataire, organisation « PENA Métaux ») ni des comptes en lecture (décision du 09/12/2026).
 
 - L'administratrice **ajoute elle-même** des utilisateurs (écran Admin), avec une **date de fin d'accès facultative** (remplacements pendant les vacances).
 - Chaque saisie est signée de son auteur et horodatée ; une correction par l'admin est tracée.
@@ -136,7 +136,7 @@ Règles :
 - Eaux brutes SOLREM du 19/11/2026 (n°1 et n°2) : présentes dans Airtable, à intégrer aux calculs d'abattement.
 - Seuils de vidange (boues, hydrocarbures du séparateur) : saisis plus tard par Christel dans l'écran Météo.
 - **Décisions du 09/12/2026 (à réaliser)** :
-  - **Onglet Contrat** : le contrat lie PENA et SOLREM ; les deux parties le consultent (admin, pilotage, prestataire de l'organisation SOLREM). Les opérateurs terrain PENA (prestataire « PENA Métaux ») et les comptes en lecture ne le voient pas. Seule l'administratrice modifie le contrat. SOLREM y dépose en fin de mois ses demandes de validation de situation avant facturation (jusqu'ici par courriel) ; circuit : dépôt SOLREM → avis de l'administratrice → décision finale du pilotage PENA (payeur), motif obligatoire en cas de refus, historique jamais réécrit.
+  - **Onglet Contrat** (**fait le 09/12/2026** : `/contrat`, `src/lib/contrat.ts`, `src/app/contrat/` ; 9 champs ajoutés à SITUATIONS, voir `docs/airtable-schema.md`) : le contrat lie PENA et SOLREM ; les deux parties le consultent (admin, pilotage, prestataire de l'organisation SOLREM). Les opérateurs terrain PENA (prestataire « PENA Métaux ») et les comptes en lecture ne le voient pas. Seule l'administratrice modifie le contrat. SOLREM y dépose en fin de mois ses demandes de validation de situation avant facturation (jusqu'ici par courriel) ; circuit : dépôt SOLREM → avis de l'administratrice → décision finale du pilotage PENA (payeur), motif obligatoire en cas de refus, historique jamais réécrit.
   - **Export PDF mensuel** : destiné à l'inspection (bilan d'autosurveillance) ; règles réglementaires sourcées et commentaires validés seulement ; généré par l'administratrice. **Fait le 09/12/2026** : onglet « Bilan mensuel » (`/bilan`, permission `exporter_bilan`, administratrice seule ; modèle `src/lib/bilan-mensuel.ts`). Mois au choix (par défaut le dernier mois complet) ; prélèvements validés du rejet 2 (sortie de l'unité et sortie du décanteur), conformité concentration et flux, paramètres de l'arrêté non analysés, journal d'exploitation, règles et VLE appliquées avec leur source, commentaires validés du mois. Référentiel : celui applicable au mois (jamais la proposition Antea). Le PDF est produit par le navigateur (« Enregistrer au format PDF », A4 paysage).
   - **Efficacité et Flux** : les campagnes LPL 2026 en sortie du décanteur y figurent en référence « avant finition » (abattement du décanteur seul comparé à décanteur + finition ; points « déc. » hors conformité de l'unité).
 
