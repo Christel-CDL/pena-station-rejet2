@@ -100,8 +100,8 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
       }),
     }))
     .filter((g) => g.barres.some((b) => b.pourcent !== null));
-  const maxPourcent = Math.max(100, ...groupes.flatMap((g) => g.barres.map((b) => b.pourcent ?? 0)));
-  const yMax = Math.ceil((maxPourcent * 1.1) / 100) * 100;
+  // Échelle fixe plafonnée à 150 % (demande du 09/12/2026) : les barres restent lisibles ; une barre au-delà est tronquée et marquée ▲.
+  const yMax = 150;
 
   return (
     <>
@@ -136,6 +136,7 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
                 <p className="carte-note">
                   Au-dessus de 100 % : non conforme en flux. Eaux recirculées : pas de rejet, donc ni flux ni conformité ; elles ne figurent pas ici.
                   Flux inférieurs à la limite de quantification : pas de barre, valeur « &lt; » écrite sous le paramètre.
+                  Échelle limitée à 150 % : une barre qui dépasse est coupée et marquée ▲ ; sa valeur exacte est écrite sous le paramètre.
                 </p>
                 {groupes.length === 0 ? (
                   <p className="vide">Aucun flux quantifié sur un prélèvement avec rejet.</p>

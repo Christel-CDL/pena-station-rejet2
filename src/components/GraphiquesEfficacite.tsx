@@ -28,7 +28,7 @@ export function BarresAbattement({
   const largeurGroupe = (L - G - D) / Math.max(1, groupes.length);
   const larg = Math.min(30, (largeurGroupe - 16) / Math.max(1, series.length));
   const y = (p: number) => BASE - (Math.max(0, Math.min(yMax, p)) / yMax) * hauteur;
-  const graduations = reference ? Array.from({ length: Math.round(yMax / 100) }, (_, i) => (i + 1) * 100) : [yMax / 2, yMax];
+  const graduations = reference ? Array.from({ length: Math.floor(yMax / 50) }, (_, i) => (i + 1) * 50) : [yMax / 2, yMax];
   return (
     <>
       <div className="legende">
@@ -58,9 +58,16 @@ export function BarresAbattement({
             <g key={g.libelle}>
               {g.barres.map((b, i) =>
                 b.pourcent === null ? null : (
-                  <rect key={b.serie} x={x0 + i * (larg + 6)} y={y(b.pourcent)} width={larg} height={BASE - y(b.pourcent)} fill={couleurSerie(series.indexOf(b.serie), series.length)}>
-                    <title>{`${g.libelle} · ${b.serie} : ${b.texte}`}</title>
-                  </rect>
+                  <g key={b.serie}>
+                    <rect x={x0 + i * (larg + 6)} y={y(b.pourcent)} width={larg} height={BASE - y(b.pourcent)} fill={couleurSerie(series.indexOf(b.serie), series.length)}>
+                      <title>{`${g.libelle} · ${b.serie} : ${b.texte}`}</title>
+                    </rect>
+                    {b.pourcent > yMax && (
+                      <path d={`M${x0 + i * (larg + 6)} ${HAUT - 3} L${x0 + i * (larg + 6) + larg / 2} ${HAUT - 13} L${x0 + i * (larg + 6) + larg} ${HAUT - 3} Z`} fill={ROUGE_SEUIL}>
+                        <title>{`${g.libelle} · ${b.serie} : ${b.texte} (au-delà de l'échelle)`}</title>
+                      </path>
+                    )}
+                  </g>
                 ),
               )}
               <text x={centre} y={BASE + 20} fontSize="12" fontWeight="600" fill="#18211F" textAnchor="middle">{g.libelle}</text>

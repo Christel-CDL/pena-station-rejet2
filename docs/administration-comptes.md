@@ -37,6 +37,8 @@ Suspendre ou fixer une fin d'accès passée prend effet **à la requête suivant
 
 Il n'y a pas de suppression depuis l'app : on suspend. La fiche reste pour la traçabilité des saisies signées (« Saisi par »).
 
+Une personne dont le compte est suspendu ou dont la fin d'accès est passée ne reçoit pas de lien de connexion. Elle reçoit à la place un e-mail « Accès suspendu » l'invitant à se rapprocher de l'administratrice (`sendAccesFermeEmail`, décision du 09/12/2026). L'écran de connexion affiche le même message pour tous : il ne révèle pas si une adresse est connue ou suspendue. Une mention permanente sous le formulaire renvoie vers l'administratrice. L'e-mail ne contient ni nom ni coordonnées en dur.
+
 ## Traçabilité
 
 Champ **Historique du compte** (`fldTwXdjBq2dyNsMb`, table UTILISATEURS), rempli par l'app seulement, une ligne ajoutée par opération, jamais réécrit :

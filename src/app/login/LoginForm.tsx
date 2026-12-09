@@ -40,6 +40,9 @@ export function LoginForm() {
             {etat.message}
           </p>
         )}
+        <p style={{ marginTop: 16, marginBottom: 0, fontSize: "0.9rem", color: "#3f4540" }}>
+          Accès suspendu, arrivé à échéance ou aucun e-mail reçu (pensez aux courriers indésirables) : rapprochez-vous de l&apos;administratrice de l&apos;application.
+        </p>
       </div>
     </main>
   );
