@@ -55,3 +55,22 @@ export async function sendInvitationEmail(to: string, loginPageUrl: string): Pro
   });
   return { accepte: info.accepted.length, refuse: info.rejected.length };
 }
+
+/** Compte suspendu ou accès arrivé à échéance : pas de lien, renvoi vers l'administratrice (aucun nom ni coordonnée en dur). */
+export async function sendAccesFermeEmail(to: string, loginPageUrl: string): Promise<{ accepte: number; refuse: number }> {
+  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
+  const info = await getTransport().sendMail({
+    from,
+    to,
+    subject: "Accès suspendu — Station du rejet 2",
+    text: `Bonjour,\n\nUne demande de connexion à l'application Station du rejet 2 a été faite avec cette adresse. Votre accès est actuellement suspendu ou arrivé à échéance : aucun lien de connexion n'a été envoyé.\n\nPour le rétablir, rapprochez-vous de l'administratrice de l'application.\n\nPage de connexion : ${loginPageUrl}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.`,
+    html: `
+      <p>Bonjour,</p>
+      <p>Une demande de connexion à l'application Station du rejet 2 a été faite avec cette adresse. Votre accès est actuellement <strong>suspendu ou arrivé à échéance</strong> : aucun lien de connexion n'a été envoyé.</p>
+      <p>Pour le rétablir, rapprochez-vous de l'administratrice de l'application.</p>
+      <p>Page de connexion : <a href="${echapperHtml(loginPageUrl)}">${echapperHtml(loginPageUrl)}</a></p>
+      <p style="color:#666;font-size:13px">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>
+    `,
+  });
+  return { accepte: info.accepted.length, refuse: info.rejected.length };
+}
