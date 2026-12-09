@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SOUS_TITRE_APP, TITRE_APP } from "@/lib/app";
 import { redirect } from "next/navigation";
 import { clearSessionCookie } from "@/lib/auth/session";
 import type { Utilisateur } from "@/lib/airtable/utilisateurs";
@@ -45,8 +46,8 @@ export function EnTete({
     <header className="entete">
       <div className="entete-haut">
         <div>
-          <p className="entete-titre">Station du rejet 2 (ex-BV4a)</p>
-          <p className="entete-sous">PENA Métaux, Mérignac · unité de finition exploitée par SOLREM</p>
+          <p className="entete-titre">{TITRE_APP}</p>
+          <p className="entete-sous">{SOUS_TITRE_APP}</p>
         </div>
         <div className="entete-compte">
           <span>{utilisateur.nom} · {utilisateur.role}</span>

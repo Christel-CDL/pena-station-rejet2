@@ -16,6 +16,8 @@ export type Releve = {
   turbSortie: number | null;
   debit: number | null;
   hauteur: number | null;
+  bouesDecanteur: number | null;
+  hcSeparateur: number | null;
   index: number | null;
   volumeJour: number | null;
   auteur: string;
@@ -49,6 +51,8 @@ export function versReleve(id: string, c: Record<string, unknown>): Releve | nul
     turbSortie: n(c[R.TURB_SORTIE]),
     debit: n(c[R.DEBIT]),
     hauteur: n(c[R.HAUTEUR_BASSIN]),
+    bouesDecanteur: n(c[R.BOUES_DECANTEUR]),
+    hcSeparateur: n(c[R.HC_SEPARATEUR]),
     index: n(c[R.INDEX_COMPTEUR]),
     volumeJour: n(c[R.VOLUME_JOUR]),
     auteur: t(c[R.AUTEUR]),

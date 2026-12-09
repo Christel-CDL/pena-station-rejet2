@@ -50,6 +50,8 @@ const CHAMP_MESURE: Record<CleMesure, string> = {
   index: R.INDEX_COMPTEUR,
   debit: R.DEBIT,
   hauteur: R.HAUTEUR_BASSIN,
+  bouesDecanteur: R.BOUES_DECANTEUR,
+  hcSeparateur: R.HC_SEPARATEUR,
 };
 
 export const CHAMPS_CORRIGEABLES: Champ[] = [

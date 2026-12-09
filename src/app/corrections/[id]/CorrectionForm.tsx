@@ -108,6 +108,18 @@ export function CorrectionForm({ id, initiales, aujourdhui }: { id: string; init
               {message("hauteur")}
             </label>
           </div>
+          <div className="deux-colonnes">
+            <label htmlFor="bouesDecanteur">
+              Boues décanteur lamellaire (cm)
+              <input type="text" inputMode="decimal" autoComplete="off" {...attributs("bouesDecanteur")} />
+              {message("bouesDecanteur")}
+            </label>
+            <label htmlFor="hcSeparateur">
+              Hydrocarbures séparateur (cm)
+              <input type="text" inputMode="decimal" autoComplete="off" {...attributs("hcSeparateur")} />
+              {message("hcSeparateur")}
+            </label>
+          </div>
           <label className="choix-option case">
             <input type="checkbox" name="echantillons" defaultChecked={v("echantillons") === "on"} /> Échantillons envoyés au labo
           </label>

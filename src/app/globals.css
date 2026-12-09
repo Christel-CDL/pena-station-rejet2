@@ -234,3 +234,10 @@ td.etat-equipement { white-space: normal; min-width: 150px; }
 @media (max-width: 640px) {
   .evenement { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* Résultats : choix d'un autre paramètre à tracer. */
+.choix-autre { margin: 16px 0 24px; padding: 16px; background: #fff; border: 1px solid #d6d9d2; border-radius: 8px; }
+.choix-autre h2 { font-size: 1rem; margin: 0 0 6px; }
+.choix-autre-ligne { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.choix-autre-ligne select { min-height: 44px; min-width: 220px; padding: 6px 10px; border: 1px solid #8a8f88; border-radius: 6px; background: #fff; }
+.choix-autre-ligne .bouton-secondaire { min-height: 44px; }

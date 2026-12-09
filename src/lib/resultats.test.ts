@@ -56,7 +56,7 @@ const d: DonneesMesures = {
 };
 const releve = (id: string, date: string, valide: boolean): Releve => ({
   id, date, heure: "09:00", etat: "Recirculation", phEntree: null, phSortie: 7, tempEntree: null, tempSortie: null, condEntree: null, condSortie: null,
-  turbEntree: null, turbSortie: null, debit: 20, hauteur: null, index: null, volumeJour: null, auteur: "", observations: "", valide,
+  turbEntree: null, turbSortie: null, debit: 20, hauteur: null, bouesDecanteur: null, hcSeparateur: null, index: null, volumeJour: null, auteur: "", observations: "", valide,
 });
 const releves = [releve("v1", "2026-11-20", true), releve("v2", "2026-12-08", false)];
 
@@ -69,7 +69,7 @@ describe("résultats", () => {
   });
 
   it("colonnes dans l'ordre d'affichage, paramètres présents seulement", () => {
-    expect(r.colonnes.map((p) => p.id)).toEqual(["ph", "zn", "cd", "cond"]);
+    expect(r.colonnes.map((p) => p.id)).toEqual(["ph", "cond", "zn", "cd"]);
   });
 
   it("eaux recirculées : pas de conformité jugée, réserves conservées", () => {
@@ -90,8 +90,8 @@ describe("résultats", () => {
     expect(r.lignes[3].cellules.get("cond")?.etat).toBe("sans_seuil");
   });
 
-  it("courbes : paramètres avec seuil dans le référentiel, eaux recirculées signalées", () => {
-    expect(r.series.map((s) => s.parametre.id)).toEqual(["ph", "zn", "cd"]);
+  it("courbes : pH, conductivité, DCO puis métaux SOLREM, avec ou sans seuil ; eaux recirculées signalées", () => {
+    expect(r.series.map((s) => s.parametre.id)).toEqual(["ph", "cond", "zn", "cd"]);
     const zn = r.series.find((s) => s.parametre.id === "zn")!;
     expect(zn.points.map((p) => p.recircule)).toEqual([true, true, true, false]);
   });
@@ -106,8 +106,25 @@ describe("résultats", () => {
     expect(apercu.releves.map((x) => x.id)).toEqual(["v2"]);
   });
 
-  it("sans seuil dans le référentiel : pas de courbe", () => {
-    expect(construireResultats(d, [], "VLE en vigueur", false, "tout", "2026-12-08").series).toEqual([]);
+  it("sans seuil dans le référentiel : courbes des paramètres principaux quand même", () => {
+    const v = construireResultats(d, [], "VLE en vigueur", false, "tout", "2026-12-08");
+    expect(v.series.map((s) => s.parametre.id)).toEqual(["ph", "cond", "zn", "cd"]);
+    expect(v.series.every((s) => s.seuil === null)).toBe(true);
+  });
+
+  it("autre paramètre : proposé au choix, tracé seulement s'il est choisi", () => {
+    const d3: DonneesMesures = {
+      ...d,
+      parametres: [...d.parametres, { id: "hc", nom: "Hydrocarbures totaux", symbole: "HCT", unite: "mg/L", famille: "Physico-chimie", suiviArrete: true }],
+      resultats: [...d.resultats, res("c", "hc", 0.5)],
+    };
+    const sans = construireResultats(d3, [], "VLE au 01/01/2027", false, "tout", "2026-12-08");
+    expect(sans.autres.map((p) => p.id)).toEqual(["hc"]);
+    expect(sans.series.map((s) => s.parametre.id)).not.toContain("hc");
+    const avec = construireResultats(d3, [], "VLE au 01/01/2027", false, "tout", "2026-12-08", "hc");
+    expect(avec.series.at(-1)?.parametre.id).toBe("hc");
+    expect(avec.autre?.nom).toBe("Hydrocarbures totaux");
+    expect(construireResultats(d3, [], "VLE au 01/01/2027", false, "tout", "2026-12-08", "zn").autre).toBeNull();
   });
 });
 

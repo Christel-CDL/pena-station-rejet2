@@ -3,7 +3,8 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { can } from "@/lib/auth/roles";
 import { lireMesures } from "@/lib/airtable/mesures";
-import { construireVueEnsemble, type Ligne } from "@/lib/vue-ensemble";
+import { alerteHcSortie, construireVueEnsemble, type Ligne } from "@/lib/vue-ensemble";
+import type { Alerte } from "@/lib/alertes";
 import { referentielDepuisCle, type Referentiel } from "@/lib/conformite/regles";
 import { concentration, dateCourte, dateLongue, flux, nombre, pourcent } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
@@ -47,9 +48,11 @@ export default async function VueEnsemblePage({
   const apercu = peutValider && sp.apercu === "1";
 
   let vue, passages: Passage[], noms: Map<string, string>;
+  let alerteHc: Alerte | null = null;
   try {
     const [mesures, ps, us] = await Promise.all([lireMesures(), lirePassages(), listerUtilisateurs()]);
     vue = construireVueEnsemble(mesures, referentiel, apercu);
+    alerteHc = alerteHcSortie(mesures, referentiel, apercu);
     passages = ps;
     noms = new Map(us.map((u) => [u.id, u.nom]));
   } catch (e) {
@@ -108,6 +111,9 @@ export default async function VueEnsemblePage({
         ) : (
           <>
             <h1 className="sr">Vue d&apos;ensemble</h1>
+            {alerteHc && (
+              <p role="alert" className="alerte"><strong>{alerteHc.titre}.</strong> {alerteHc.detail} Règle d&apos;alerte proposée (hausse d&apos;au moins × 1,5 ou 50 % de la VLE), à valider.</p>
+            )}
             {peutValider && !apercu && vue.nonValides > 0 && (
               <p className="info">{vue.nonValides} prélèvement(s) du rejet 2 en attente de validation. <Link href={lienApercu(true)}>Aperçu avec les analyses non validées</Link></p>
             )}
