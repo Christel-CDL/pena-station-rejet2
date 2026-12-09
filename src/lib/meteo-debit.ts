@@ -15,7 +15,10 @@ import { POINTS_SORTIE, estRetenu, trierParDate } from "@/lib/vue-ensemble";
  * - capaciteM3 : volume utile du bassin (m³) ;
  * - hauteurMaxCm : hauteur d'eau correspondant à ce volume (cm), pour convertir le niveau en volume.
  */
-export const PARAMETRES_BASSIN: { surfaceHa: number | null; coefRuissellement: number | null; capaciteM3: number | null; hauteurMaxCm: number | null } = {
+export type ParametresBassin = { surfaceHa: number | null; coefRuissellement: number | null; capaciteM3: number | null; hauteurMaxCm: number | null };
+
+/** Valeurs par défaut : rien de renseigné (les valeurs réelles sont lues dans Airtable, table PARAMÈTRES DU BASSIN). */
+export const PARAMETRES_BASSIN: ParametresBassin = {
   surfaceHa: null,
   coefRuissellement: null,
   capaciteM3: null,

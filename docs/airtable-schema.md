@@ -38,5 +38,8 @@ POSTES DU CONTRAT `tblRMY3WmsnwBC1L8`, SITUATIONS `tblyofkdgSgfCdJS0`, LIGNES DE
 
 - **UTILISATEURS** : E-mail `fldznfKdUXh6TZdS3` · Nom `fldDQaMSCilRm5zYc` · Organisation `fldH25gCNurh39mb7` · Rôle `fldXTQ6EKOIKVSPXQ` (admin, pilotage, prestataire, lecture) · Statut `fldWhDZVWae564Qhx` (Actif, Suspendu) · Fin d'accès `fld4nUoTQyGDIlBhe` · Historique du compte `fldTwXdjBq2dyNsMb` (créé le 09/12/2026, texte long rempli par l'app seulement ; voir `docs/administration-comptes.md`). Pas de téléphone.
 
+- **JOURNAL** `tblAC67rgxLywTdNt` : type « Recirculation » ajouté à la liste Type et champ Commentaire `fldGyZSXZCxmQ5XfR` (lignes datées et signées, jamais réécrites) le 09/12/2026.
+- **PARAMÈTRES DU BASSIN** `tblnOe5k9sDQIrOe6` (créée le 09/12/2026) : Paramètre `fldWwHIgO3ppCU86Q` (clé fixe : surfaceHa, coefRuissellement, capaciteM3, hauteurMaxCm) · Libellé `fldpc66ZookURRcfs` · Valeur `fldFpXULO1h6bmaGz` (vide = à renseigner) · Unité `fld9bgHNrf0RChwu3` · Source `fldUZfaTJ14aexsGt` · Modifié le `fldae6M1So7GqUgL5` · Modifié par `fldYNy5v98CEEdOg2` (lien UTILISATEURS) · Historique `fldRKpSsuJMlnnQlI`.
+
 ## À créer
 

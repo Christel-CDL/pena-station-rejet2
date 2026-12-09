@@ -80,6 +80,7 @@ export const JOURNAL_FIELDS = {
   STATUT: "fldBQH1WNYlU0BXjU",
   SOURCE: "fldFCEXHB5cmauA5z",
   PRESENCE_SOLREM: "fldxvLAvlmcmvc8vb",
+  COMMENTAIRE: "fldGyZSXZCxmQ5XfR", // compléments datés et signés, tous types (créé le 09/12/2026)
 } as const;
 
 // Exploitation (écran Exploitation).
@@ -167,4 +168,17 @@ export const COMMENTAIRES_FIELDS = {
   DIFFUSION: "fldipdRZfD7v4tcus",
   VALIDE_LE: "fldupRp4xm7WcW8Ex",
   SAISI_PAR: "fldFiNiJxhztluAno",
+} as const;
+
+// Paramètres du bassin (table créée le 09/12/2026), renseignés dans l'app par l'administratrice ou le pilotage.
+export const TABLE_PARAMETRES_BASSIN = "tblnOe5k9sDQIrOe6";
+export const PARAMETRES_BASSIN_FIELDS = {
+  CLE: "fldWwHIgO3ppCU86Q",
+  LIBELLE: "fldpc66ZookURRcfs",
+  VALEUR: "fldFpXULO1h6bmaGz",
+  UNITE: "fld9bgHNrf0RChwu3",
+  SOURCE: "fldUZfaTJ14aexsGt",
+  MODIFIE_LE: "fldae6M1So7GqUgL5",
+  MODIFIE_PAR: "fldYNy5v98CEEdOg2",
+  HISTORIQUE: "fldRKpSsuJMlnnQlI",
 } as const;

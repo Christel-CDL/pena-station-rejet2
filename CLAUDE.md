@@ -36,6 +36,8 @@ Pile alignée sur `pena-suivi-app` (décision du 08/12/2026) : Next.js 16 (App R
 - Données confidentielles (RGPD) : pas de téléphone ni d'e-mail en dur, pas de données personnelles dans les logs (seulement le type d'erreur).
 - Correction d'un relevé : administratrice seule (`corriger_saisie`), motif obligatoire, ligne ajoutée à « Historique des corrections » (jamais réécrit) ; l'auteur de la mesure ne se corrige jamais (`docs/corrections-saisie.md`).
 - Comptes : administratrice seule (`gerer_comptes`, onglet Comptes). Le rôle admin ne s'attribue ni ne se modifie depuis l'app (Airtable seulement) ; on ne modifie pas son propre compte ; on suspend, on ne supprime pas ; chaque opération ajoute une ligne à « Historique du compte » (`docs/administration-comptes.md`).
+- Paramètres du bassin (écran Météo) : « à renseigner » tant que vides, saisis par l'administratrice ou le pilotage (`parametrer_bassin`) avec source, historique jamais réécrit.
+- Commentaires d'analyse : affichés sur Vue d'ensemble, Résultats, Efficacité ; à valider visibles de admin, pilotage, prestataire ; diffusion « Sans SOLREM » par défaut (décisions du 09/12/2026).
 - L'app propose un débit, elle ne commande pas les pompes.
 - Recirculations (début) et pannes : ajoutées au journal d'exploitation. Remontée à l'app de suivi PENA **en attente** (décision du 08/12/2026, `REMONTEE_SUIVI_ACTIVE = false` dans `src/lib/airtable/suivi.ts`) ; si elle est réactivée, proposition dans « Entrées à valider » (jamais directement dans son journal), avec le jeton distinct `SUIVI_AIRTABLE_PAT`, sans nom de personne.
 

@@ -196,3 +196,8 @@ td.etat-equipement { white-space: normal; min-width: 150px; }
 .fiche dd { margin: 0; }
 .historique { padding-left: 1.25rem; }
 .historique li { margin-bottom: 0.4rem; }
+
+/* Journal : commentaires datés et signés */
+.journal-commentaire { list-style: none; margin: 0.25rem 0; padding-left: 0.75rem; border-left: 3px solid #d6d3cc; font-size: 0.9rem; }
+.journal-commentaire li { margin: 0.15rem 0; }
+.formulaire .bouton-secondaire { justify-self: start; }

@@ -15,6 +15,7 @@ export const PERMISSIONS = [
   "corriger_saisie",
   "commenter_analyse",
   "ajouter_evenement", // journal d'exploitation : administratrice et pilotage (décision du 08/12/2026)
+  "parametrer_bassin", // paramètres du bassin (écran Météo et débit) : administratrice et pilotage (décision du 09/12/2026)
   "gerer_comptes",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
@@ -23,7 +24,7 @@ const MATRICE: Record<Role, readonly Permission[]> = {
   admin: PERMISSIONS,
   // Pilotage PENA : planifie les passages de son personnel et saisit pour son compte les relevés
   // remis sur papier (restrictions appliquées dans passages-regles et saisie-regles) ; complète le journal.
-  pilotage: ["consulter_suivis", "consulter_contrat", "exporter", "deposer_rapport", "planifier_passage", "saisir_passage", "ajouter_evenement"],
+  pilotage: ["consulter_suivis", "consulter_contrat", "exporter", "deposer_rapport", "planifier_passage", "saisir_passage", "ajouter_evenement", "parametrer_bassin"],
   prestataire: ["consulter_suivis", "saisir_passage", "planifier_passage", "deposer_rapport"],
   lecture: ["consulter_suivis"],
 };
