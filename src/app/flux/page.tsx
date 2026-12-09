@@ -3,14 +3,24 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { can } from "@/lib/auth/roles";
 import { lireMesures } from "@/lib/airtable/mesures";
+import { lireMeteo } from "@/lib/airtable/exploitation";
+import { lireReleves } from "@/lib/airtable/releves";
+import { decalerJours } from "@/lib/saisie-regles";
+import { colonnesJours, colonnesMois, construireJours, dernierIndex } from "@/lib/exploitation";
 import { referentielDepuisCle } from "@/lib/conformite/regles";
 import { maintenantParis } from "@/lib/passages-regles";
 import { construireFlux, regrouper, type CelluleFlux, type DonneesFlux } from "@/lib/flux";
 import { libelleDevenir } from "@/lib/resultats";
-import { dateCourte, flux as texteGj, nombre, pourcent } from "@/lib/format";
+import { dateCourte, dateLongue, flux as texteGj, nombre, pourcent } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
 import { Legende, Voyant } from "@/components/Voyant";
 import { BarresAbattement } from "@/components/GraphiquesEfficacite";
+import { GraphiqueBassin } from "@/components/GraphiqueBassin";
+
+/** Premier jour de la mise en route (17/11/2026) : début de la période par défaut du graphique du bassin. */
+const DEBUT_MISE_EN_ROUTE = "2026-11-17";
+const PERIODES = { route: "Depuis la mise en route (par mois)", "30j": "30 derniers jours", "90j": "90 derniers jours" } as const;
+type Periode = keyof typeof PERIODES;
 
 const COURT = { "VLE en vigueur": "VLE flux en vigueur", "VLE au 01/01/2027": "VLE flux 2027", "Proposition Antea vA": "Antea vA" } as const;
 
@@ -36,10 +46,16 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
   const peutValider = can(utilisateur.role, "valider_prelevement");
   const apercu = peutValider && param("apercu") === "1";
   const parametresUrl: Record<string, string> = apercu ? { apercu: "1" } : {};
+  const periode: Periode = (param("periode") as Periode) in PERIODES ? (param("periode") as Periode) : "route";
+  const aujourdhui = maintenantParis().date;
 
   let f: DonneesFlux;
+  let meteo, tousReleves;
   try {
-    f = construireFlux(await lireMesures(), referentiel, apercu);
+    const [mesures, m, r] = await Promise.all([lireMesures(), lireMeteo(), lireReleves()]);
+    f = construireFlux(mesures, referentiel, apercu);
+    meteo = m;
+    tousReleves = r;
   } catch (e) {
     console.error("[flux] lecture Airtable impossible :", e instanceof Error ? e.message : "erreur inconnue");
     return (
@@ -50,7 +66,25 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
     );
   }
 
-  const lienApercu = `?${new URLSearchParams({ ...(param("ref") ? { ref: param("ref") as string } : {}), ...(apercu ? {} : { apercu: "1" }) })}`;
+  const lien = (changes: Record<string, string>) => {
+    const q = new URLSearchParams({ ...(param("ref") ? { ref: param("ref") as string } : {}), ...(apercu ? { apercu: "1" } : {}), ...(periode !== "route" ? { periode } : {}), ...changes });
+    for (const [k, v] of [...q.entries()]) if (v === "" || (k === "periode" && v === "route")) q.delete(k);
+    return `?${q}`;
+  };
+  const lienApercu = lien({ apercu: apercu ? "" : "1" });
+
+  // Bassin : relevés validés par CDL seulement, sauf aperçu administratrice (même règle que les analyses).
+  const releves = tousReleves.filter((r) => r.valide || apercu);
+  const relevesNonValides = tousReleves.filter((r) => !r.valide).length;
+  const debut = periode === "route" ? DEBUT_MISE_EN_ROUTE : decalerJours(aujourdhui, periode === "30j" ? -29 : -89);
+  const jours = construireJours(meteo, releves, debut, aujourdhui);
+  const colonnes = periode === "route" ? colonnesMois(jours) : colonnesJours(jours);
+  const avecDonnees = colonnes.filter((c) => c.pluie !== null || c.volume !== null || c.hauteur !== null || c.recirculation);
+  const index = dernierIndex(releves);
+  const niveau = [...releves].filter((r) => r.hauteur !== null).sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure)).at(-1);
+  const meteoDuJour = [...meteo].filter((m) => m.date <= aujourdhui).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const pluie7j = meteo.filter((m) => m.date > decalerJours(aujourdhui, -7) && m.date <= aujourdhui);
+  const cumul7j = pluie7j.reduce((s, m) => s + (m.pluieSite ?? m.pluieMerignac ?? 0), 0);
 
   // Graphique : prélèvements avec rejet (ou devenir à confirmer) seulement ; flux quantifiés en % de la VLE flux.
   const rejetes = f.lignes.filter((l) => !l.recircule);
@@ -82,11 +116,11 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
         {peutValider && (
           <p className="filtre">
             <Link href={lienApercu} className="pastille" aria-current={apercu ? "true" : undefined}>
-              {apercu ? "Masquer les analyses non validées" : `Aperçu : inclure les analyses non validées (${f.nonValides})`}
+              {apercu ? "Masquer les données non validées" : `Aperçu : inclure les données non validées (${f.nonValides} analyse${f.nonValides > 1 ? "s" : ""}, ${relevesNonValides} relevé${relevesNonValides > 1 ? "s" : ""})`}
             </Link>
           </p>
         )}
-        {apercu && <p className="alerte">Aperçu administratrice : les analyses non validées sont incluses.</p>}
+        {apercu && <p className="alerte">Aperçu administratrice : les analyses et relevés non validés sont inclus.</p>}
 
         {f.colonnes.length === 0 ? (
           <p className="alerte">
@@ -196,6 +230,90 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
             </section>
           </>
         )}
+        <section className="bloc" aria-labelledby="t-bassin">
+          <div className="bloc-titre">
+            <h2 id="t-bassin">Pluie, volume traité et niveau du bassin</h2>
+            <nav aria-label="Période du graphique" className="filtre filtres">
+              {(Object.keys(PERIODES) as Periode[]).map((p) => (
+                <Link key={p} href={`${lien({ periode: p })}#t-bassin`} className="pastille" aria-current={p === periode ? "true" : undefined}>{PERIODES[p]}</Link>
+              ))}
+            </nav>
+          </div>
+          <div className="cartes cartes-compactes">
+            <section className="carte">
+              <h3>Volume traité cumulé</h3>
+              <p className="chiffre">{index ? `${nombre(index.index)} m³` : "—"}</p>
+              <p className="note">{index ? `Index du compteur au ${dateLongue(index.date)}.` : "Aucun index de compteur validé."}</p>
+            </section>
+            <section className="carte">
+              <h3>Niveau du bassin</h3>
+              <p className="chiffre">{niveau ? `${nombre(niveau.hauteur as number)} cm` : "—"}</p>
+              <p className="note">{niveau ? `Relevé du ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""}.` : "Aucun relevé validé. Sonde de niveau prévue en phase 2."}</p>
+            </section>
+            <section className="carte">
+              <h3>Pluie sur 7 jours</h3>
+              <p className="chiffre">{pluie7j.length > 0 ? `${nombre(cumul7j)} mm` : "—"}</p>
+              <p className="note">Pluviomètre du site s&apos;il est renseigné, sinon station Météo-France de Mérignac (33281001).</p>
+            </section>
+            <section className="carte">
+              <h3>Prévisions</h3>
+              <p className="chiffre">
+                {meteoDuJour && meteoDuJour.previsions.some((p) => p !== null)
+                  ? meteoDuJour.previsions.map((p) => (p === null ? "—" : `${nombre(p)}`)).join(" · ") + " mm"
+                  : "—"}
+              </p>
+              <p className="note">{meteoDuJour ? `J+1 · J+2 · J+3, au ${dateLongue(meteoDuJour.date)}.` : "Aucune donnée météo."}</p>
+            </section>
+          </div>
+          <p className="explication">
+            {periode === "route"
+              ? "Depuis la mise en route, une colonne par mois : pluie et volume traité cumulés sur le mois, niveau du bassin moyenné sur les relevés du mois. "
+              : "Une colonne par jour. Fond gris : recirculation constatée au passage. Volume en bleu clair : écart d'index couvrant plusieurs jours, porté au jour du relevé. "}
+            Sources : relevés de passage validés (volume du jour, à défaut écart d&apos;index du compteur avec le relevé précédent ; niveau du bassin) et table MÉTÉO.
+            Le pluviomètre, les débitmètres et la sonde de niveau (phase 2) prendront le relais.
+          </p>
+          <div className="graphique-exploitation"><GraphiqueBassin colonnes={colonnes} mode={periode === "route" ? "mois" : "jour"} /></div>
+          <details>
+            <summary>Valeurs du graphique ({avecDonnees.length} {periode === "route" ? "mois" : `jour${avecDonnees.length > 1 ? "s" : ""}`} renseigné{avecDonnees.length > 1 ? "s" : ""})</summary>
+            <div className="defilement" tabIndex={0} role="region" aria-label="Valeurs du graphique">
+              <table className="conformite resultats">
+                <thead>
+                  <tr>
+                    <th scope="col">{periode === "route" ? "Mois" : "Date"}</th>
+                    <th scope="col">{periode === "route" ? "Pluie cumulée" : "Pluie"}</th>
+                    <th scope="col">{periode === "route" ? "Volume traité cumulé" : "Volume traité"}</th>
+                    <th scope="col">{periode === "route" ? "Niveau moyen du bassin" : "Niveau du bassin"}</th>
+                    {periode !== "route" && <th scope="col">État du rejet</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {avecDonnees.map((c) => {
+                    const j = jours.find((x) => x.date === c.cle);
+                    return (
+                      <tr key={c.cle}>
+                        <th scope="row">{c.etiquette}</th>
+                        <td>
+                          {c.pluie === null ? "—" : `${nombre(c.pluie)} mm`}
+                          {periode === "route" ? <span className="unite"> ({c.joursPluie} j)</span> : j?.pluieSource === "merignac" ? <span className="unite"> (Mérignac)</span> : null}
+                        </td>
+                        <td>
+                          {c.volume === null ? "—" : `${nombre(c.volume)} m³`}
+                          {periode === "route" && c.volume !== null && <span className="unite"> ({c.joursVolume} j)</span>}
+                          {periode !== "route" && j?.volumeSource === "index" && <span className="unite">{j.depuis ? ` (index, depuis le ${dateCourte(j.depuis)})` : " (index)"}</span>}
+                        </td>
+                        <td>
+                          {c.hauteur === null ? "—" : `${nombre(c.hauteur)} cm`}
+                          {periode === "route" && c.hauteur !== null && <span className="unite"> ({c.relevesHauteur} relevé{c.relevesHauteur > 1 ? "s" : ""})</span>}
+                        </td>
+                        {periode !== "route" && <td>{j?.etat || "—"}</td>}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </section>
       </main>
     </>
   );
