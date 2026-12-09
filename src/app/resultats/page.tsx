@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { alerteHcSortie } from "@/lib/vue-ensemble";
-import { PARAMETRE_METAUX_TOTAUX } from "@/lib/metaux-totaux";
+import { PARAMETRE_METAUX_TOTAUX, estSommeMetaux } from "@/lib/metaux-totaux";
 import type { Alerte } from "@/lib/alertes";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -43,7 +43,8 @@ function Courbe({ s, referentiel, choix }: { s: Serie; referentiel: Referentiel;
   const facteur = metal && s.points.some((p) => p.mesure.unite === "mg/L") ? 1000 : 1;
   const unite = uniteColonne(s.parametre);
   const val = (v: number | null) => (v === null ? null : v * facteur);
-  const somme = s.parametre.id === PARAMETRE_METAUX_TOTAUX.id;
+  const somme = estSommeMetaux(s.parametre.id);
+  const composants = s.parametre.id === PARAMETRE_METAUX_TOTAUX.id ? "Pb + Cu + Cr + Ni + Zn + Sn + Cd + Hg + Fe + Al" : "Mn + Fe + Co + Ni + Cu + Zn + Ag + Pb";
   const points = s.points.map((p) => ({
     libelle: p.manquants && p.manquants.length > 0 ? `${p.libelle} *` : p.libelle,
     valeur: val(p.mesure.inferieurLQ ? p.mesure.lq : p.mesure.valeur),
@@ -73,9 +74,9 @@ function Courbe({ s, referentiel, choix }: { s: Serie; referentiel: Referentiel;
               : `${COURT[referentiel]} : pas de seuil en concentration`}
         </p>
         {somme && (
-          <Fenetre libelle="Détails" titre="Somme des métaux totaux">
+          <Fenetre libelle="Détails" titre={s.parametre.nom}>
             <p>
-              Somme Pb + Cu + Cr + Ni + Zn + Sn + Cd + Hg + Fe + Al, calculée par l&apos;application. Un composant &lt; LQ est compté à sa LQ :
+              Somme {composants} (AP du 23/01/2023, VLE 15 mg/L), calculée par l&apos;application. Un composant &lt; LQ est compté à sa LQ :
               la somme est alors un majorant (point creux).
             </p>
             {vleHorsEchelle && <p>La VLE ({nombre((max as number) * facteur)} {unite}) est hors échelle : la somme la plus haute en représente {nombre((plusHaut / (max as number)) * 100)} %.</p>}
