@@ -11,10 +11,10 @@ import { referentielDepuisCle } from "@/lib/conformite/regles";
 import { maintenantParis } from "@/lib/passages-regles";
 import { construireFlux, regrouper, type CelluleFlux, type DonneesFlux } from "@/lib/flux";
 import { libelleDevenir } from "@/lib/resultats";
-import { dateCourte, dateLongue, flux as texteGj, nombre, pourcent } from "@/lib/format";
+import { dateCourte, dateLongue, flux as texteGj, nombre } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
 import { Legende, Voyant } from "@/components/Voyant";
-import { BarresAbattement } from "@/components/GraphiquesEfficacite";
+import { BarresMaximum, type LigneMaximum } from "@/components/GraphiquesEfficacite";
 import { GraphiqueBassin } from "@/components/GraphiqueBassin";
 
 /** Premier jour de la mise en route (17/11/2026) : début de la période par défaut du graphique du bassin. */
@@ -92,27 +92,20 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
 
   // Graphiques : prélèvements avec rejet (ou devenir à confirmer) seulement ; flux quantifiés en % de la VLE flux.
   // L'unité de finition et la référence « avant finition » (sortie du décanteur) ont chacune leur graphique.
-  const barres = (lignes: typeof f.lignes) => {
-    const series = lignes.map((l) => `${l.libelle}${l.volume ? ` · ${nombre(l.volume.m3)} m³/j` : ""}${l.aConfirmer ? " (à confirmer)" : ""}`);
-    const groupes = f.colonnes
+  // Une ligne par paramètre : flux quantifiés seulement (un flux < LQ n'a pas de valeur à tracer).
+  const maxima = (lignes: typeof f.lignes): LigneMaximum[] =>
+    f.colonnes
       .map((c) => ({
         libelle: c.parametre.symbole || c.parametre.nom,
-        barres: lignes.map((l, i) => {
+        valeurs: lignes.flatMap((l) => {
           const cel = l.cellules.get(c.parametre.id);
-          const quantifie = cel?.flux?.type === "valeur" && cel.pourcent !== null;
-          const texte = !cel || cel.pourcent === null ? "—" : `${cel.flux?.type === "inferieur" ? "< " : ""}${pourcent(cel.pourcent)}`;
-          return { serie: series[i], pourcent: quantifie ? cel!.pourcent : null, texte };
+          return cel?.flux?.type === "valeur" && cel.pourcent !== null ? [{ date: l.libelle, pourcent: cel.pourcent }] : [];
         }),
       }))
-      .filter((g) => g.barres.some((b) => b.pourcent !== null));
-    return { series, groupes };
-  };
-  const { series, groupes } = barres(f.lignes.filter((l) => !l.recircule && !l.avantFinition));
-  const reference = barres(f.lignes.filter((l) => l.avantFinition));
-  // Gris du plus clair au plus foncé (référence « avant finition », comme dans l'écran Résultats).
-  const GRIS = ["#aab2ae", "#8a938e", "#6b7570", "#4f5853", "#363d39", "#1f2421"];
-  const grisSerie = (i: number, n: number) => GRIS[(GRIS.length - Math.min(n, GRIS.length) + i) % GRIS.length];
-  // Échelle fixe plafonnée à 150 % (demande du 09/12/2026) : les barres restent lisibles ; une barre au-delà est tronquée et marquée ▲.
+      .filter((g) => g.valeurs.length > 0);
+  const unite = maxima(f.lignes.filter((l) => !l.recircule && !l.avantFinition));
+  const reference = maxima(f.lignes.filter((l) => l.avantFinition));
+  // Échelle fixe plafonnée à 150 % (demande du 09/12/2026) : une barre au-delà est coupée et marquée ▶, sa valeur écrite.
   const yMax = 150;
 
   return (
@@ -147,36 +140,36 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
                 <h2 id="g-flux">Après l&apos;unité de finition : flux du jour en % de la {COURT[referentiel]}</h2>
                 <p className="carte-note">
                   Au-dessus de 100 % : non conforme en flux. Eaux recirculées : pas de rejet, donc ni flux ni conformité ; elles ne figurent pas ici.
-                  Flux inférieurs à la limite de quantification : pas de barre, valeur « &lt; » écrite sous le paramètre.
-                  Échelle limitée à 150 % : une barre qui dépasse est coupée et marquée ▲ ; sa valeur exacte est écrite sous le paramètre.
+                  Une ligne par paramètre : la barre va jusqu&apos;au flux le plus élevé (valeur et date au bout), chaque trait blanc est un autre prélèvement.
+                  Flux inférieurs à la limite de quantification : non tracés. Au-delà de 150 %, la barre est coupée et marquée ▶.
+                  Valeurs de chaque prélèvement : tableau « Flux journaliers ».
                 </p>
-                {groupes.length === 0 ? (
+                {unite.length === 0 ? (
                   <p className="vide">Aucun flux quantifié sur un prélèvement de l&apos;unité avec rejet.</p>
                 ) : (
-                  <BarresAbattement
-                    groupes={groupes}
-                    series={series}
+                  <BarresMaximum
+                    lignes={unite}
+                    couleur="#0B6E8C"
                     yMax={yMax}
                     reference={`100 % de la ${COURT[referentiel]}`}
-                    description={`Flux du jour en pourcentage de la ${COURT[referentiel]}, prélèvements ${series.join(", ")}`}
+                    description={`Flux du jour en pourcentage de la ${COURT[referentiel]}, maximum par paramètre : ${unite.map((u) => u.libelle).join(", ")}`}
                   />
                 )}
               </section>
 
-              {reference.groupes.length > 0 && (
+              {reference.length > 0 && (
                 <section className="carte" aria-labelledby="g-flux-ref">
                   <h2 id="g-flux-ref">Référence avant finition : sortie du décanteur, en % de la {COURT[referentiel]}</h2>
                   <p className="carte-note">
                     Campagnes d&apos;autosurveillance LPL de 2026 en sortie du décanteur lamellaire, avant l&apos;unité de finition : bilans 24 h,
                     volume rejeté mesuré. Elles ne jugent pas l&apos;unité ; elles montrent le rejet avant sa mise en service.
                   </p>
-                  <BarresAbattement
-                    groupes={reference.groupes}
-                    series={reference.series}
-                    couleurs={reference.series.map((_, i) => grisSerie(i, reference.series.length))}
+                  <BarresMaximum
+                    lignes={reference}
+                    couleur="#5f6b66"
                     yMax={yMax}
                     reference={`100 % de la ${COURT[referentiel]}`}
-                    description={`Référence avant finition, flux du jour en pourcentage de la ${COURT[referentiel]}, campagnes ${reference.series.join(", ")}`}
+                    description={`Référence avant finition, flux du jour en pourcentage de la ${COURT[referentiel]}, maximum par paramètre : ${reference.map((u) => u.libelle).join(", ")}`}
                   />
                 </section>
               )}
