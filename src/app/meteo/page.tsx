@@ -136,11 +136,13 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
           <div className="defilement" tabIndex={0} role="region" aria-labelledby="t-plafonds">
             <table className="conformite">
               <thead>
-                <tr><th scope="col">Plafond</th><th scope="col">Calcul</th><th scope="col">Valeur</th></tr>
+                <tr><th scope="col">Plafond</th><th scope="col">Valeur (m³/h)</th><th scope="col">Débit journalier (m³/j)</th><th scope="col">Calcul</th></tr>
               </thead>
               <tbody>
                 <tr>
                   <th scope="row">Qualité (flux)</th>
+                  <td>{qualite ? `${nombre(qualite.m3h)} m³/h` : "—"}</td>
+                  <td>{qualite ? `${nombre(qualite.m3h * 24)} m³/j` : "—"}</td>
                   <td className="note">
                     Débit tel que concentration × débit × 24 h reste sous la VLE en flux ({referentiel}), pour le paramètre le plus limitant du dernier prélèvement d&apos;eaux traitées.
                     {qualite && (
@@ -149,29 +151,31 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
                       </span>
                     )}
                   </td>
-                  <td>{qualite ? `${nombre(qualite.m3h)} m³/h` : "—"}</td>
                 </tr>
                 <tr>
                   <th scope="row">Efficacité</th>
+                  <td>à fixer après les paliers 30 et 35 m³/h</td>
+                  <td>—</td>
                   <td className="note">
                     Débit au-delà duquel l&apos;abattement chute, d&apos;après les paliers testés
                     {paliers.length > 0 ? ` (déjà testés : ${paliers.map(nombre).join(", ")} m³/h)` : ""}. Voir l&apos;écran <Link href="/efficacite">Efficacité</Link>.
                   </td>
-                  <td>à fixer après les paliers 30 et 35 m³/h</td>
                 </tr>
                 <tr>
                   <th scope="row">Capacité</th>
+                  <td>{nombre(capacite)} m³/h</td>
+                  <td>{nombre(capacite * 24)} m³/j</td>
                   <td className="note">
                     {referentiel === "VLE au 01/01/2027"
                       ? "Débit maximal conseillé avec les VLE au 01/01/2027 (C. Lacome, 09/12/2026)."
                       : "Débit nominal maximal de la station (palier Q6 du plan d'essais SOLREM)."}
                   </td>
-                  <td>{nombre(capacite)} m³/h</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p className="carte-note">
+            Débit journalier = débit horaire × 24 h (fonctionnement continu), à comparer au débit de référence de l&apos;AP pour le rejet 2 : 1 012,17 m³/j.
             Si le bassin risque de déborder avec le débit conseillé, il faut arbitrer entre la qualité du rejet et le risque de surverse : cela relève de PENA, pas d&apos;un calcul automatique.
             {referentiel === "Proposition Antea vA" && " La proposition Antea vA (non validée) ne comporte pas de VLE en flux : choisissez un autre référentiel pour le plafond qualité."}
           </p>

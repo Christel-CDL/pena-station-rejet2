@@ -1,4 +1,5 @@
 // Modèle de l'écran « Résultats » (maquettes/Resultats.dc.html), calculé sans accès réseau.
+import { PARAMETRE_METAUX_TOTAUX, seuilMetauxTotaux, sommeMetauxTotaux } from "@/lib/metaux-totaux";
 import type { DonneesMesures } from "@/lib/airtable/mesures";
 import type { Devenir, Parametre, Prelevement } from "@/lib/airtable/mesures-regles";
 import type { Releve } from "@/lib/airtable/releves-regles";
@@ -35,7 +36,7 @@ export type LigneResultat = {
 export type Serie = {
   parametre: Parametre;
   seuil: Seuil | null;
-  points: { libelle: string; mesure: Mesure; recircule: boolean }[];
+  points: { libelle: string; mesure: Mesure; recircule: boolean; manquants?: string[] }[];
 };
 
 export type Resultats = {
@@ -94,16 +95,25 @@ export function construireResultats(
   const principaux = colonnes.filter((p) => PARAMETRES_PRINCIPAUX.includes(p.nom));
   const autres = colonnes.filter((p) => !PARAMETRES_PRINCIPAUX.includes(p.nom));
   const autre = autres.find((p) => p.id === autreId) ?? null;
-  const series: Serie[] = [...principaux, ...(autre ? [autre] : [])]
-    .map((p) => ({
+  const courbe = (p: Parametre): Serie => ({
       parametre: p,
       seuil: seuilDe(p.id),
       points: lignes.flatMap((l) => {
         const c = l.cellules.get(p.id);
         return c ? [{ libelle: l.libelle, mesure: c.mesure, recircule: l.prelevement.devenir === "Recirculé vers le bassin" }] : [];
       }),
-    }))
-    .filter((s) => s.points.length > 0);
+    });
+  // Métaux totaux (somme calculée) après les métaux suivis par SOLREM, avant le paramètre choisi.
+  const nomDe = (id: string) => parametres.get(id)?.nom ?? "";
+  const metauxTotaux: Serie = {
+    parametre: PARAMETRE_METAUX_TOTAUX,
+    seuil: seuilMetauxTotaux(referentiel),
+    points: lignes.flatMap((l) => {
+      const somme = sommeMetauxTotaux(new Map([...l.cellules].map(([id, c]) => [nomDe(id), c.mesure])));
+      return somme ? [{ libelle: l.libelle, mesure: somme.mesure, recircule: l.prelevement.devenir === "Recirculé vers le bassin", manquants: somme.manquants }] : [];
+    }),
+  };
+  const series: Serie[] = [...principaux.map(courbe), metauxTotaux, ...(autre ? [courbe(autre)] : [])].filter((s) => s.points.length > 0);
 
   const relevesRetenus = releves
     .filter((r) => (r.valide || inclureNonValides) && dansPeriode(r.date))

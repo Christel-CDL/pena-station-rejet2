@@ -91,7 +91,7 @@ describe("résultats", () => {
   });
 
   it("courbes : pH, conductivité, DCO puis métaux SOLREM, avec ou sans seuil ; eaux recirculées signalées", () => {
-    expect(r.series.map((s) => s.parametre.id)).toEqual(["ph", "cond", "zn", "cd"]);
+    expect(r.series.map((s) => s.parametre.id)).toEqual(["ph", "cond", "zn", "cd", "metaux-totaux"]);
     const zn = r.series.find((s) => s.parametre.id === "zn")!;
     expect(zn.points.map((p) => p.recircule)).toEqual([true, true, true, false]);
   });
@@ -108,8 +108,8 @@ describe("résultats", () => {
 
   it("sans seuil dans le référentiel : courbes des paramètres principaux quand même", () => {
     const v = construireResultats(d, [], "VLE en vigueur", false, "tout", "2026-12-08");
-    expect(v.series.map((s) => s.parametre.id)).toEqual(["ph", "cond", "zn", "cd"]);
-    expect(v.series.every((s) => s.seuil === null)).toBe(true);
+    expect(v.series.map((s) => s.parametre.id)).toEqual(["ph", "cond", "zn", "cd", "metaux-totaux"]);
+    expect(v.series.filter((s) => s.parametre.id !== "metaux-totaux").every((s) => s.seuil === null)).toBe(true);
   });
 
   it("autre paramètre : proposé au choix, tracé seulement s'il est choisi", () => {

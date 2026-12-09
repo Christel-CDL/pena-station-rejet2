@@ -112,7 +112,7 @@ export default async function VueEnsemblePage({
           <>
             <h1 className="sr">Vue d&apos;ensemble</h1>
             {alerteHc && (
-              <p role="alert" className="alerte"><strong>{alerteHc.titre}.</strong> {alerteHc.detail} Règle d&apos;alerte proposée (hausse d&apos;au moins × 1,5 ou 50 % de la VLE), à valider.</p>
+              <p role="alert" className="alerte"><strong>{alerteHc.titre}.</strong> {alerteHc.detail}</p>
             )}
             {peutValider && !apercu && vue.nonValides > 0 && (
               <p className="info">{vue.nonValides} prélèvement(s) du rejet 2 en attente de validation. <Link href={lienApercu(true)}>Aperçu avec les analyses non validées</Link></p>

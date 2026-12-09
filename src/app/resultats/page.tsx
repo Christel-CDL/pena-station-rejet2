@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { alerteHcSortie } from "@/lib/vue-ensemble";
+import { PARAMETRE_METAUX_TOTAUX } from "@/lib/metaux-totaux";
 import type { Alerte } from "@/lib/alertes";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -40,15 +41,20 @@ function Courbe({ s, referentiel }: { s: Serie; referentiel: Referentiel }) {
   const facteur = metal && s.points.some((p) => p.mesure.unite === "mg/L") ? 1000 : 1;
   const unite = uniteColonne(s.parametre);
   const val = (v: number | null) => (v === null ? null : v * facteur);
+  const somme = s.parametre.id === PARAMETRE_METAUX_TOTAUX.id;
   const points = s.points.map((p) => ({
-    libelle: p.libelle,
+    libelle: p.manquants && p.manquants.length > 0 ? `${p.libelle} *` : p.libelle,
     valeur: val(p.mesure.inferieurLQ ? p.mesure.lq : p.mesure.valeur),
     inferieurLQ: p.mesure.inferieurLQ,
     recircule: p.recircule,
   }));
   const estPh = s.parametre.nom === "pH";
   const max = s.seuil?.concMax ?? null;
-  const yMax = estPh ? 14 : echelleHaute([...points.map((p) => p.valeur ?? 0), max === null ? 0 : max * facteur]);
+  // Métaux totaux : la VLE (15 mg/L) écraserait les points ; elle est alors indiquée hors échelle.
+  const plusHaut = Math.max(0, ...points.map((p) => p.valeur ?? 0));
+  const vleHorsEchelle = somme && max !== null && plusHaut > 0 && max * facteur > 5 * plusHaut;
+  const yMax = estPh ? 14 : echelleHaute([...points.map((p) => p.valeur ?? 0), max === null || vleHorsEchelle ? 0 : max * facteur]);
+  const partiels = s.points.filter((p) => p.manquants && p.manquants.length > 0);
   const titre = `${s.parametre.nom} en sortie${unite ? ` (${unite})` : ""}`;
   return (
     <section className="carte" aria-labelledby={`c-${s.parametre.id}`}>
@@ -59,15 +65,29 @@ function Courbe({ s, referentiel }: { s: Serie; referentiel: Referentiel }) {
           : max !== null
             ? `${COURT[referentiel]} : ${nombre(max * facteur)}${unite ? ` ${unite}` : ""}`
             : `${COURT[referentiel]} : pas de seuil en concentration`}
+        {vleHorsEchelle && ` (hors échelle : la somme la plus haute en représente ${nombre((plusHaut / (max as number)) * 100)} %)`}
       </p>
+      {somme && (
+        <p className="carte-note">
+          Somme Pb + Cu + Cr + Ni + Zn + Sn + Cd + Hg + Fe + Al, calculée par l&apos;application. Un composant &lt; LQ est compté à sa LQ :
+          la somme est alors un majorant (point creux).
+          {partiels.length > 0 && ` * Somme partielle (${partiels.length} prélèvement(s)) : composants non analysés ce jour-là, non comptés.`}
+        </p>
+      )}
       <GraphiqueSerie
         titre={titre}
         unite={unite || "unité pH"}
         points={points}
         yMax={yMax}
         bande={estPh ? { min: s.seuil?.concMin ?? 5.5, max: max ?? 8.5 } : undefined}
-        lignes={!estPh && max !== null ? [{ valeur: max * facteur, libelle: `${COURT[referentiel]} · ${nombre(max * facteur)}`, tirets: true }] : []}
+        lignes={!estPh && max !== null && !vleHorsEchelle ? [{ valeur: max * facteur, libelle: `${COURT[referentiel]} · ${nombre(max * facteur)}`, tirets: true }] : []}
       />
+      {somme && partiels.length > 0 && (
+        <details>
+          <summary>Composants manquants par prélèvement</summary>
+          <ul className="historique">{partiels.map((p) => <li key={p.libelle}>{p.libelle} : {p.manquants?.join(", ")}</li>)}</ul>
+        </details>
+      )}
     </section>
   );
 }
@@ -129,7 +149,7 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
       <main className="tableau">
         <h1 className="titre-page">Résultats analytiques</h1>
         {alerteHc && (
-              <p role="alert" className="alerte"><strong>{alerteHc.titre}.</strong> {alerteHc.detail} Règle d&apos;alerte proposée (hausse d&apos;au moins × 1,5 ou 50 % de la VLE), à valider.</p>
+              <p role="alert" className="alerte"><strong>{alerteHc.titre}.</strong> {alerteHc.detail}</p>
         )}
 
         <div className="filtres">

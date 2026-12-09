@@ -45,25 +45,21 @@ describe("destinataires", () => {
   });
 });
 
-describe("hausse des hydrocarbures", () => {
+describe("hydrocarbures à 70 % de la VLE", () => {
   const m = (valeur: number | null, inferieurLQ = false, lq: number | null = null): Mesure => ({ valeur, inferieurLQ, lq, unite: "mg/L", valeurRapportee: "" });
-  it("hausse d'au moins × 1,5 entre deux valeurs quantifiées", () => {
-    expect(alerteHydrocarbures([{ date: "2026-11-19", mesure: m(0.2) }, { date: "2026-11-25", mesure: m(0.3) }], 10)?.code).toBe("hydrocarbures");
-    expect(alerteHydrocarbures([{ date: "2026-11-19", mesure: m(0.2) }, { date: "2026-11-25", mesure: m(0.29) }], 10)).toBeNull();
+  it("alerte à 70 % de la VLE ou plus, sur la dernière analyse", () => {
+    expect(alerteHydrocarbures([{ date: "2026-11-25", mesure: m(7) }], 10)?.detail).toContain("70 %");
+    expect(alerteHydrocarbures([{ date: "2026-11-25", mesure: m(6.9) }], 10)).toBeNull();
   });
-  it("apparition après une analyse < LQ, comparée à la LQ (jamais à 0)", () => {
-    const a = alerteHydrocarbures([{ date: "2026-11-19", mesure: m(null, true, 0.1) }, { date: "2026-11-25", mesure: m(0.5) }], 10);
-    expect(a?.detail).toContain("< LQ");
-    expect(alerteHydrocarbures([{ date: "2026-11-19", mesure: m(null, true, 0.1) }, { date: "2026-11-25", mesure: m(0.12) }], 10)).toBeNull();
+  it("une hausse sous 70 % ne déclenche rien", () => {
+    expect(alerteHydrocarbures([{ date: "2026-11-19", mesure: m(0.2) }, { date: "2026-11-25", mesure: m(3) }], 10)).toBeNull();
   });
-  it("dernière valeur < LQ : rien", () => {
-    expect(alerteHydrocarbures([{ date: "2026-11-19", mesure: m(3) }, { date: "2026-11-25", mesure: m(null, true, 0.1) }], 10)).toBeNull();
-  });
-  it("au moins 50 % de la VLE, même sans hausse", () => {
-    expect(alerteHydrocarbures([{ date: "2026-11-25", mesure: m(5) }], 10)?.detail).toContain("50 %");
+  it("dernière valeur < LQ ou sans VLE : rien", () => {
+    expect(alerteHydrocarbures([{ date: "2026-11-19", mesure: m(9) }, { date: "2026-11-25", mesure: m(null, true, 0.1) }], 10)).toBeNull();
+    expect(alerteHydrocarbures([{ date: "2026-11-25", mesure: m(9) }], null)).toBeNull();
   });
   it("ordre chronologique respecté quel que soit l'ordre fourni", () => {
-    expect(alerteHydrocarbures([{ date: "2026-11-25", mesure: m(0.2) }, { date: "2026-11-19", mesure: m(0.6) }], 10)).toBeNull();
+    expect(alerteHydrocarbures([{ date: "2026-11-25", mesure: m(0.2) }, { date: "2026-11-19", mesure: m(9) }], 10)).toBeNull();
   });
 });
 

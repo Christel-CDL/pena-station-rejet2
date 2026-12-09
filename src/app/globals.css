@@ -241,3 +241,12 @@ td.etat-equipement { white-space: normal; min-width: 150px; }
 .choix-autre-ligne { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
 .choix-autre-ligne select { min-height: 44px; min-width: 220px; padding: 6px 10px; border: 1px solid #8a8f88; border-radius: 6px; background: #fff; }
 .choix-autre-ligne .bouton-secondaire { min-height: 44px; }
+
+/* Fenêtre modale d'ajout au journal */
+.bloc-action { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.bloc-action .message-ok:empty { display: none; }
+.fenetre-formulaire { width: min(640px, 94vw); max-height: 90vh; overflow: auto; border: 1px solid #d5d8d2; border-radius: 8px; padding: 16px 20px; box-shadow: 0 8px 24px rgba(0,0,0,.18); color: #18211F; }
+.fenetre-formulaire::backdrop { background: rgba(0,0,0,.35); }
+.fenetre-entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.fenetre-entete h2 { margin: 0; font-size: 1.1rem; }
+.fenetre-entete .bouton-secondaire { min-height: 44px; }
