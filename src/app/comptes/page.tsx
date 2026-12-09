@@ -82,7 +82,7 @@ export default async function ComptesPage() {
               </div>
             ))}
           </dl>
-          <p className="carte-note">Onglet Contrat : pilotage et administratrice uniquement. Le rôle administrateur ne s&apos;attribue pas depuis l&apos;application.</p>
+          <p className="carte-note">Onglet Contrat : administratrice, pilotage PENA et comptes SOLREM ; ni les opérateurs terrain PENA ni les comptes en lecture. Le rôle administrateur ne s&apos;attribue pas depuis l&apos;application.</p>
         </section>
       </main>
     </>

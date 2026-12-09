@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { can, isRole, permissionsDuRole, PERMISSIONS } from "./roles";
+import { accesContrat, can, estSolrem, isRole, permissionsDuRole, PERMISSIONS } from "./roles";
 
 describe("matrice des rôles (PASSATION § 3)", () => {
-  it("admin possède toutes les permissions", () => {
-    expect([...permissionsDuRole("admin")].sort()).toEqual([...PERMISSIONS].sort());
+  it("admin possède toutes les permissions sauf la décision sur les situations (pilotage PENA)", () => {
+    expect([...permissionsDuRole("admin")].sort()).toEqual(PERMISSIONS.filter((p) => p !== "decider_situation").sort());
   });
 
-  it("prestataire (SOLREM) : suivis, saisie, planning, dépôt ; ni Contrat ni exports", () => {
+  it("prestataire (SOLREM) : suivis, saisie, planning, dépôt, Contrat ; pas d'exports", () => {
     expect(can("prestataire", "consulter_suivis")).toBe(true);
     expect(can("prestataire", "saisir_passage")).toBe(true);
-    expect(can("prestataire", "consulter_contrat")).toBe(false);
     expect(can("prestataire", "exporter")).toBe(false);
     expect(can("prestataire", "gerer_comptes")).toBe(false);
   });
@@ -31,6 +30,26 @@ describe("matrice des rôles (PASSATION § 3)", () => {
     expect(can("pilotage", "valider_prelevement")).toBe(false);
     expect(can("pilotage", "corriger_saisie")).toBe(false);
     expect(can("pilotage", "gerer_comptes")).toBe(false);
+  });
+
+  it("contrat (décisions du 09/12/2026) : SOLREM et PENA consultent ; dépôt SOLREM, avis administratrice, décision pilotage", () => {
+    const solrem = { role: "prestataire", organisation: "SOLREM" };
+    const penaTerrain = { role: "prestataire", organisation: "PENA Métaux" };
+    const pilotage = { role: "pilotage", organisation: "PENA Métaux" };
+    const admin = { role: "admin", organisation: "CDL Expertises" };
+    const lecture = { role: "lecture", organisation: "SOLREM" };
+    expect(estSolrem(" solrem ")).toBe(true);
+    expect([solrem, pilotage, admin].every((u) => accesContrat(u, "consulter_contrat"))).toBe(true);
+    expect(accesContrat(penaTerrain, "consulter_contrat")).toBe(false);
+    expect(accesContrat(lecture, "consulter_contrat")).toBe(false);
+    expect(accesContrat(solrem, "deposer_situation")).toBe(true);
+    expect(accesContrat(penaTerrain, "deposer_situation")).toBe(false);
+    expect(accesContrat(pilotage, "deposer_situation")).toBe(false);
+    expect(accesContrat(admin, "aviser_situation")).toBe(true);
+    expect(accesContrat(pilotage, "aviser_situation")).toBe(false);
+    expect(accesContrat(pilotage, "decider_situation")).toBe(true);
+    expect(accesContrat(admin, "decider_situation")).toBe(false);
+    expect(accesContrat(solrem, "decider_situation")).toBe(false);
   });
 
   it("lecture seule : suivis uniquement", () => {
