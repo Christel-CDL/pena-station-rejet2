@@ -28,6 +28,7 @@ Le graphique est placé sous « Flux journaliers », avec les cartes volume trai
 - **Depuis la mise en route (par mois)**, période par défaut : une colonne par mois (`colonnesMois`, `src/lib/exploitation.ts`).
   - Pluie et volume traité sont cumulés sur le mois.
   - Le niveau du bassin est la moyenne des relevés du mois.
+  - Niveau affiché = hauteur d'eau (hauteur utile − distance relevée sous la bordure de référence) dès que la hauteur utile est renseignée ; sinon, la distance brute, libellée comme telle.
   - Un mois sans donnée reste vide, jamais 0. Un volume tiré d'un écart d'index est compté au mois du relevé qui le porte.
 - **30 jours et 90 jours** : une colonne par jour.
   - Fond gris pour les jours de recirculation.

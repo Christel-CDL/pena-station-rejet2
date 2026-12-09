@@ -8,7 +8,8 @@ import { lireReleves } from "@/lib/airtable/releves";
 import { referentielDepuisCle } from "@/lib/conformite/regles";
 import { maintenantParis } from "@/lib/passages-regles";
 import {
-  CAPACITE_STATION_M3H,
+  capaciteStation,
+  hauteurEau,
   debitConseille,
   dernierNiveau,
   dernierePrevision,
@@ -69,7 +70,9 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
   const taux = remplissage(niveau?.cm ?? null, B.hauteurMaxCm);
   const qualite = plafondQualite(mesures, referentiel, apercu);
   const paliers = paliersTestes(mesures, apercu);
-  const conseil = debitConseille(qualite);
+  const capacite = capaciteStation(referentiel);
+  const eau = hauteurEau(niveau?.cm ?? null, B.hauteurMaxCm);
+  const conseil = debitConseille(qualite, null, capacite);
   const lienApercu = `?${new URLSearchParams({ ...(param("ref") ? { ref: param("ref") as string } : {}), ...(apercu ? {} : { apercu: "1" }) })}`;
 
   return (
@@ -109,9 +112,11 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
           </section>
           <section className="carte">
             <h2>3 · Remplissage du bassin</h2>
-            <p className="chiffre">{taux !== null ? pourcent(taux) : niveau ? `${nombre(niveau.cm)} cm` : "—"}</p>
+            <p className="chiffre">{taux !== null ? pourcent(taux) : niveau ? `${nombre(niveau.cm)} cm sous la bordure` : "—"}</p>
             <p className="carte-note">
-              {niveau ? `Niveau relevé le ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""}. ` : "Aucun niveau relevé. "}
+              {niveau
+                ? `Relevé le ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""} : eau à ${nombre(niveau.cm)} cm sous la bordure de référence${eau !== null ? `, soit ${nombre(eau)} cm d'eau (${nombre(B.hauteurMaxCm as number)} − ${nombre(niveau.cm)})` : ""}. `
+                : "Aucun niveau relevé. "}
               Capacité : {texteOuManque(B.capaciteM3, "m³")} ; hauteur correspondante : {texteOuManque(B.hauteurMaxCm, "cm")}. Sonde de niveau : phase 2.
             </p>
           </section>
@@ -156,8 +161,12 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
                 </tr>
                 <tr>
                   <th scope="row">Capacité</th>
-                  <td className="note">Débit nominal maximal de la station (palier Q6 du plan d&apos;essais SOLREM).</td>
-                  <td>{nombre(CAPACITE_STATION_M3H)} m³/h</td>
+                  <td className="note">
+                    {referentiel === "VLE au 01/01/2027"
+                      ? "Débit maximal conseillé avec les VLE au 01/01/2027 (C. Lacome, 09/12/2026)."
+                      : "Débit nominal maximal de la station (palier Q6 du plan d'essais SOLREM)."}
+                  </td>
+                  <td>{nombre(capacite)} m³/h</td>
                 </tr>
               </tbody>
             </table>

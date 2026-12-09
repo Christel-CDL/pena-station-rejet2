@@ -8,6 +8,8 @@ import {
   paliersTestes,
   plafondQualite,
   remplissage,
+  hauteurEau,
+  capaciteStation,
   volumeRuisselle,
 } from "./meteo-debit";
 import type { DonneesMesures } from "./airtable/mesures";
@@ -64,6 +66,8 @@ describe("débit conseillé", () => {
     expect(debitConseille(q)).toEqual({ m3h: q!.m3h, limitant: "qualité", provisoire: true });
     expect(debitConseille({ ...q!, m3h: 50 })).toEqual({ m3h: CAPACITE_STATION_M3H, limitant: "capacité", provisoire: true });
     expect(debitConseille({ ...q!, m3h: 50 }, 30)).toEqual({ m3h: 30, limitant: "efficacité", provisoire: false });
+    expect(debitConseille({ ...q!, m3h: 50 }, null, capaciteStation("VLE au 01/01/2027"))).toEqual({ m3h: 32.4, limitant: "capacité", provisoire: true });
+    expect(capaciteStation("VLE en vigueur")).toBe(35);
   });
   it("aucun conseil sans plafond qualité", () => {
     expect(debitConseille(null)).toBeNull();
@@ -83,7 +87,12 @@ describe("paliers, prévision, bassin", () => {
   it("volume ruisselé et remplissage : rien sans paramètre", () => {
     expect(volumeRuisselle(10, 2, 0.8)).toBe(160);
     expect(volumeRuisselle(10, null, 0.8)).toBeNull();
-    expect(remplissage(50, 200)).toBe(25);
+    // Niveau relevé = distance sous la bordure : 175 cm sous la bordure d'un bassin de 280 cm → 105 cm d'eau, 37,5 %.
+    expect(hauteurEau(175, 280)).toBe(105);
+    expect(remplissage(175, 280)).toBe(37.5);
+    expect(hauteurEau(300, 280)).toBe(0);
+    expect(hauteurEau(-5, 280)).toBe(280);
+    expect(hauteurEau(175, null)).toBeNull();
     expect(remplissage(50, null)).toBeNull();
     expect(PARAMETRES_BASSIN).toEqual({ surfaceHa: null, coefRuissellement: null, capaciteM3: null, hauteurMaxCm: null });
   });

@@ -7,13 +7,13 @@ Le calcul complet relève de la phase 3 (sonde de niveau, automate, asservisseme
 ## Les quatre étapes
 1. **Prévision** : J+1 à J+3 de la table MÉTÉO (pas journalier) ; total sur 72 h seulement si les trois jours sont connus.
 2. **Volume ruisselé** = pluie (mm) × surface du bassin versant (ha) × 10 × coefficient de ruissellement. Surface et coefficient : à renseigner.
-3. **Remplissage du bassin** : dernier niveau relevé (relevés validés CDL) ; en % dès que la hauteur correspondant à la capacité est connue. Capacité et hauteur : à renseigner.
+3. **Remplissage du bassin** : dernier niveau relevé (relevés validés CDL). Le niveau relevé est la **distance entre la bordure de référence du bassin et l'eau**, pas la hauteur d'eau (C. Lacome, 09/12/2026). Hauteur d'eau = hauteur utile − distance (ex. 280 − 175 = 105 cm), bornée entre 0 et la hauteur utile ; taux = hauteur d'eau ÷ hauteur utile (`hauteurEau`, `remplissage`, `src/lib/meteo-debit.ts`).
 4. **Débit conseillé** = le plus petit des plafonds connus ; aucun conseil sans plafond qualité ; provisoire tant que le plafond efficacité n'est pas fixé.
 
 ## Les trois plafonds
 - **Qualité (flux)** : VLE flux ÷ concentration ÷ 24 h, paramètre le plus limitant du dernier prélèvement d'eaux traitées retenu, quel que soit son devenir (la concentration en sortie est ce qui compte pour conseiller un débit). Valeurs < LQ ignorées. Antea vA : pas de VLE flux.
 - **Efficacité** : à fixer après les paliers 30 et 35 m³/h ; l'écran liste les débits déjà testés.
-- **Capacité** : 35 m³/h, palier Q6 du plan d'essais SOLREM (docs/SOLREM_acces_donnees.md).
+- **Capacité** : 35 m³/h, palier Q6 du plan d'essais SOLREM (docs/SOLREM_acces_donnees.md) ; **32,40 m³/h avec les VLE au 01/01/2027** (C. Lacome, 09/12/2026 ; `capaciteStation`).
 
 ## Paramètres du bassin (décision du 09/12/2026)
 Surface du bassin versant du rejet 2 (ha), coefficient de ruissellement (0 à 1), capacité utile du bassin (m³), hauteur d'eau correspondante (cm). Table Airtable `PARAMÈTRES DU BASSIN` (`tblnOe5k9sDQIrOe6`), une ligne par paramètre, valeur vide = « à renseigner ».
