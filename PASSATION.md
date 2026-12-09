@@ -132,8 +132,13 @@ Règles :
 - Lecture automatique des XLS Eurofins et LPL : fichiers exemples du laboratoire à fournir.
 - Protocole de l'automate SOLREM (phase 2), en attente.
 - Paramètres du bassin (phase 3) : surface 2,408 ha, coefficient de ruissellement 0,9 (ANTEA), capacité 1 480 m³ (plan), hauteur maximale 280 cm, saisis le 09/12/2026 ; restent à renseigner les seuils de vidange (boues, hydrocarbures du séparateur).
-- Devenir des rejets 6 et 7 (rejetés ou recirculés) à confirmer par SOLREM.
-- Résultats des rejets 3 et 4 en eaux brutes : présents dans Airtable, à intégrer aux calculs d'abattement.
+- Devenir des prélèvements SOLREM des 24 et 25/11/2026 : « Rejeté au milieu » par défaut ; Christel vérifie si SOLREM a indiqué une recirculation (09/12/2026).
+- Eaux brutes SOLREM du 19/11/2026 (n°1 et n°2) : présentes dans Airtable, à intégrer aux calculs d'abattement.
+- Seuils de vidange (boues, hydrocarbures du séparateur) : saisis plus tard par Christel dans l'écran Météo.
+- **Décisions du 09/12/2026 (à réaliser)** :
+  - **Onglet Contrat** : le contrat lie PENA et SOLREM ; les deux parties le consultent (admin, pilotage, prestataire de l'organisation SOLREM). Les opérateurs terrain PENA (prestataire « PENA Métaux ») et les comptes en lecture ne le voient pas. Seule l'administratrice modifie le contrat. SOLREM y dépose en fin de mois ses demandes de validation de situation avant facturation (jusqu'ici par courriel) ; circuit : dépôt SOLREM → avis de l'administratrice → décision finale du pilotage PENA (payeur), motif obligatoire en cas de refus, historique jamais réécrit.
+  - **Export PDF mensuel** : destiné à l'inspection (bilan d'autosurveillance) ; règles réglementaires sourcées et commentaires validés seulement ; généré par l'administratrice.
+  - **Efficacité et Flux** : les campagnes LPL 2026 en sortie du décanteur y figurent en référence « avant finition » (abattement du décanteur seul comparé à décanteur + finition ; points « déc. » hors conformité de l'unité).
 
 ## 9. Règles de travail avec Christel
 
