@@ -2,7 +2,7 @@ import "server-only";
 import { createRecord, listRecords, updateRecord } from "./client";
 import { PASSAGES_FIELDS as P, RELEVES_FIELDS as R, TABLE_PASSAGES, TABLES_MESURE } from "./constants";
 import type { Utilisateur } from "./utilisateurs-regles";
-import { versReleve, type Releve } from "./releves-regles";
+import { estSupprime, versReleve, type Releve } from "./releves-regles";
 import { libellePassage } from "@/lib/passages-regles";
 import { historiqueComplete, versReleveCorrigeable, type Correction, type ReleveCorrigeable } from "@/lib/correction-saisie";
 import { creneauDepuisHeure, libelleReleve, organismeDepuis, type CleMesure, type RepereReleve, type Saisie } from "@/lib/saisie-regles";
@@ -32,6 +32,7 @@ export async function lireIndexReleves(): Promise<RepereReleve[]> {
   const enregistrements = await listRecords(TABLES_MESURE.RELEVES);
   const texte = (v: unknown) => (typeof v === "string" ? v : v && typeof v === "object" && "name" in v ? String((v as { name: unknown }).name) : "");
   return enregistrements
+    .filter((e) => !estSupprime(e.fields))
     .map((e) => ({
       date: typeof e.fields[R.DATE] === "string" ? (e.fields[R.DATE] as string) : "",
       heure: texte(e.fields[R.HEURE]),
@@ -113,4 +114,37 @@ export async function appliquerCorrection(avant: ReleveCorrigeable, c: Correctio
     [R.HISTORIQUE_CORRECTIONS]: historiqueComplete(avant.historique, ligne),
     [R.CORRIGE_LE]: aujourdhui,
   });
+}
+
+/**
+ * Suppression d'un relevé par l'administratrice : le relevé n'est pas effacé d'Airtable (traçabilité),
+ * il est daté « Supprimé le » et l'app l'ignore ensuite partout. Motif ajouté à l'historique, jamais réécrit.
+ */
+export async function marquerSupprime(avant: ReleveCorrigeable, ligne: string, aujourdhui: string): Promise<void> {
+  await updateRecord(TABLES_MESURE.RELEVES, avant.id, {
+    [R.HISTORIQUE_CORRECTIONS]: historiqueComplete(avant.historique, ligne),
+    [R.SUPPRIME_LE]: aujourdhui,
+  });
+}
+
+export type ReleveSupprime = { id: string; date: string; heure: string; auteur: string; supprimeLe: string; motif: string };
+
+/** Relevés supprimés, pour la liste de contrôle de l'onglet Corrections. */
+export async function lireRelevesSupprimes(): Promise<ReleveSupprime[]> {
+  const enregistrements = await listRecords(TABLES_MESURE.RELEVES);
+  const t = (v: unknown) => (typeof v === "string" ? v : v && typeof v === "object" && "name" in v ? String((v as { name: unknown }).name) : "");
+  return enregistrements
+    .filter((e) => estSupprime(e.fields))
+    .map((e) => {
+      const lignes = t(e.fields[R.HISTORIQUE_CORRECTIONS]).split("\n").filter((l) => l.includes("suppression par"));
+      const derniere = lignes[lignes.length - 1] ?? "";
+      return {
+        id: e.id,
+        date: t(e.fields[R.DATE]),
+        heure: t(e.fields[R.HEURE]),
+        auteur: t(e.fields[R.AUTEUR]),
+        supprimeLe: t(e.fields[R.SUPPRIME_LE]),
+        motif: derniere.includes("Motif : ") ? derniere.slice(derniere.indexOf("Motif : ") + 8) : "",
+      };
+    });
 }

@@ -154,6 +154,8 @@ export const RELEVES_FIELDS = {
   // Correction par l'administratrice dans l'application (champs créés le 08/12/2026).
   HISTORIQUE_CORRECTIONS: "fldPR3uEHCPzqXWYm",
   CORRIGE_LE: "fldgbRrzGCZOfK3aX",
+  // Suppression par l'administratrice (créé le 09/12/2026) : le relevé est conservé dans Airtable mais ignoré partout dans l'app.
+  SUPPRIME_LE: "fldKvl0kmuXbHvarw",
 } as const;
 
 // Commentaires d'analyse signés (table créée le 08/12/2026).

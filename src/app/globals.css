@@ -201,3 +201,9 @@ td.etat-equipement { white-space: normal; min-width: 150px; }
 .journal-commentaire { list-style: none; margin: 0.25rem 0; padding-left: 0.75rem; border-left: 3px solid #d6d3cc; font-size: 0.9rem; }
 .journal-commentaire li { margin: 0.15rem 0; }
 .formulaire .bouton-secondaire { justify-self: start; }
+.actions-ligne { white-space: nowrap; }
+.actions-ligne a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
+.lien-danger { color: #9A3412; }
+.bouton-danger { background: #9A3412; }
+.supprimes { margin-top: 24px; }
+.supprimes summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }

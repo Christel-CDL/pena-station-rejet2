@@ -4,6 +4,8 @@ import {
   avertissements,
   historiqueComplete,
   ligneHistorique,
+  ligneSuppression,
+  validerSuppression,
   validerCorrection,
   valeursFormulaire,
   versReleveCorrigeable,
@@ -126,5 +128,23 @@ describe("historique", () => {
     if (!r.ok) throw new Error("correction refusée");
     expect(avertissements(r.valeur, true)).toHaveLength(2);
     expect(avertissements(r.valeur, false)).toHaveLength(1);
+  });
+});
+
+describe("suppression d'un relevé", () => {
+  it("exige un motif et la confirmation", () => {
+    expect(validerSuppression({ motif: "", confirmation: "on" }).ok).toBe(false);
+    expect(validerSuppression({ motif: "Doublon de saisie", confirmation: "" }).ok).toBe(false);
+    const v = validerSuppression({ motif: "  Doublon   de saisie ", confirmation: "on" });
+    expect(v.ok && v.motif).toBe("Doublon de saisie");
+  });
+  it("trace la suppression sans e-mail", () => {
+    const l = ligneSuppression("2026-12-09", "C. Lacome", "Saisie de test");
+    expect(l).toBe("09/12/2026, suppression par C. Lacome. Motif : Saisie de test");
+    expect(l).not.toContain("@");
+  });
+  it("un relevé supprimé est ignoré partout (versReleve renvoie null)", () => {
+    expect(versReleveCorrigeable("rec2", { [R.DATE]: "2026-12-01", [R.SUPPRIME_LE]: "2026-12-09" })).toBeNull();
+    expect(versReleveCorrigeable("rec3", { [R.DATE]: "2026-12-01" })).not.toBeNull();
   });
 });

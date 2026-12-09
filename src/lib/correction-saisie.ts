@@ -217,3 +217,17 @@ export function avertissements(c: Correction, aUnPassage: boolean): string[] {
   if (cles.has("etat")) a.push("Le journal d'exploitation n'est pas mis à jour automatiquement : ajoutez ou corrigez l'événement de recirculation si nécessaire.");
   return a;
 }
+
+/** Suppression d'un relevé : motif obligatoire et confirmation explicite. */
+export function validerSuppression(brut: Record<string, string>): { ok: true; motif: string } | { ok: false; erreurs: Erreur[] } {
+  const erreurs: Erreur[] = [];
+  const motif = (brut.motif ?? "").trim().replace(/\s+/g, " ").slice(0, 500);
+  if (motif.length < MOTIF_MIN) erreurs.push({ champ: "motif", message: "Indiquez le motif de la suppression (doublon, saisie de test, mauvais relevé…)." });
+  if (brut.confirmation !== "on") erreurs.push({ champ: "confirmation", message: "Cochez la case de confirmation." });
+  return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, motif };
+}
+
+/** Ligne ajoutée à l'historique du relevé supprimé (le relevé reste dans Airtable). */
+export function ligneSuppression(aujourdhui: string, auteur: string, motif: string): string {
+  return `${dateLongue(aujourdhui)}, suppression par ${auteur || "un compte sans nom"}. Motif : ${motif}`;
+}

@@ -23,12 +23,17 @@ export type Releve = {
   valide: boolean;
 };
 
+/** Relevé supprimé par l'administratrice : conservé dans Airtable, ignoré par l'app (écrans et calculs). */
+export function estSupprime(c: Record<string, unknown>): boolean {
+  return typeof c[R.SUPPRIME_LE] === "string" && c[R.SUPPRIME_LE] !== "";
+}
+
 const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const t = (v: unknown) => (typeof v === "string" ? v : "");
 
 export function versReleve(id: string, c: Record<string, unknown>): Releve | null {
   const date = t(c[R.DATE]);
-  if (!date) return null;
+  if (!date || estSupprime(c)) return null;
   return {
     id,
     date,

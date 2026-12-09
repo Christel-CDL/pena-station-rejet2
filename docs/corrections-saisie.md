@@ -46,3 +46,16 @@ L'historique est affiché sur la fiche du relevé. Il ne contient que le nom de 
 ## Hors périmètre
 
 Les résultats de laboratoire (prélèvements, analyses) ne se corrigent pas ici : la validation des prélèvements et le devenir des eaux traitées restent sur l'écran Résultats.
+
+## Suppression d'un relevé
+
+Ajoutée le 09/12/2026 à la demande de Christel : bouton **Supprimer** à côté de **Corriger** dans la liste des relevés (`/corrections/[id]/supprimer`), administratrice seule (`corriger_saisie`, revérifié dans la page et dans la Server Action `supprimerReleve`).
+
+- Une page de confirmation récapitule le relevé (auteur, état, pH, index, débit, validation CDL) et avertit si le relevé est **validé CDL** ou **rattaché à un passage** (le passage reste « Réalisé »).
+- **Motif obligatoire** (5 caractères au moins) et case « Je confirme la suppression » cochée.
+- Le relevé **n'est pas effacé d'Airtable** : le champ **Supprimé le** (`fldKvl0kmuXbHvarw`) est daté et une ligne est ajoutée à l'historique, par exemple `09/12/2026, suppression par Christel Lacome. Motif : saisie de test`.
+- Dès lors, l'app l'ignore partout : écrans, conformité, flux, volumes (index compteur), efficacité, début de recirculation (`estSupprime`, `src/lib/airtable/releves-regles.ts`).
+- Les relevés supprimés sont listés, repliés, en bas de l'onglet Corrections (date, auteur, date de suppression, motif).
+- Annuler une suppression : vider « Supprimé le » dans Airtable. Effacer définitivement : supprimer la ligne dans Airtable (à éviter pour une donnée d'autosurveillance).
+
+Pourquoi une suppression « logique » plutôt qu'un effacement : un relevé d'exploitation peut servir de pièce en cas de contrôle de l'inspection des installations classées ou de litige ; la règle du projet est de ne jamais réécrire ni perdre une trace (comme pour les corrections et les comptes).
