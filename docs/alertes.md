@@ -15,7 +15,7 @@ Les seuils de vidange sont des paramètres de l'écran Météo (`seuilBouesCm`, 
 
 ## Hydrocarbures totaux (règle fixée par Christel Lacome le 09/12/2026)
 
-Alerte dès que la dernière analyse de sortie retenue du rejet 2 atteint **70 % de la VLE** en concentration du référentiel affiché (10 mg/L en vigueur et au 01/01/2027, soit 7 mg/L). Une dernière valeur « < LQ » ne déclenche rien ; sans VLE (proposition Antea vA), pas d'alerte.
+Alerte dès que la dernière analyse de sortie retenue du rejet 2 atteint **70 % de la VLE** en concentration du référentiel affiché (10 mg/L en vigueur et au 01/01/2027, soit 7 mg/L). Une dernière valeur « < LQ » ne déclenche rien. Avec la proposition Antea vA, la VLE lue dans la table SEUILS est de 5 mg/L (enregistrement sans source ni statut de vérification), d'où une alerte à 3,5 mg/L ; aucune modification faite le 09/12/2026 dans l'attente de la vérification sur le document Antea.
 
 ## Destinataires et confidentialité
 
