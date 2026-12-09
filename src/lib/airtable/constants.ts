@@ -13,6 +13,7 @@ export const UTILISATEURS_FIELDS = {
   ROLE: "fldXTQ6EKOIKVSPXQ",
   STATUT: "fldWhDZVWae564Qhx",
   FIN_ACCES: "fld4nUoTQyGDIlBhe",
+  HISTORIQUE: "fldTwXdjBq2dyNsMb", // créé le 09/12/2026 : création et modifications du compte, jamais réécrit
 } as const;
 
 // Tables de mesure (docs/airtable-schema.md).
