@@ -68,7 +68,8 @@ export function BarresHorizontales({ groupes, series, couleurs, description }: {
   );
 }
 
-export type LigneMaximum = { libelle: string; valeurs: { date: string; pourcent: number }[] };
+/** Une ligne par paramètre ; sans valeur tracée, `note` est écrite à la place (ex. « < LQ », « non analysé »). */
+export type LigneMaximum = { libelle: string; valeurs: { date: string; pourcent: number }[]; note?: string };
 
 /**
  * Flux en % de la VLE (écran Flux) : une ligne par paramètre. La barre va jusqu'au flux le plus élevé de la
@@ -77,7 +78,7 @@ export type LigneMaximum = { libelle: string; valeurs: { date: string; pourcent:
  * les valeurs de chaque prélèvement sont dans le tableau « Flux journaliers ».
  */
 export function BarresMaximum({ lignes, couleur, yMax = 150, reference, description }: { lignes: LigneMaximum[]; couleur: string; yMax?: number; reference: string; description: string }) {
-  const L = 560, G = 160, D = 110, HAUT = 34, PAS = 28, BARRE = 16, BAS = 24;
+  const L = 580, G = 160, D = 130, HAUT = 34, PAS = 28, BARRE = 16, BAS = 24;
   const largeur = L - G - D;
   const x = (p: number) => G + (Math.max(0, Math.min(yMax, p)) / yMax) * largeur;
   const H = HAUT + lignes.length * PAS + 6 + BAS;
@@ -92,6 +93,14 @@ export function BarresMaximum({ lignes, couleur, yMax = 150, reference, descript
       ))}
       {lignes.map((l, i) => {
         const y0 = HAUT + i * PAS + (PAS - BARRE) / 2;
+        if (l.valeurs.length === 0) {
+          return (
+            <g key={l.libelle}>
+              <text x={G - 10} y={y0 + BARRE - 3} fontSize="14" fontWeight="600" fill="#18211F" textAnchor="end">{l.libelle}</text>
+              <text x={G + 6} y={y0 + BARRE - 3} fontSize="13" fill="#5f6b66" fontStyle="italic">{l.note ?? "non analysé"}</text>
+            </g>
+          );
+        }
         const max = l.valeurs.reduce((a, b) => (b.pourcent > a.pourcent ? b : a));
         const coupe = max.pourcent > yMax;
         return (

@@ -37,7 +37,7 @@ Exemple : Cu 36,2 µg/L → 11 ÷ 0,0362 ÷ 24 = 12,7 m³/h.
 ## Affichage
 - Conforme : point vert #1F8A4C ; non conforme : carré orange #C2410C ; non interprétable : cercle gris creux.
 - Pas de « × n » de dépassement.
-- Les trois référentiels sont sélectionnables ; le référentiel Antea est signalé « proposition non validée ».
+- Les trois référentiels sont sélectionnables ; le référentiel Antea est signalé « proposition non validée ». Sa VLE flux est calculée : concentration × 32 m³/h × 24 h = concentration × 768 m³/j (exemple : Cu 0,06 mg/L → 46,08 g/j). Antea a dimensionné sur 32,7 m³/h ; 32 m³/h retenus par prudence (VLE flux légèrement plus basse), décision du 10/12/2026.
 
 ## Eaux recirculées (décision du 08/12/2026, C. Lacome)
 - Source : la recirculation n'est retenue que si SOLREM l'indique (décision du 09/12/2026). Sinon, « Rejeté au milieu ».

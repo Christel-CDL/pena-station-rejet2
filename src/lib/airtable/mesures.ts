@@ -2,6 +2,7 @@ import "server-only";
 import { listRecords } from "./client";
 import { TABLES_MESURE } from "./constants";
 import {
+  completerFluxAntea,
   versEvenement,
   versParametre,
   versPrelevement,
@@ -44,7 +45,7 @@ export async function lireMesures(): Promise<DonneesMesures> {
     prelevements: convertir(p, versPrelevement),
     resultats: convertir(r, versResultat),
     parametres: convertir(pa, versParametre),
-    seuils: convertir(s, (_id, c) => versSeuil(c)),
+    seuils: completerFluxAntea(convertir(s, (_id, c) => versSeuil(c))),
     journal: convertir(j, versEvenement),
     // Relevés supprimés exclus par versReleve ; relevés non validés écartés (même règle que les analyses).
     compteur: convertir(re, versReleve)

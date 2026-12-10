@@ -336,3 +336,10 @@ th.non-analyse { color: #5f6b66; font-weight: 500; }
 .carte-titre-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .carte-titre-actions h2 { margin: 0; }
 .contrat-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Écran Flux : avant finition à gauche, après l'unité à droite, lignes alignées (demande du 10/12/2026).
+   Sous-grille : titres, notes et graphiques des deux cartes commencent à la même hauteur. */
+.comparaison-flux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 0 14px; margin: 12px 0 14px; }
+.comparaison-flux > .carte { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; margin-bottom: 0; }
+@media (max-width: 760px) { .comparaison-flux { grid-template-columns: minmax(0, 1fr); row-gap: 14px; } }
+.variable-calcul { font-size: 0.85rem; color: #3f4540; padding: 6px 10px; border: 1px solid #c9d1cd; border-radius: 6px; background: #f6f7f5; }
