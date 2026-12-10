@@ -9,13 +9,21 @@
 ## Conformité en flux
 - Flux du jour (g/j) = concentration (mg/L) × volume du jour (m³).
 - Volume du jour :
-  1. dès qu'il existe : volume réellement rejeté sur 24 h (écart d'index compteur, ou volume mesuré 24 h du laboratoire) ;
-  2. à défaut : débit de traitement lors de la mesure × 24 h (méthode demandée par Christel le 08/12/2026).
+  1. volume mesuré sur 24 h (bilan 24 h du laboratoire), s'il existe ;
+  2. sinon, compteur de l'unité (décision de Christel du 10/12/2026, `src/lib/volume-compteur.ts`), eaux traitées par l'unité seulement :
+     - relevé de fin : relevé validé du jour du prélèvement au même débit de traitement, à défaut le premier relevé du jour ;
+     - relevé de début : le relevé de compteur précédent ;
+     - écart ≤ 24 h : écart d'index ramené à 24 h ; écart > 24 h : tout l'écart d'index est attribué au jour du prélèvement (majorant, le jour exact du rejet n'étant pas connu) ;
+     - rien si l'index recule (remise à zéro) ou si une heure manque ;
+  3. à défaut : débit de traitement lors de la mesure × 24 h (méthode demandée par Christel le 08/12/2026).
+- La méthode retenue est affichée (Flux, Vue d'ensemble, Validation, bilan mensuel).
+- Le compteur compte aussi l'eau recirculée : son volume est un majorant du volume rejeté.
 - Comparer à la VLE flux de l'AP (pas à un recalcul).
 - Eaux recirculées : flux rejeté nul ; afficher « Pas de rejet ».
 - Valeur < LQ : flux affiché « < LQ × volume ».
 
-Exemple de contrôle (rejet 7, 25/11/2026) : Cu 36,2 µg/L × 600 m³/j = 21,7 g/j > 11 g/j → non conforme en flux ; Zn 45 µg/L × 600 = 27 g/j < 86 g/j → conforme.
+Exemple de contrôle (prélèvement du 25/11/2026, débit × 24 h) : Cu 36,2 µg/L × 600 m³/j = 21,7 g/j > 11 g/j → non conforme en flux ; Zn 45 µg/L × 600 = 27 g/j < 86 g/j → conforme.
+Avec le compteur (24/11 10:24 → 25/11 10:24 : 795 − 511 = 284 m³ en 24 h) : Cu 36,2 µg/L × 284 m³/j = 10,3 g/j ≤ 11 g/j → conforme en flux.
 
 ## Débit maximal conseillé (qualité)
 Débit max (m³/h) = VLE flux (g/j) ÷ concentration (mg/L = g/m³) ÷ 24, pour le paramètre le plus limitant.

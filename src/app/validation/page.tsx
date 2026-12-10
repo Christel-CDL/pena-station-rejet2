@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { can } from "@/lib/auth/roles";
 import { lireMesures } from "@/lib/airtable/mesures";
 import { analysesAValider, type AnalyseAValider } from "@/lib/validation";
-import { volumeDuJour } from "@/lib/conformite/regles";
+import { methodeVolume } from "@/lib/volume-compteur";
 import { libelleDevenir } from "@/lib/resultats";
 import { dateLongue, nombre } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
@@ -13,7 +13,7 @@ import { ValidationForm } from "./ValidationForm";
 
 function Analyse({ a }: { a: AnalyseAValider }) {
   const p = a.prelevement;
-  const volume = volumeDuJour(p.volume24h, p.debitM3h);
+  const volume = a.volume;
   const titre = `${dateLongue(p.date)} · ${p.point}`;
   const rapport = [p.laboratoire, p.numeroRapport && `n° ${p.numeroRapport}`].filter(Boolean).join(" ") || "rapport sans référence";
   return (
@@ -50,7 +50,10 @@ function Analyse({ a }: { a: AnalyseAValider }) {
       {a.lignes.length === 0 ? (
         <p className="vide">Aucun résultat rattaché à ce prélèvement : vérifiez la saisie avant de valider.</p>
       ) : (
-        <TableauConformite date={p.date} referentiel={a.referentiel} lignes={a.lignes} volume={volume} avecFlux={a.sortie} />
+        <>
+          <TableauConformite date={p.date} referentiel={a.referentiel} lignes={a.lignes} volume={volume} avecFlux={a.sortie} />
+          {a.sortie && volume && <p className="note">Volume du jour : {nombre(volume.m3)} m³ ({methodeVolume(volume, p.debitM3h)}).</p>}
+        </>
       )}
       <ValidationForm id={p.id} libelle={rapport} />
     </section>

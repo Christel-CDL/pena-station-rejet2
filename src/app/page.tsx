@@ -7,6 +7,7 @@ import { alerteHcSortie, construireVueEnsemble } from "@/lib/vue-ensemble";
 import type { Alerte } from "@/lib/alertes";
 import { referentielDepuisCle, type Referentiel } from "@/lib/conformite/regles";
 import { dateCourte, dateLongue, nombre, pourcent } from "@/lib/format";
+import { methodeVolume } from "@/lib/volume-compteur";
 import { EnTete } from "@/components/EnTete";
 import { TableauConformite } from "@/components/TableauConformite";
 import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
@@ -148,9 +149,7 @@ export default async function VueEnsemblePage({
               <div className="regle">
                 <p>
                   <strong>Double contrôle.</strong> En concentration : résultat face à la VLE. En flux : résultat × volume du jour,
-                  {volume?.methode === "debit_x_24h" && analyse.debitM3h !== null
-                    ? ` soit ${nombre(analyse.debitM3h)} m³/h × 24 h = ${nombre(volume.m3)} m³/j le ${dateCourte(analyse.date)} (débit de traitement lors de la mesure, faute de débitmètre),`
-                    : volume ? ` soit ${nombre(volume.m3)} m³ mesurés sur 24 h,` : " volume non renseigné,"}
+                  {volume ? ` soit ${nombre(volume.m3)} m³/j le ${dateCourte(analyse.date)} (${methodeVolume(volume, analyse.debitM3h)}),` : " volume non renseigné,"}
                   {" "}face à la VLE en flux de l&apos;AP du 23/01/2023 (art. 4.3.9.1, rejet 2, débit de référence 1 012,17 m³/j).
                   Les VLE en concentration et en flux s&apos;appliquent toutes les deux, quelle que soit la méthode d&apos;échantillonnage (art. 4.3.9.1 et 9.2.4).
                 </p>
@@ -163,7 +162,7 @@ export default async function VueEnsemblePage({
               <p className="note">
                 Seuils : {referentiel === "Proposition Antea vA" ? "proposition Antea vA, non validée." : `${sourceSeuils ?? referentiel}.`}
                 {" "}pH : plage 5,5 – 8,5, règle générale ICPE (AM du 02/02/1998), retenue le 08/12/2026.
-                Quand les compteurs et le débitmètre seront en place, le flux sera calculé sur le volume réellement rejeté dans la journée.
+                Le volume du jour vient du compteur de l&apos;unité quand deux relevés validés encadrent la période qui précède le prélèvement, sinon du débit de traitement × 24 h.
               </p>
               {analyse.observations && (
                 <div className="observations">

@@ -4,7 +4,7 @@ Maquette : `maquettes/Flux.dc.html`. Route : `/flux` (permission `consulter_suiv
 
 ## Règles (docs/regles-calcul.md, § Conformité en flux)
 - Flux du jour (g/j) = concentration (mg/L) × volume du jour (m³).
-- Volume du jour : volume mesuré sur 24 h s'il existe, sinon débit de traitement lors de la mesure × 24 h (signalé « débit × 24 h »).
+- Volume du jour : volume mesuré sur 24 h s'il existe, sinon compteur de l'unité (signalé « compteur », ou « compteur, majorant » si les relevés sont espacés de plus de 24 h ; détail au survol), sinon débit de traitement lors de la mesure × 24 h (signalé « débit × 24 h ») ; règle détaillée dans `docs/regles-calcul.md` (décision du 10/12/2026). Relevés validés seulement.
 - VLE flux : valeurs de l'AP du 23/01/2023 (rejet 2, débit de référence 1 012,17 m³/j), sans recalcul. Antea vA n'a pas de VLE flux : message dédié.
 - < LQ : flux majorant « < LQ × volume », jamais 0 ; conforme si le majorant respecte la VLE, sinon non interprétable.
 - Eaux recirculées : pas de rejet, ni flux ni conformité (décision du 08/12/2026) ; les recirculations consécutives sont regroupées sur une ligne.

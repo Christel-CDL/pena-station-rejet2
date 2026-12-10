@@ -5,15 +5,16 @@
 import type { DonneesMesures } from "@/lib/airtable/mesures";
 import type { Prelevement } from "@/lib/airtable/mesures-regles";
 import { alerteHydrocarbures, type Alerte } from "@/lib/alertes";
-import { referentielApplicable, type Referentiel } from "@/lib/conformite/regles";
+import { referentielApplicable, type Referentiel, type Volume } from "@/lib/conformite/regles";
 import { dateLongue, nombre } from "@/lib/format";
-import { POINTS_SORTIE, lignesAnalyse, type Ligne } from "@/lib/vue-ensemble";
+import { POINTS_SORTIE, lignesAnalyse, volumePrelevement, type Ligne } from "@/lib/vue-ensemble";
 
 export type AnalyseAValider = {
   prelevement: Prelevement;
   sortie: boolean; // eaux traitées : comparées aux VLE ; eaux brutes : pour information
   referentiel: Referentiel; // référentiel applicable à la date du prélèvement
   lignes: Ligne[];
+  volume: Volume | null; // volume du jour retenu pour le flux
   depassements: Alerte[];
   alerteHc: Alerte | null; // hydrocarbures de cette analyse ≥ 70 % de la VLE (eaux traitées)
 };
@@ -33,6 +34,7 @@ export function analysesAValider(d: DonneesMesures): AnalyseAValider[] {
         sortie,
         referentiel,
         lignes,
+        volume: volumePrelevement(d, p),
         depassements: sortie ? depassementsVle(p, lignes, referentiel) : [],
         alerteHc: hc ? alerteHydrocarbures([{ date: p.date, mesure: hc.mesure }], hc.seuil?.concMax ?? null) : null,
       };

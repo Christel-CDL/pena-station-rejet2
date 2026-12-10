@@ -12,6 +12,7 @@ import { maintenantParis } from "@/lib/passages-regles";
 import { construireFlux, regrouper, type CelluleFlux, type DonneesFlux } from "@/lib/flux";
 import { libelleDevenir } from "@/lib/resultats";
 import { dateCourte, dateLongue, flux as texteGj, nombre } from "@/lib/format";
+import { methodeVolume } from "@/lib/volume-compteur";
 import { EnTete } from "@/components/EnTete";
 import { Legende, Voyant } from "@/components/Voyant";
 import { BarresMaximum, type LigneMaximum } from "@/components/GraphiquesEfficacite";
@@ -114,9 +115,8 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
       <main className="tableau">
         <h1 className="titre-page">Conformité en flux</h1>
         <p className="explication">
-          Flux du jour = concentration × volume du jour. Tant qu&apos;il n&apos;y a pas de débitmètre, volume du jour = débit de traitement lors de la mesure × 24 h ;
-          dès que le volume réellement rejeté sur 24 h est connu, il le remplace. VLE en flux : valeurs de l&apos;AP du 23/01/2023 pour le rejet 2
-          (débit de référence 1 012,17 m³/j), sans recalcul.
+          Flux du jour = concentration × volume du jour. Volume du jour, dans cet ordre : volume mesuré sur 24 h ; sinon écart d&apos;index du compteur de l&apos;unité entre le relevé du jour du prélèvement et le relevé précédent, ramené à 24 h (relevés espacés de plus de 24 h : tout l&apos;écart est attribué au jour du prélèvement, majorant) ; à défaut, débit de traitement lors de la mesure × 24 h. Seuls les relevés validés comptent.
+          VLE en flux : valeurs de l&apos;AP du 23/01/2023 pour le rejet 2 (débit de référence 1 012,17 m³/j), sans recalcul.
         </p>
         {peutValider && (
           <p className="filtre">
@@ -236,7 +236,11 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
                           <td>{l.prelevement.debitM3h === null ? "—" : `${nombre(l.prelevement.debitM3h)} m³/h`}</td>
                           <td>
                             {l.volume ? `${nombre(l.volume.m3)} m³` : "—"}
-                            {l.volume?.methode === "debit_x_24h" && <span className="unite"> (débit × 24 h)</span>}
+                            {l.volume && l.volume.methode !== "mesure_24h" && (
+                              <span className="unite" title={methodeVolume(l.volume, l.prelevement.debitM3h)}>
+                                {l.volume.methode === "debit_x_24h" ? " (débit × 24 h)" : l.volume.compteur.majorant ? " (compteur, majorant)" : " (compteur)"}
+                              </span>
+                            )}
                           </td>
                           {f.colonnes.map((c) => <Cellule key={c.parametre.id} c={l.cellules.get(c.parametre.id)} />)}
                           <td>{l.debitMax ? `${nombre(l.debitMax.m3h)} m³/h (${l.debitMax.parametre.toLowerCase()})` : "—"}</td>

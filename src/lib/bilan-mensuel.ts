@@ -6,8 +6,8 @@
 import type { DonneesMesures } from "@/lib/airtable/mesures";
 import type { EvenementJournal, Prelevement } from "@/lib/airtable/mesures-regles";
 import type { Commentaire } from "@/lib/commentaires";
-import { referentielApplicable, volumeDuJour, type Referentiel, type Volume } from "@/lib/conformite/regles";
-import { POINTS_SORTIE, POINT_SORTIE_DECANTEUR, lignesAnalyse, libellesParDate, rang, trierParDate, type Ligne } from "@/lib/vue-ensemble";
+import { referentielApplicable, type Referentiel, type Volume } from "@/lib/conformite/regles";
+import { POINTS_SORTIE, POINT_SORTIE_DECANTEUR, lignesAnalyse, libellesParDate, rang, trierParDate, volumePrelevement, type Ligne } from "@/lib/vue-ensemble";
 
 export type PrelevementBilan = {
   prelevement: Prelevement;
@@ -77,7 +77,7 @@ export function construireBilan(d: DonneesMesures, commentaires: Commentaire[], 
       libelle: libelles.get(p.id) ?? p.date,
       avantFinition: p.point === POINT_SORTIE_DECANTEUR,
       recircule: p.devenir === "Recirculé vers le bassin",
-      volume: volumeDuJour(p.volume24h, p.debitM3h),
+      volume: volumePrelevement(d, p),
       lignes,
       depassementsConcentration: noms((l) => l.etatConcentration === "non_conforme"),
       depassementsFlux: noms((l) => l.etatFlux === "non_conforme"),

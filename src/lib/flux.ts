@@ -6,14 +6,13 @@ import {
   conformiteFlux,
   debitMaxConseille,
   fluxDuJour,
-  volumeDuJour,
   type Etat,
   type Flux,
   type Referentiel,
   type Seuil,
   type Volume,
 } from "@/lib/conformite/regles";
-import { POINTS_SORTIE, POINT_SORTIE_DECANTEUR, estRetenu, libellesParDate, rang, trierParDate } from "@/lib/vue-ensemble";
+import { POINTS_SORTIE, POINT_SORTIE_DECANTEUR, estRetenu, libellesParDate, rang, trierParDate, volumePrelevement } from "@/lib/vue-ensemble";
 
 export type CelluleFlux = { flux: Flux | null; etat: Etat; pourcent: number | null };
 
@@ -53,7 +52,7 @@ export function construireFlux(d: DonneesMesures, referentiel: Referentiel, incl
   const lignes: LigneFlux[] = sorties.map((p) => {
     const avantFinition = p.point === POINT_SORTIE_DECANTEUR;
     const recircule = !avantFinition && p.devenir === RECIRCULE;
-    const volume = volumeDuJour(p.volume24h, p.debitM3h);
+    const volume = volumePrelevement(d, p);
     const resultats = d.resultats.filter((r) => r.prelevementId === p.id);
     const cellules = new Map<string, CelluleFlux>();
     for (const r of resultats) {

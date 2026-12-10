@@ -18,6 +18,7 @@ import {
   type Seuil,
   type Volume,
 } from "@/lib/conformite/regles";
+import { volumeCompteur } from "@/lib/volume-compteur";
 
 export const POINTS_SORTIE = ["Sortie résine (eaux traitées)", "Regard du rejet"];
 /** Rejet 2 après le décanteur lamellaire, avant l'unité de finition (autosurveillance LPL de 2026). */
@@ -102,13 +103,22 @@ export function trierParDate(ps: Prelevement[]): Prelevement[] {
 }
 
 /**
+ * Volume du jour d'un prélèvement : mesuré sur 24 h, sinon compteur de l'unité (eaux traitées par l'unité
+ * seulement), sinon débit × 24 h. La sortie du décanteur n'a pas de compteur propre.
+ */
+export function volumePrelevement(d: DonneesMesures, p: Prelevement): Volume | null {
+  const compteur = POINTS_SORTIE.includes(p.point) ? volumeCompteur(d.compteur ?? [], p.date, p.debitM3h) : null;
+  return volumeDuJour(p.volume24h, p.debitM3h, compteur);
+}
+
+/**
  * Résultats d'un prélèvement comparés au référentiel : concentration ET flux (AP du 23/01/2023, art. 4.3.9.1),
  * flux = concentration × volume du jour ; eaux recirculées : pas de flux rejeté. Triés dans l'ordre d'affichage.
  */
 export function lignesAnalyse(d: DonneesMesures, p: Prelevement, referentiel: Referentiel): Ligne[] {
   const parametres = new Map(d.parametres.map((x) => [x.id, x]));
   const recircule = p.devenir === "Recirculé vers le bassin";
-  const volume = volumeDuJour(p.volume24h, p.debitM3h);
+  const volume = volumePrelevement(d, p);
   const lignes: Ligne[] = [];
   for (const r of d.resultats.filter((x) => x.prelevementId === p.id)) {
     const parametre = parametres.get(r.parametreId);
@@ -143,7 +153,7 @@ export function construireVueEnsemble(
   const analyse = sorties.at(-1) ?? null;
 
   const recircule = analyse?.devenir === "Recirculé vers le bassin";
-  const volume = analyse ? volumeDuJour(analyse.volume24h, analyse.debitM3h) : null;
+  const volume = analyse ? volumePrelevement(d, analyse) : null;
 
   const lignes: Ligne[] = analyse ? lignesAnalyse(d, analyse, referentiel) : [];
 
