@@ -34,13 +34,18 @@ export function uniteParDefaut(p: Pick<Parametre, "famille" | "unite">): string 
 }
 
 /**
- * Lit une valeur saisie depuis le rapport : « 0,75 », « 1 625 », « <5 », « < 0,005 ».
+ * Lit une valeur saisie depuis le rapport : « 0,75 », « 1 625 », « <5 », « < 0,005 », « ▲ # 7,1 » (réserves Eurofins :
+ * ▲ accréditation retirée, # délai d'analyse dépassé, conservées dans la valeur rapportée ; « * » accrédité, ignoré).
  * Une valeur < LQ reste « < LQ » (jamais 0). Conversion µg/L → mg/L si le paramètre est suivi en mg/L.
  * Renvoie null si la case est vide, une chaîne d'erreur si le texte n'est pas lisible.
  */
 export function lireValeur(saisie: string, uniteSaisie: string, uniteParametre: string): ValeurLue | null | string {
-  const brut = saisie.trim();
-  if (!brut) return null;
+  const saisieNette = saisie.trim();
+  if (!saisieNette) return null;
+  const marques = saisieNette.match(/^[▲#*\s]+/)?.[0] ?? "";
+  const reserves = [marques.includes("▲") ? "▲" : "", marques.includes("#") ? "#" : ""].filter(Boolean).join(" ");
+  const brut = saisieNette.slice(marques.length).trim();
+  if (!brut) return `valeur illisible « ${saisieNette} »`;
   const inferieur = /^[<＜]/.test(brut);
   const nombreTexte = brut.replace(/^[<＜]\s*/, "").replace(/[\s  ]/g, "").replace(",", ".");
   if (!/^\d+(\.\d+)?$/.test(nombreTexte)) return `valeur illisible « ${brut} »`;
@@ -56,7 +61,7 @@ export function lireValeur(saisie: string, uniteSaisie: string, uniteParametre: 
     valeur: inferieur ? null : converti,
     inferieurLQ: inferieur,
     lq: inferieur ? converti : null,
-    rapportee: `${inferieur ? "<" : ""}${brut.replace(/^[<＜]\s*/, "")} ${uniteAffichee}`.trim(),
+    rapportee: `${reserves ? `${reserves} ` : ""}${inferieur ? "<" : ""}${brut.replace(/^[<＜]\s*/, "")} ${uniteAffichee}`.trim(),
   };
 }
 
@@ -72,15 +77,16 @@ export type EnteteDepot = {
 const normaliser = (s: string) => s.trim().toLowerCase().replace(/\s+/g, "");
 
 /**
- * Doublons : même n° de rapport (ou de dossier) laboratoire, ou même date + point + laboratoire.
+ * Doublons : même n° de rapport (ou de dossier) laboratoire au même point, ou même date + point + laboratoire.
+ * Un rapport Eurofins couvre eaux traitées et eaux brutes sous un seul n° de dossier : un prélèvement par point.
  * Tout le rejet 2 est comparé, validé ou non. Renvoie les messages (vide = pas de doublon).
  */
 export function doublons(existants: Prelevement[], e: EnteteDepot): string[] {
   const messages: string[] = [];
   const numero = normaliser(e.numeroRapport);
   for (const p of existants) {
-    if (numero && normaliser(p.numeroRapport) === numero) {
-      messages.push(`Le rapport n° ${e.numeroRapport.trim()} est déjà enregistré (prélèvement du ${dateLongue(p.date)}, ${p.point}).`);
+    if (numero && normaliser(p.numeroRapport) === numero && p.point === e.point) {
+      messages.push(`Le rapport n° ${e.numeroRapport.trim()} est déjà enregistré pour ce point (prélèvement du ${dateLongue(p.date)}, ${p.point}).`);
     } else if (p.date === e.date && p.point === e.point && normaliser(p.laboratoire) === normaliser(e.laboratoire)) {
       messages.push(`Un prélèvement ${p.laboratoire} du ${dateLongue(p.date)} au point « ${p.point} » existe déjà${p.numeroRapport ? ` (n° ${p.numeroRapport})` : ""}.`);
     }
@@ -101,8 +107,14 @@ export function controlerEntete(e: EnteteDepot, aujourdhui: string): string[] {
   return erreurs;
 }
 
-/** Nom du prélèvement, sur le modèle des enregistrements existants (« 2026-01-13 LPL rejet 2 »). */
-export function nomPrelevement(e: EnteteDepot): string {
+/**
+ * Nom du prélèvement, sur le modèle des enregistrements existants (« 2026-01-13 LPL rejet 2 »,
+ * « 2026-11-25 SOLREM 25 m³/h eaux traitées » pour le suivi des performances SOLREM).
+ */
+export function nomPrelevement(e: EnteteDepot, debitM3h: number | null = null): string {
+  if (e.cadre === "Suivi des performances SOLREM") {
+    return `${e.date} SOLREM${debitM3h !== null ? ` ${String(debitM3h).replace(".", ",")} m³/h` : ""} ${lieu(e.point) || "rejet 2"}`;
+  }
   return `${e.date} ${e.laboratoire.trim()} ${lieu(e.point) || "rejet 2"}`;
 }
 
@@ -116,6 +128,7 @@ export function nomResultat(symbole: string, e: EnteteDepot): string {
 function lieu(point: string): string {
   if (point.startsWith("Sortie décanteur")) return "";
   if (point.includes("(eaux brutes)")) return "eaux brutes";
+  if (point.includes("(eaux traitées)")) return "eaux traitées";
   return point.replace(/\s*\(.*\)$/, "").toLowerCase();
 }
 
