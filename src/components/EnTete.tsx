@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { clearSessionCookie } from "@/lib/auth/session";
 import type { Utilisateur } from "@/lib/airtable/utilisateurs";
 import { accesContrat, can } from "@/lib/auth/roles";
+import { lirePrelevements } from "@/lib/airtable/mesures";
+import { nombreAValider } from "@/lib/validation";
 import { REFERENTIELS, cleDuReferentiel, type Referentiel } from "@/lib/conformite/regles";
 
 // Onglets de la maquette Main.dc.html. Seuls les écrans livrés sont des liens.
@@ -23,7 +25,17 @@ async function deconnexion() {
   redirect("/login");
 }
 
-export function EnTete({
+/** Nombre d'analyses à valider, ou null si Airtable ne répond pas (pas de pastille plutôt qu'un écran en erreur). */
+async function compterAValider(): Promise<number | null> {
+  try {
+    return nombreAValider(await lirePrelevements());
+  } catch (e) {
+    console.error("[en-tête] comptage des analyses à valider impossible :", e instanceof Error ? e.message : "erreur inconnue");
+    return null;
+  }
+}
+
+export async function EnTete({
   utilisateur,
   actif,
   referentiel,
@@ -35,12 +47,14 @@ export function EnTete({
   parametresUrl?: Record<string, string>;
 }) {
   // Onglet de saisie visible seulement pour qui peut saisir ; le droit est revérifié dans la page et l'action.
-  const onglets = [
+  // Pastille rouge sur l'onglet Validation quand des analyses attendent (demande du 10/12/2026).
+  const aValider = can(utilisateur.role, "valider_prelevement") ? await compterAValider() : null;
+  const onglets: { libelle: string; href: string; compte?: number }[] = [
     ...ONGLETS,
     ...(accesContrat(utilisateur, "consulter_contrat") ? [{ libelle: "Contrat", href: "/contrat" }] : []),
     ...(can(utilisateur.role, "saisir_passage") ? [{ libelle: "Saisie terrain", href: "/saisie" }] : []),
     ...(can(utilisateur.role, "deposer_rapport") ? [{ libelle: "Déposer un rapport", href: "/deposer" }] : []),
-    ...(can(utilisateur.role, "valider_prelevement") ? [{ libelle: "Validation", href: "/validation" }] : []),
+    ...(can(utilisateur.role, "valider_prelevement") ? [{ libelle: "Validation", href: "/validation", compte: aValider ?? 0 }] : []),
     ...(can(utilisateur.role, "corriger_saisie") ? [{ libelle: "Corrections", href: "/corrections" }] : []),
     ...(can(utilisateur.role, "exporter_bilan") ? [{ libelle: "Bilan mensuel", href: "/bilan" }] : []),
     ...(can(utilisateur.role, "gerer_comptes") ? [{ libelle: "Comptes", href: "/comptes" }] : []),
@@ -72,7 +86,15 @@ export function EnTete({
       )}
       <nav aria-label="Écrans" className="onglets">
         {onglets.map((o) => (
-          <Link key={o.libelle} href={o.href} aria-current={o.libelle === actif ? "page" : undefined}>{o.libelle}</Link>
+          <Link key={o.libelle} href={o.href} aria-current={o.libelle === actif ? "page" : undefined}>
+            {o.libelle}
+            {o.compte ? (
+              <span className="pastille-compte">
+                <span aria-hidden="true">{o.compte}</span>
+                <span className="sr-only">{` (${o.compte} ${o.compte > 1 ? "analyses" : "analyse"} à valider)`}</span>
+              </span>
+            ) : null}
+          </Link>
         ))}
       </nav>
     </header>
