@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analysesAValider } from "./validation";
+import { analysesAValider, nombreAValider } from "./validation";
 import type { Prelevement } from "./airtable/mesures-regles";
 import type { DonneesMesures } from "./airtable/mesures";
 
@@ -68,5 +68,18 @@ describe("analyses à valider", () => {
 
   it("eaux recirculées (indiqué par SOLREM) : pas de rejet, donc pas d'alerte de dépassement", () => {
     expect(liste.find((x) => x.prelevement.id === "r")!.depassements).toEqual([]);
+  });
+});
+
+describe("pastille de l'onglet Validation", () => {
+  it("compte les prélèvements du rejet 2 non validés, et eux seuls", () => {
+    const liste = [
+      prel("a", "2026-12-02", "Sortie unité de finition", { valide: false }),
+      prel("b", "2026-12-02", "Entrée unité de finition", { valide: false }),
+      prel("c", "2026-11-25", "Sortie unité de finition", { valide: true }),
+      prel("d", "2026-12-03", "Sortie unité de finition", { valide: false, rejet: "Rejet 1" }),
+    ];
+    expect(nombreAValider(liste)).toBe(2);
+    expect(nombreAValider([])).toBe(0);
   });
 });

@@ -29,6 +29,7 @@ main.tableau { max-width: 1180px; padding: 20px; }
 .onglets { gap: 0; margin-top: 8px; }
 .onglets a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; text-decoration: none; border-bottom: 3px solid transparent; }
 .onglets a[aria-current="page"] { border-bottom-color: #fff; font-weight: 600; }
+.pastille-compte { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; margin-left: 6px; padding: 0 6px; border-radius: 11px; background: #B91C1C; color: #fff; font-size: 0.8rem; font-weight: 700; line-height: 1; }
 .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
 .carte { background: #fff; border: 1px solid #d5d8d2; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; min-width: 0; }
 .cartes .carte { margin-bottom: 0; }

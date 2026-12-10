@@ -31,6 +31,11 @@ export type DonneesMesures = {
   compteur?: RepereCompteur[];
 };
 
+/** Prélèvements seuls (une table), pour la pastille de l'onglet Validation lue à chaque écran. */
+export async function lirePrelevements(): Promise<Prelevement[]> {
+  return convertir(await listRecords(TABLES_MESURE.PRELEVEMENTS), versPrelevement);
+}
+
 /** Lecture des tables de mesure, en parallèle. Aucune mise en cache (voir client.ts). */
 export async function lireMesures(): Promise<DonneesMesures> {
   const [p, r, pa, s, j, re] = await Promise.all([

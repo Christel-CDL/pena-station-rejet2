@@ -19,10 +19,20 @@ export type AnalyseAValider = {
   alerteHc: Alerte | null; // hydrocarbures de cette analyse ≥ 70 % de la VLE (eaux traitées)
 };
 
+/** Prélèvement en attente de validation : même règle que la file de l'onglet Validation. */
+export function estAValider(p: Prelevement): boolean {
+  return p.rejet === "Rejet 2" && !p.valide;
+}
+
+/** Nombre d'analyses à valider, pour la pastille de l'onglet Validation (demande du 10/12/2026). */
+export function nombreAValider(prelevements: Prelevement[]): number {
+  return prelevements.filter(estAValider).length;
+}
+
 /** Prélèvements du rejet 2 non validés, du plus ancien au plus récent. */
 export function analysesAValider(d: DonneesMesures): AnalyseAValider[] {
   return d.prelevements
-    .filter((p) => p.rejet === "Rejet 2" && !p.valide)
+    .filter(estAValider)
     .sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom))
     .map((p) => {
       const referentiel = referentielApplicable(p.date);
