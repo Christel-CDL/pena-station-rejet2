@@ -26,8 +26,9 @@ describe("événements tirés d'une saisie", () => {
 });
 
 describe("remontée à l'app de suivi PENA", () => {
-  it("incidents et recirculations seulement", () => {
+  it("incidents, recirculations et demandes d'entretien seulement", () => {
     expect(aRemonterAuSuivi({ type: "Incident", titre: "x" })).toBe(true);
+    expect(aRemonterAuSuivi({ type: "Vidange", titre: "Voyant d'alarme au rouge" })).toBe(true);
     expect(aRemonterAuSuivi({ type: "Recirculation", titre: "Passage en recirculation" })).toBe(true);
     expect(aRemonterAuSuivi({ type: "Réglage", titre: "x" })).toBe(false);
     expect(aRemonterAuSuivi({ type: "Jalon", titre: "x" })).toBe(false);

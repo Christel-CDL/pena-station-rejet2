@@ -30,6 +30,10 @@ describe("matrice des rôles (PASSATION § 3)", () => {
     expect(can("pilotage", "valider_prelevement")).toBe(false);
     expect(can("pilotage", "corriger_saisie")).toBe(false);
     expect(can("pilotage", "gerer_comptes")).toBe(false);
+    // Comptes rendus de l'app de suivi (dossier ICPE) : administratrice seule (décision du 10/12/2026).
+    expect(can("pilotage", "reprendre_suivi")).toBe(false);
+    expect(can("prestataire", "reprendre_suivi")).toBe(false);
+    expect(can("admin", "reprendre_suivi")).toBe(true);
   });
 
   it("contrat (décisions du 09/12/2026) : SOLREM et PENA consultent ; dépôt SOLREM, avis administratrice, décision pilotage", () => {

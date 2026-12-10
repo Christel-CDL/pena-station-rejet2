@@ -50,9 +50,12 @@ export function evenementsDeSaisie(s: Saisie, etatPrecedent: string | null, orga
   return evenements;
 }
 
-/** Remontent à l'app de suivi : les incidents (pannes) et les passages en recirculation. */
+/**
+ * Remontent à l'app de suivi : les incidents (pannes), les passages en recirculation et, depuis le 10/12/2026,
+ * les demandes d'entretien du décanteur (voyant d'alarme au rouge, type « Vidange »).
+ */
 export function aRemonterAuSuivi(ev: Pick<NouvelEvenement, "type" | "titre">): boolean {
-  return ev.type === "Incident" || ev.type === "Recirculation";
+  return ev.type === "Incident" || ev.type === "Recirculation" || ev.type === "Vidange";
 }
 
 // App de suivi PENA, base app6sehe4hMHO1NXe (docs/SOLREM_acces_donnees.md § 6), table ENTRÉES À VALIDER.

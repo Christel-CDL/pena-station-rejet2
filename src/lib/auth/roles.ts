@@ -18,6 +18,8 @@ export const PERMISSIONS = [
   "ajouter_evenement", // journal d'exploitation : administratrice et pilotage (décision du 08/12/2026)
   "parametrer_bassin", // paramètres du bassin (écran Météo et débit) : administratrice et pilotage (décision du 09/12/2026)
   "gerer_comptes",
+  // Reprise au journal des comptes rendus de l'app de suivi PENA (dossier ICPE) : administratrice seule (décision du 10/12/2026).
+  "reprendre_suivi",
   // Contrat SOLREM (décisions du 09/12/2026) : dépôt de la situation par SOLREM, avis de l'administratrice,
   // décision finale du pilotage PENA (payeur). La consultation par un prestataire est en plus limitée à
   // l'organisation SOLREM (accesContrat) : les opérateurs terrain PENA ne voient pas le contrat.

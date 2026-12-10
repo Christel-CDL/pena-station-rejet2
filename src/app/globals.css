@@ -358,3 +358,7 @@ th.non-analyse { color: #5f6b66; font-weight: 500; }
 .pastille-voyant { display: inline-flex; align-items: center; gap: 6px; }
 .choix-voyant { margin-top: 10px !important; }
 .choix-voyant legend { font-weight: 600; }
+
+/* Comptes rendus de l'app de suivi à reprendre (décision du 10/12/2026). */
+.liste-reprise { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.liste-reprise summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
