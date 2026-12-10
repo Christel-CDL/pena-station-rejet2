@@ -13,7 +13,7 @@ Maquette : `maquettes/Flux.dc.html`. Route : `/flux` (permission `consulter_suiv
 - Seules les analyses « Validé CDL » (aperçu administratrice `?apercu=1`).
 
 ## Contenu
-1. Flux du jour en % de la VLE flux (barres, ligne rouge à 100 %).
+1. Flux du jour en % de la VLE flux (`BarresMaximum`, 09/12/2026) : une ligne par paramètre, barre jusqu'au flux le plus élevé de la période (valeur et date écrites au bout), un trait blanc par autre prélèvement, ligne rouge à 100 %, échelle fixe 0–150 % (barre coupée et marquée ▶ au-delà). Les barres verticales groupées (une par prélèvement) devenaient illisibles avec les nombreux paramètres et campagnes ; les valeurs de chaque prélèvement restent dans le tableau « Flux journaliers ».
 2. « Ce qui s'applique » : extraits de l'AP (art. 4.3.9.1 et 9.2.4, voir docs/reglementation.md) et règles de l'application.
 3. Tableau des flux journaliers avec voyants, volume, débit maximal conseillé et rejet au milieu.
 
@@ -63,4 +63,4 @@ Christel a précisé : la recirculation n'est retenue **que si SOLREM l'indique*
 
 ## Référence avant finition (09/12/2026)
 
-Les campagnes LPL de 2026 en sortie du décanteur (bilans 24 h, volume rejeté mesuré) figurent en tête du tableau, sur fond beige, et dans un graphique séparé (barres grises). Flux = concentration × volume mesuré ; pas de débit conseillé. Elles montrent le rejet avant la mise en service de l'unité ; elles ne jugent pas l'unité (`avantFinition` dans `src/lib/flux.ts`).
+Les campagnes LPL de 2026 en sortie du décanteur (bilans 24 h, volume rejeté mesuré) figurent en tête du tableau, sur fond beige, et dans un graphique séparé (même présentation, barres grises). Flux = concentration × volume mesuré ; pas de débit conseillé. Elles montrent le rejet avant la mise en service de l'unité ; elles ne jugent pas l'unité (`avantFinition` dans `src/lib/flux.ts`).

@@ -1,5 +1,5 @@
 // Graphiques de l'écran « Efficacité », en SVG rendu côté serveur (aucun script).
-import { nombre } from "@/lib/format";
+import { nombre, pourcent } from "@/lib/format";
 import { ROUGE_SEUIL } from "@/components/GraphiqueSerie";
 
 /** Bleus séquentiels de la maquette, du plus ancien au plus récent (contraste ≥ 3:1 pour les deux plus foncés). */
@@ -8,80 +8,6 @@ export const couleurSerie = (i: number, n: number) => BLEUS[(BLEUS.length - Math
 
 export type Barre = { serie: string; pourcent: number | null; texte: string };
 export type Groupe = { libelle: string; barres: Barre[] };
-
-/** Barres groupées : abattement (%) par paramètre, une barre par prélèvement. Un abattement négatif est posé à 0 et écrit tel quel. */
-export function BarresAbattement({
-  groupes,
-  series,
-  description,
-  yMax = 100,
-  reference,
-  couleurs,
-}: {
-  groupes: Groupe[];
-  series: string[];
-  couleurs?: string[]; // une couleur par série (sinon les bleus séquentiels)
-  description: string;
-  yMax?: number; // haut de l'échelle (%), 100 pour l'abattement
-  reference?: string; // libellé de la ligne rouge à 100 % (VLE)
-}) {
-  const L = 640, G = 50, D = 10, HAUT = 20, BASE = 200;
-  const hauteur = BASE - HAUT;
-  const largeurGroupe = (L - G - D) / Math.max(1, groupes.length);
-  const larg = Math.min(30, (largeurGroupe - 16) / Math.max(1, series.length));
-  const y = (p: number) => BASE - (Math.max(0, Math.min(yMax, p)) / yMax) * hauteur;
-  const couleur = (i: number) => couleurs?.[i] ?? couleurSerie(i, series.length);
-  const graduations = reference ? Array.from({ length: Math.floor(yMax / 50) }, (_, i) => (i + 1) * 50) : [yMax / 2, yMax];
-  return (
-    <>
-      <div className="legende">
-        {series.map((s, i) => (
-          <span key={s}><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" fill={couleur(i)} /></svg>{s}</span>
-        ))}
-      </div>
-      <svg viewBox={`0 0 ${L} 244`} className="svg-plein" role="img" aria-label={description}>
-        <line x1={G} y1={BASE} x2={L - D} y2={BASE} stroke="#9AA4A1" />
-        {graduations.map((v) => (
-          <g key={v}>
-            <line x1={G} y1={y(v)} x2={L - D} y2={y(v)} stroke="#E4E8E5" />
-            <text x={G - 6} y={y(v) + 4} fontSize="11" fill="#4A5552" textAnchor="end">{v}{reference ? " %" : ""}</text>
-          </g>
-        ))}
-        <text x={G - 6} y={BASE + 4} fontSize="11" fill="#4A5552" textAnchor="end">0</text>
-        {reference && (
-          <g>
-            <line x1={G} y1={y(100)} x2={L - D} y2={y(100)} stroke={ROUGE_SEUIL} strokeWidth="2" strokeDasharray="6 4" />
-            <text x={L - D} y={y(100) - 5} fontSize="11" fontWeight="600" fill={ROUGE_SEUIL} textAnchor="end">{reference}</text>
-          </g>
-        )}
-        {groupes.map((g, gi) => {
-          const x0 = G + gi * largeurGroupe + (largeurGroupe - larg * g.barres.length - 6 * (g.barres.length - 1)) / 2;
-          const centre = G + gi * largeurGroupe + largeurGroupe / 2;
-          return (
-            <g key={g.libelle}>
-              {g.barres.map((b, i) =>
-                b.pourcent === null ? null : (
-                  <g key={b.serie}>
-                    <rect x={x0 + i * (larg + 6)} y={y(b.pourcent)} width={larg} height={BASE - y(b.pourcent)} fill={couleur(series.indexOf(b.serie))}>
-                      <title>{`${g.libelle} · ${b.serie} : ${b.texte}`}</title>
-                    </rect>
-                    {b.pourcent > yMax && (
-                      <path d={`M${x0 + i * (larg + 6)} ${HAUT - 3} L${x0 + i * (larg + 6) + larg / 2} ${HAUT - 13} L${x0 + i * (larg + 6) + larg} ${HAUT - 3} Z`} fill={ROUGE_SEUIL}>
-                        <title>{`${g.libelle} · ${b.serie} : ${b.texte} (au-delà de l'échelle)`}</title>
-                      </path>
-                    )}
-                  </g>
-                ),
-              )}
-              <text x={centre} y={BASE + 20} fontSize="12" fontWeight="600" fill="#18211F" textAnchor="middle">{g.libelle}</text>
-              <text x={centre} y={BASE + 36} fontSize="11" fill="#3f4540" textAnchor="middle">{g.barres.map((b) => b.texte.replace(" %", "")).join(" · ")}</text>
-            </g>
-          );
-        })}
-      </svg>
-    </>
-  );
-}
 
 /**
  * Barres horizontales (écran Efficacité) : une ligne par paramètre, une barre par prélèvement mesuré,
@@ -139,6 +65,54 @@ export function BarresHorizontales({ groupes, series, couleurs, description }: {
         })}
       </svg>
     </>
+  );
+}
+
+export type LigneMaximum = { libelle: string; valeurs: { date: string; pourcent: number }[] };
+
+/**
+ * Flux en % de la VLE (écran Flux) : une ligne par paramètre. La barre va jusqu'au flux le plus élevé de la
+ * période, chaque prélèvement est un trait blanc dans la barre, et la valeur maximale est écrite au bout avec
+ * sa date. Lisible quel que soit le nombre de paramètres et de prélèvements (décision du 09/12/2026) ;
+ * les valeurs de chaque prélèvement sont dans le tableau « Flux journaliers ».
+ */
+export function BarresMaximum({ lignes, couleur, yMax = 150, reference, description }: { lignes: LigneMaximum[]; couleur: string; yMax?: number; reference: string; description: string }) {
+  const L = 560, G = 160, D = 110, HAUT = 34, PAS = 28, BARRE = 16, BAS = 24;
+  const largeur = L - G - D;
+  const x = (p: number) => G + (Math.max(0, Math.min(yMax, p)) / yMax) * largeur;
+  const H = HAUT + lignes.length * PAS + 6 + BAS;
+  const graduations = Array.from({ length: Math.floor(yMax / 50) + 1 }, (_, i) => i * 50);
+  return (
+    <svg viewBox={`0 0 ${L} ${H}`} className="svg-plein" role="img" aria-label={description}>
+      {graduations.map((v) => (
+        <g key={v}>
+          <line x1={x(v)} y1={HAUT - 6} x2={x(v)} y2={H - BAS} stroke={v === 0 ? "#9AA4A1" : "#E4E8E5"} />
+          <text x={x(v)} y={HAUT - 12} fontSize="13" fill={v === 100 ? ROUGE_SEUIL : "#4A5552"} fontWeight={v === 100 ? "600" : "400"} textAnchor="middle">{v} %</text>
+        </g>
+      ))}
+      {lignes.map((l, i) => {
+        const y0 = HAUT + i * PAS + (PAS - BARRE) / 2;
+        const max = l.valeurs.reduce((a, b) => (b.pourcent > a.pourcent ? b : a));
+        const coupe = max.pourcent > yMax;
+        return (
+          <g key={l.libelle}>
+            <text x={G - 10} y={y0 + BARRE - 3} fontSize="14" fontWeight="600" fill="#18211F" textAnchor="end">{l.libelle}</text>
+            <rect x={G} y={y0} width={Math.max(2, x(max.pourcent) - G)} height={BARRE} fill={couleur}>
+              <title>{`${l.libelle} : ${l.valeurs.map((v) => `${v.date} ${pourcent(v.pourcent)}`).join(" ; ")}`}</title>
+            </rect>
+            {l.valeurs.filter((v) => v !== max && v.pourcent > 0).map((v, j) => (
+              <line key={j} x1={x(v.pourcent)} x2={x(v.pourcent)} y1={y0 + 2} y2={y0 + BARRE - 2} stroke="#fff" strokeWidth="2" />
+            ))}
+            {coupe && <path d={`M${x(yMax) + 2} ${y0} L${x(yMax) + 10} ${y0 + BARRE / 2} L${x(yMax) + 2} ${y0 + BARRE} Z`} fill={ROUGE_SEUIL} />}
+            <text x={x(max.pourcent) + (coupe ? 14 : 6)} y={y0 + BARRE - 3} fontSize="13" fontWeight={max.pourcent > 100 ? "700" : "400"} fill={max.pourcent > 100 ? ROUGE_SEUIL : "#18211F"}>
+              {pourcent(max.pourcent)} · {max.date}
+            </text>
+          </g>
+        );
+      })}
+      <line x1={x(100)} y1={HAUT - 6} x2={x(100)} y2={H - BAS} stroke={ROUGE_SEUIL} strokeWidth="2" strokeDasharray="6 4" />
+      <text x={x(100)} y={H - 6} fontSize="13" fontWeight="600" fill={ROUGE_SEUIL} textAnchor="middle">{reference}</text>
+    </svg>
   );
 }
 
