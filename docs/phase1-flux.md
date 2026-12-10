@@ -4,8 +4,9 @@ Maquette : `maquettes/Flux.dc.html`. Route : `/flux` (permission `consulter_suiv
 
 ## Règles (docs/regles-calcul.md, § Conformité en flux)
 - Flux du jour (g/j) = concentration (mg/L) × volume du jour (m³).
-- Volume du jour : volume mesuré sur 24 h s'il existe, sinon débit de traitement lors de la mesure × 24 h (signalé « débit × 24 h »).
-- VLE flux : valeurs de l'AP du 23/01/2023 (rejet 2, débit de référence 1 012,17 m³/j), sans recalcul. Antea vA n'a pas de VLE flux : message dédié.
+- Volume du jour : volume mesuré sur 24 h s'il existe, sinon compteur de l'unité (signalé « compteur », ou « compteur, majorant » si les relevés sont espacés de plus de 24 h ; détail au survol), sinon débit de traitement lors de la mesure × 24 h (signalé « débit × 24 h ») ; règle détaillée dans `docs/regles-calcul.md` (décision du 10/12/2026). Relevés validés seulement.
+- VLE flux : valeurs de l'AP du 23/01/2023 (rejet 2, débit de référence 1 012,17 m³/j), sans recalcul. Antea vA (non validée) : VLE flux = concentration Antea × débit de calcul × 24 h, débit de calcul 32 m³/h (Antea a calculé sur 32,7 m³/h ; arrondi à 32 par prudence, décision du 10/12/2026). Variable `DEBIT_CALCUL_ANTEA_M3H` (`src/lib/airtable/mesures-regles.ts`, `completerFluxAntea`), affichée à droite du bouton Aperçu. Une VLE flux saisie dans Airtable pour Antea prime sur le calcul.
+- Graphiques : avant finition (sortie du décanteur) à gauche, après l'unité à droite ; mêmes paramètres dans le même ordre (d'abord ceux tracés des deux côtés), « non analysé » ou « < LQ » écrit quand un côté n'a pas de valeur (décision du 10/12/2026).
 - < LQ : flux majorant « < LQ × volume », jamais 0 ; conforme si le majorant respecte la VLE, sinon non interprétable.
 - Eaux recirculées : pas de rejet, ni flux ni conformité (décision du 08/12/2026) ; les recirculations consécutives sont regroupées sur une ligne.
 - Devenir « À confirmer » : calculé comme rejeté (prudence) et signalé dans la légende du graphique.

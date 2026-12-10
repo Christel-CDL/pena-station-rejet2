@@ -146,3 +146,30 @@ export function versEvenement(id: string, c: Champs): EvenementJournal | null {
     commentaire: texte(c[J.COMMENTAIRE]),
   };
 }
+
+/**
+ * Débit de calcul des VLE en flux de la proposition Antea vA (décision de C. Lacome du 10/12/2026) :
+ * Antea a calculé ses flux sur 32,7 m³/h ; l'application retient 32 m³/h par prudence (VLE flux plus basses).
+ */
+export const DEBIT_CALCUL_ANTEA_M3H = 32;
+
+/**
+ * VLE en flux de la proposition Antea vA, absentes de la table des seuils : concentration maximale (mg/L = g/m³)
+ * × débit de calcul × 24 h, en g/j. Seulement pour les seuils exprimés en mg/L, sans plage (le pH est exclu),
+ * et jamais pour les référentiels de l'AP, dont les VLE en flux sont reprises sans recalcul.
+ */
+export function completerFluxAntea(seuils: SeuilEnregistre[], debitM3h: number = DEBIT_CALCUL_ANTEA_M3H): SeuilEnregistre[] {
+  return seuils.map((s) => {
+    const { concMax, concMin, fluxMax, unite } = s.seuil;
+    const enMgL = unite.trim() === "" || unite.trim().toLowerCase() === "mg/l";
+    if (s.referentiel !== "Proposition Antea vA" || fluxMax !== null || concMax === null || concMin !== null || !enMgL) return s;
+    return {
+      ...s,
+      seuil: {
+        ...s.seuil,
+        fluxMax: concMax * debitM3h * 24,
+        source: `${s.seuil.source ? `${s.seuil.source} ; ` : ""}VLE flux calculée : concentration × ${debitM3h} m³/h × 24 h`,
+      },
+    };
+  });
+}

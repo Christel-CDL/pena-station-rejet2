@@ -12,7 +12,7 @@ Une ligne dans **RELEVÉS D'EXPLOITATION** : date, heure, état du rejet (Rejet 
 
 - Signature : Auteur (nom du compte), Saisi par (lien UTILISATEURS), Organisme déduit de l'organisation du compte, Origine « Formulaire ». Horodatage automatique Airtable (« Enregistré le »).
 - « Validé CDL » n'est jamais coché par la saisie : la validation reste à l'administratrice.
-- Le volume du jour n'est pas calculé ici (règle de calcul inchangée : débit × 24 h tant qu'il n'y a pas de débitmètre).
+- Le volume du jour n'est pas calculé ici : l'index du compteur saisi sert, une fois le relevé validé, au volume du jour des flux (`docs/regles-calcul.md`, décision du 10/12/2026).
 
 Puis le passage est confirmé :
 

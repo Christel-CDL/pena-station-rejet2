@@ -9,6 +9,7 @@ import { construireBilan, libelleMois, moisDepuis, moisPrecedent, type Preleveme
 import type { Ligne } from "@/lib/vue-ensemble";
 import type { Seuil } from "@/lib/conformite/regles";
 import { concentration, dateLongue, flux as texteFlux, nombre } from "@/lib/format";
+import { methodeVolume } from "@/lib/volume-compteur";
 import { EnTete } from "@/components/EnTete";
 import { Voyant } from "@/components/Voyant";
 import { TITRE_APP } from "@/lib/app";
@@ -42,7 +43,7 @@ function TableauPrelevement({ p }: { p: PrelevementBilan }) {
         <dt>Type, cadre</dt><dd>{[p.prelevement.type, p.prelevement.cadre].filter(Boolean).join(" · ") || "—"}</dd>
         <dt>Volume du jour</dt>
         <dd>
-          {v ? `${nombre(v.m3)} m³ (${v.methode === "mesure_24h" ? "volume mesuré sur 24 h" : `débit de traitement ${nombre(p.prelevement.debitM3h ?? 0)} m³/h × 24 h`})` : "non renseigné : flux non calculé"}
+          {v ? `${nombre(v.m3)} m³ (${methodeVolume(v, p.prelevement.debitM3h)})` : "non renseigné : flux non calculé"}
         </dd>
         <dt>Devenir des eaux</dt><dd>{p.recircule ? "Recirculées vers le bassin : pas de rejet, ni flux ni conformité" : p.prelevement.devenir || "Rejeté au milieu"}</dd>
       </dl>
@@ -207,7 +208,7 @@ export default async function BilanPage({ searchParams }: { searchParams: Promis
           <h2 id="t-regles">4. Règles réglementaires appliquées</h2>
           <ul>
             <li>Arrêté préfectoral du 23/01/2023, art. 4.3.9.1 : la conformité du rejet 2 s&apos;apprécie en concentration ET en flux ; les deux sont jugés séparément.</li>
-            <li>Flux du jour = concentration × volume du jour. Sans débitmètre, volume du jour = débit de traitement lors de la mesure × 24 h. VLE en flux : valeurs de l&apos;arrêté pour le rejet 2 (débit de référence 1 012,17 m³/j).</li>
+            <li>Flux du jour = concentration × volume du jour. Volume du jour, dans cet ordre : volume mesuré sur 24 h ; sinon écart d&apos;index du compteur de l&apos;unité entre le relevé du jour du prélèvement et le relevé précédent, ramené à 24 h (relevés espacés de plus de 24 h : tout l&apos;écart est attribué au jour du prélèvement, majorant) ; à défaut, débit de traitement lors de la mesure × 24 h. VLE en flux : valeurs de l&apos;arrêté pour le rejet 2 (débit de référence 1 012,17 m³/j).</li>
             <li>Résultat inférieur à la limite de quantification (LQ) : noté « &lt; LQ », jamais 0 ; conforme si la LQ est inférieure ou égale à la VLE, sinon non interprétable.</li>
             <li>pH : plage 5,5 – 8,5.</li>
             <li>Eaux recirculées vers le bassin (sur indication de l&apos;exploitant SOLREM) : pas de rejet au milieu, donc ni flux ni conformité.</li>

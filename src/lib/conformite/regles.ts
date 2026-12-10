@@ -1,6 +1,7 @@
 // Règles de conformité du rejet 2 : fonctions pures, testées (regles.test.ts).
 // Sources : AP du 23/01/2023, art. 4.3.9.1 (VLE concentration ET flux, rejet 2) et 9.2.4
 // (autosurveillance) ; règles d'affichage validées le 08/12/2026 (docs/regles-calcul.md).
+import type { VolumeCompteur } from "@/lib/volume-compteur";
 
 export const REFERENTIELS = ["VLE en vigueur", "VLE au 01/01/2027", "Proposition Antea vA"] as const;
 export type Referentiel = (typeof REFERENTIELS)[number];
@@ -69,14 +70,23 @@ export function conformiteConcentration(mesure: Mesure | null, seuil: Seuil | nu
   return "conforme";
 }
 
-export type Volume = { m3: number; methode: "mesure_24h" | "debit_x_24h" };
+export type Volume =
+  | { m3: number; methode: "mesure_24h" }
+  | { m3: number; methode: "debit_x_24h" }
+  | { m3: number; methode: "compteur"; compteur: VolumeCompteur };
 
 /**
- * Volume du jour : volume réellement mesuré sur 24 h s'il existe ; à défaut,
- * débit de traitement lors de la mesure × 24 h (méthode demandée par Christel le 08/12/2026).
+ * Volume du jour, dans cet ordre : volume réellement mesuré sur 24 h ; volume du compteur de l'unité entre les
+ * relevés qui encadrent la période précédant le prélèvement (décision du 10/12/2026, `volume-compteur.ts`) ;
+ * à défaut, débit de traitement lors de la mesure × 24 h (méthode demandée par Christel le 08/12/2026).
  */
-export function volumeDuJour(volumeMesure24h: number | null, debitTraitementM3h: number | null): Volume | null {
+export function volumeDuJour(
+  volumeMesure24h: number | null,
+  debitTraitementM3h: number | null,
+  compteur: VolumeCompteur | null = null,
+): Volume | null {
   if (volumeMesure24h !== null && volumeMesure24h > 0) return { m3: volumeMesure24h, methode: "mesure_24h" };
+  if (compteur) return { m3: compteur.m3, methode: "compteur", compteur };
   if (debitTraitementM3h !== null && debitTraitementM3h > 0) return { m3: debitTraitementM3h * 24, methode: "debit_x_24h" };
   return null;
 }

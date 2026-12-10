@@ -110,3 +110,28 @@ describe("flux : référence avant finition (sortie du décanteur)", () => {
     expect(f.lignes.filter((x) => !x.avantFinition).every((x) => x.prelevement.point !== DEC)).toBe(true);
   });
 });
+
+describe("flux : volume du jour au compteur (décision du 10/12/2026)", () => {
+  const DEC = "Sortie décanteur (avant unité de finition)";
+  const avecCompteur: DonneesMesures = {
+    ...d,
+    prelevements: [...d.prelevements, prel("dc", "2026-11-25", 25, "", { point: DEC })],
+    resultats: [...d.resultats, res("dc", "cu", 0.03)],
+    compteur: [
+      { date: "2026-11-24", heure: "10:24", index: 511, debit: 20 },
+      { date: "2026-11-25", heure: "10:24", index: 795, debit: 25 },
+    ],
+  };
+  const f = construireFlux(avecCompteur, "VLE au 01/01/2027", false);
+  const ligne = (id: string) => f.lignes.find((l) => l.prelevement.id === id)!;
+
+  it("25/11 : 284 m³ au compteur en 24 h au lieu de 25 m³/h × 24 h = 600 m³", () => {
+    expect(ligne("s25").volume).toMatchObject({ m3: 284, methode: "compteur" });
+    expect(ligne("s25").cellules.get("cu")?.flux).toEqual({ type: "valeur", gj: expect.closeTo(10.28, 2) });
+  });
+
+  it("mesure sur 24 h toujours prioritaire ; sortie du décanteur jamais au compteur de l'unité", () => {
+    expect(ligne("s26").volume?.methode).toBe("mesure_24h");
+    expect(ligne("dc").volume?.methode).toBe("debit_x_24h");
+  });
+});

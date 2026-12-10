@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { can } from "@/lib/auth/roles";
 import { lireMesures } from "@/lib/airtable/mesures";
+import { DEBIT_CALCUL_ANTEA_M3H } from "@/lib/airtable/mesures-regles";
 import { lireMeteo } from "@/lib/airtable/exploitation";
 import { lireReleves } from "@/lib/airtable/releves";
 import { decalerJours } from "@/lib/saisie-regles";
@@ -12,6 +13,7 @@ import { maintenantParis } from "@/lib/passages-regles";
 import { construireFlux, regrouper, type CelluleFlux, type DonneesFlux } from "@/lib/flux";
 import { libelleDevenir } from "@/lib/resultats";
 import { dateCourte, dateLongue, flux as texteGj, nombre } from "@/lib/format";
+import { methodeVolume } from "@/lib/volume-compteur";
 import { EnTete } from "@/components/EnTete";
 import { Legende, Voyant } from "@/components/Voyant";
 import { BarresMaximum, type LigneMaximum } from "@/components/GraphiquesEfficacite";
@@ -22,7 +24,16 @@ const DEBUT_MISE_EN_ROUTE = "2026-11-17";
 const PERIODES = { route: "Depuis la mise en route (par mois)", "30j": "30 derniers jours", "90j": "90 derniers jours" } as const;
 type Periode = keyof typeof PERIODES;
 
-const COURT = { "VLE en vigueur": "VLE flux en vigueur", "VLE au 01/01/2027": "VLE flux 2027", "Proposition Antea vA": "Antea vA" } as const;
+const COURT = { "VLE en vigueur": "VLE flux en vigueur", "VLE au 01/01/2027": "VLE flux 2027", "Proposition Antea vA": "VLE flux Antea vA (non validée)" } as const;
+
+/** Variable de calcul des VLE flux Antea, affichée à côté du bouton d'aperçu (demande du 10/12/2026). */
+function VariableAntea() {
+  return (
+    <span className="variable-calcul" title="VLE flux Antea vA = concentration × débit de calcul × 24 h. Antea a calculé sur 32,7 m³/h ; 32 m³/h retenus par prudence.">
+      Débit de calcul Antea : <strong>{nombre(DEBIT_CALCUL_ANTEA_M3H)} m³/h</strong> ({nombre(DEBIT_CALCUL_ANTEA_M3H * 24)} m³/j ; 32,7 arrondi par prudence)
+    </span>
+  );
+}
 
 function Cellule({ c }: { c: CelluleFlux | undefined }) {
   if (!c || !c.flux) return <td>—</td>;
@@ -91,21 +102,33 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
   const cumul7j = pluie7j.reduce((s, m) => s + (m.pluieSite ?? m.pluieMerignac ?? 0), 0);
 
   // Graphiques : prélèvements avec rejet (ou devenir à confirmer) seulement ; flux quantifiés en % de la VLE flux.
-  // L'unité de finition et la référence « avant finition » (sortie du décanteur) ont chacune leur graphique.
-  // Une ligne par paramètre : flux quantifiés seulement (un flux < LQ n'a pas de valeur à tracer).
+  // Référence avant finition (sortie du décanteur) à gauche, unité de finition à droite (demande du 10/12/2026) :
+  // les deux graphiques ont les mêmes lignes, dans le même ordre, pour comparer avant / après paramètre par paramètre.
   const maxima = (lignes: typeof f.lignes): LigneMaximum[] =>
-    f.colonnes
-      .map((c) => ({
+    f.colonnes.map((c) => {
+      const cellules = lignes.flatMap((l) => {
+        const cel = l.cellules.get(c.parametre.id);
+        return cel ? [{ l, cel }] : [];
+      });
+      return {
         libelle: c.parametre.symbole || c.parametre.nom,
-        valeurs: lignes.flatMap((l) => {
-          const cel = l.cellules.get(c.parametre.id);
-          return cel?.flux?.type === "valeur" && cel.pourcent !== null ? [{ date: l.libelle, pourcent: cel.pourcent }] : [];
-        }),
-      }))
-      .filter((g) => g.valeurs.length > 0);
-  const unite = maxima(f.lignes.filter((l) => !l.recircule && !l.avantFinition));
-  const reference = maxima(f.lignes.filter((l) => l.avantFinition));
-  // Échelle fixe plafonnée à 150 % (demande du 09/12/2026) : une barre au-delà est coupée et marquée ▶, sa valeur écrite.
+        valeurs: cellules.flatMap(({ l, cel }) =>
+          cel.flux?.type === "valeur" && cel.pourcent !== null ? [{ date: l.libelle, pourcent: cel.pourcent }] : [],
+        ),
+        note: cellules.length > 0 ? "< LQ" : "non analysé",
+      };
+    });
+  const uniteBrut = maxima(f.lignes.filter((l) => !l.recircule && !l.avantFinition));
+  const referenceBrut = maxima(f.lignes.filter((l) => l.avantFinition));
+  const traces = (l: LigneMaximum) => l.valeurs.length > 0;
+  // Paramètres tracés d'un côté au moins ; d'abord ceux mesurés des deux côtés, puis les autres (ordre d'affichage conservé).
+  const communs = uniteBrut.map((u, i) => traces(u) && traces(referenceBrut[i]));
+  const garder = uniteBrut.map((u, i) => traces(u) || traces(referenceBrut[i]));
+  const ordre = [...uniteBrut.keys()].filter((i) => garder[i]).sort((i, j) => Number(communs[j]) - Number(communs[i]) || i - j);
+  const unite = ordre.map((i) => uniteBrut[i]);
+  const reference = ordre.map((i) => referenceBrut[i]);
+  const avecUnite = unite.some(traces);
+  const avecReference = reference.some(traces);
   const yMax = 150;
 
   return (
@@ -114,52 +137,31 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
       <main className="tableau">
         <h1 className="titre-page">Conformité en flux</h1>
         <p className="explication">
-          Flux du jour = concentration × volume du jour. Tant qu&apos;il n&apos;y a pas de débitmètre, volume du jour = débit de traitement lors de la mesure × 24 h ;
-          dès que le volume réellement rejeté sur 24 h est connu, il le remplace. VLE en flux : valeurs de l&apos;AP du 23/01/2023 pour le rejet 2
-          (débit de référence 1 012,17 m³/j), sans recalcul.
+          Flux du jour = concentration × volume du jour. Volume du jour, dans cet ordre : volume mesuré sur 24 h ; sinon écart d&apos;index du compteur de l&apos;unité entre le relevé du jour du prélèvement et le relevé précédent, ramené à 24 h (relevés espacés de plus de 24 h : tout l&apos;écart est attribué au jour du prélèvement, majorant) ; à défaut, débit de traitement lors de la mesure × 24 h. Seuls les relevés validés comptent.
+          VLE en flux : valeurs de l&apos;AP du 23/01/2023 pour le rejet 2 (débit de référence 1 012,17 m³/j), sans recalcul ;
+          proposition Antea vA (non validée) : concentration × débit de calcul × 24 h.
         </p>
         {peutValider && (
           <p className="filtre">
             <Link href={lienApercu} className="pastille" aria-current={apercu ? "true" : undefined}>
               {apercu ? "Masquer les données non validées" : `Aperçu : inclure les données non validées (${f.nonValides} analyse${f.nonValides > 1 ? "s" : ""}, ${relevesNonValides} relevé${relevesNonValides > 1 ? "s" : ""})`}
             </Link>
+            <VariableAntea />
           </p>
         )}
+        {!peutValider && <p className="filtre"><VariableAntea /></p>}
         {apercu && <p className="alerte">Aperçu administratrice : les analyses et relevés non validés sont inclus.</p>}
 
         {f.colonnes.length === 0 ? (
           <p className="alerte">
-            {referentiel === "Proposition Antea vA"
-              ? "La proposition Antea vA ne comporte pas de VLE en flux : choisissez « VLE en vigueur » ou « VLE au 01/01/2027 »."
-              : "Aucune analyse validée ne porte sur un paramètre doté d'une VLE en flux."}
+            Aucune analyse validée ne porte sur un paramètre doté d&apos;une VLE en flux.
           </p>
         ) : (
           <>
-            <div className="grille-courbes">
-              <section className="carte" aria-labelledby="g-flux">
-                <h2 id="g-flux">Après l&apos;unité de finition : flux du jour en % de la {COURT[referentiel]}</h2>
-                <p className="carte-note">
-                  Au-dessus de 100 % : non conforme en flux. Eaux recirculées : pas de rejet, donc ni flux ni conformité ; elles ne figurent pas ici.
-                  Une ligne par paramètre : la barre va jusqu&apos;au flux le plus élevé (valeur et date au bout), chaque trait blanc est un autre prélèvement.
-                  Flux inférieurs à la limite de quantification : non tracés. Au-delà de 150 %, la barre est coupée et marquée ▶.
-                  Valeurs de chaque prélèvement : tableau « Flux journaliers ».
-                </p>
-                {unite.length === 0 ? (
-                  <p className="vide">Aucun flux quantifié sur un prélèvement de l&apos;unité avec rejet.</p>
-                ) : (
-                  <BarresMaximum
-                    lignes={unite}
-                    couleur="#0B6E8C"
-                    yMax={yMax}
-                    reference={`100 % de la ${COURT[referentiel]}`}
-                    description={`Flux du jour en pourcentage de la ${COURT[referentiel]}, maximum par paramètre : ${unite.map((u) => u.libelle).join(", ")}`}
-                  />
-                )}
-              </section>
-
-              {reference.length > 0 && (
+            <div className="comparaison-flux">
+              {avecReference && (
                 <section className="carte" aria-labelledby="g-flux-ref">
-                  <h2 id="g-flux-ref">Référence avant finition : sortie du décanteur, en % de la {COURT[referentiel]}</h2>
+                  <h2 id="g-flux-ref">Avant finition : sortie du décanteur, en % de la {COURT[referentiel]}</h2>
                   <p className="carte-note">
                     Campagnes d&apos;autosurveillance LPL de 2026 en sortie du décanteur lamellaire, avant l&apos;unité de finition : bilans 24 h,
                     volume rejeté mesuré. Elles ne jugent pas l&apos;unité ; elles montrent le rejet avant sa mise en service.
@@ -169,11 +171,32 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
                     couleur="#5f6b66"
                     yMax={yMax}
                     reference={`100 % de la ${COURT[referentiel]}`}
-                    description={`Référence avant finition, flux du jour en pourcentage de la ${COURT[referentiel]}, maximum par paramètre : ${reference.map((u) => u.libelle).join(", ")}`}
+                    description={`Avant finition, flux du jour en pourcentage de la ${COURT[referentiel]}, maximum par paramètre : ${reference.filter(traces).map((u) => u.libelle).join(", ")}`}
                   />
                 </section>
               )}
+              <section className="carte" aria-labelledby="g-flux">
+                <h2 id="g-flux">Après l&apos;unité de finition : flux du jour en % de la {COURT[referentiel]}</h2>
+                <p className="carte-note">
+                  Mêmes paramètres, dans le même ordre, que le graphique avant finition. Au-dessus de 100 % : non conforme en flux.
+                  Eaux recirculées : pas de rejet, elles ne figurent pas ici. La barre va jusqu&apos;au flux le plus élevé (valeur et date au bout),
+                  chaque trait blanc est un autre prélèvement ; « &lt; LQ » : flux sous la limite de quantification, non tracé. Au-delà de 150 %, barre coupée et marquée ▶.
+                </p>
+                {!avecUnite ? (
+                  <p className="vide">Aucun flux quantifié sur un prélèvement de l&apos;unité avec rejet.</p>
+                ) : (
+                  <BarresMaximum
+                    lignes={unite}
+                    couleur="#0B6E8C"
+                    yMax={yMax}
+                    reference={`100 % de la ${COURT[referentiel]}`}
+                    description={`Après l'unité, flux du jour en pourcentage de la ${COURT[referentiel]}, maximum par paramètre : ${unite.filter(traces).map((u) => u.libelle).join(", ")}`}
+                  />
+                )}
+              </section>
+            </div>
 
+            <div className="grille-courbes">
               <section className="carte" aria-labelledby="t-regles">
                 <h2 id="t-regles">Ce qui s&apos;applique</h2>
                 <div className="regle">
@@ -236,7 +259,11 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
                           <td>{l.prelevement.debitM3h === null ? "—" : `${nombre(l.prelevement.debitM3h)} m³/h`}</td>
                           <td>
                             {l.volume ? `${nombre(l.volume.m3)} m³` : "—"}
-                            {l.volume?.methode === "debit_x_24h" && <span className="unite"> (débit × 24 h)</span>}
+                            {l.volume && l.volume.methode !== "mesure_24h" && (
+                              <span className="unite" title={methodeVolume(l.volume, l.prelevement.debitM3h)}>
+                                {l.volume.methode === "debit_x_24h" ? " (débit × 24 h)" : l.volume.compteur.majorant ? " (compteur, majorant)" : " (compteur)"}
+                              </span>
+                            )}
                           </td>
                           {f.colonnes.map((c) => <Cellule key={c.parametre.id} c={l.cellules.get(c.parametre.id)} />)}
                           <td>{l.debitMax ? `${nombre(l.debitMax.m3h)} m³/h (${l.debitMax.parametre.toLowerCase()})` : "—"}</td>
