@@ -11,6 +11,8 @@ import { controlerEntete, controlerPdf, doublons, lireValeur, nomPrelevement, ty
 import { lireNombre } from "@/lib/saisie-regles";
 import { maintenantParis } from "@/lib/passages-regles";
 import { dateLongue } from "@/lib/format";
+import { lignesDuPdf } from "@/lib/lecture-pdf";
+import { lireRapport, preremplir, type Preremplissage } from "@/lib/lecture-rapport";
 
 export type EtatDepot = {
   statut: "repos" | "ok" | "erreur";
@@ -100,7 +102,7 @@ export async function deposerRapport(_prec: EtatDepot, formData: FormData): Prom
       [{
         code: "depot",
         titre: "Nouveau rapport d'analyse à valider",
-        detail: `${nomPrelevement(entete)} : prélèvement du ${dateLongue(entete.date)}, ${entete.point}, rapport n° ${entete.numeroRapport} (${lignes.length} résultats), déposé par ${utilisateur.nom}.`,
+        detail: `${nomPrelevement(entete, debit)} : prélèvement du ${dateLongue(entete.date)}, ${entete.point}, rapport n° ${entete.numeroRapport} (${lignes.length} résultats), déposé par ${utilisateur.nom}.`,
       }],
       await listerUtilisateurs(),
       "/validation",
@@ -118,4 +120,65 @@ export async function deposerRapport(_prec: EtatDepot, formData: FormData): Prom
     ].filter(Boolean).join(" "),
     envoi,
   };
+}
+
+export type EchantillonLu = Preremplissage & { deja: string[] };
+export type ResultatLecture =
+  | { statut: "ok"; laboratoire: string; numeroRapport: string; echantillons: EchantillonLu[]; nonRepris: string[]; avertissements: string[] }
+  | { statut: "erreur"; message: string };
+
+/**
+ * Lecture automatique du PDF choisi (demande du 10/12/2026) : propose les champs du formulaire, échantillon par
+ * échantillon, sans rien enregistrer. Droit revérifié ici. Les rapports Eurofins et LPL sont des PDF texte : pas d'OCR.
+ */
+export async function lireRapportPdf(formData: FormData): Promise<ResultatLecture> {
+  const utilisateur = await getCurrentUser();
+  if (!utilisateur || !can(utilisateur.role, "deposer_rapport")) return { statut: "erreur", message: "Vous n'avez pas le droit de déposer un rapport." };
+  const fichier = formData.get("pdf");
+  if (!(fichier instanceof File)) return { statut: "erreur", message: "Choisissez le rapport PDF du laboratoire." };
+  const contenu = new Uint8Array(await fichier.arrayBuffer());
+  const e = controlerPdf(fichier.name, fichier.size, contenu);
+  if (e) return { statut: "erreur", message: e };
+
+  let lignes: string[];
+  try {
+    lignes = await lignesDuPdf(contenu);
+  } catch (err) {
+    console.error("[depot] lecture du PDF impossible :", err instanceof Error ? err.name : "erreur inconnue");
+    return { statut: "erreur", message: "Le PDF n'a pas pu être lu automatiquement : remplissez le formulaire à partir du rapport." };
+  }
+  const lecture = lireRapport(lignes);
+  if (!lecture) {
+    return {
+      statut: "erreur",
+      message: lignes.length < 5
+        ? "Ce PDF ne contient pas de texte lisible (document scanné ?) : remplissez le formulaire à partir du rapport."
+        : "Rapport non reconnu : la lecture automatique couvre les rapports Eurofins et LPL. Remplissez le formulaire à partir du rapport.",
+    };
+  }
+  if (lecture.echantillons.length === 0) {
+    return { statut: "erreur", message: "Aucun résultat n'a pu être lu dans ce rapport : remplissez le formulaire à partir du rapport." };
+  }
+
+  let d;
+  try {
+    d = await lireMesures();
+  } catch (err) {
+    console.error("[depot] lecture Airtable impossible :", err instanceof Error ? err.message : "erreur inconnue");
+    return { statut: "erreur", message: "Les données Airtable sont momentanément inaccessibles. Réessayez dans quelques minutes." };
+  }
+  const existants = d.prelevements.filter((p) => p.rejet === "Rejet 2");
+  const echantillons = preremplir(lecture, d.parametres).map((p) => ({
+    ...p,
+    deja: doublons(existants, {
+      date: p.champs.date ?? "",
+      point: p.champs.point ?? "",
+      type: p.champs.type ?? "",
+      cadre: p.champs.cadre ?? "",
+      laboratoire: p.champs.laboratoire ?? "",
+      numeroRapport: p.champs.numeroRapport ?? "",
+    }),
+  }));
+  console.info(`[depot] rapport lu automatiquement (${echantillons.length} échantillon(s))`);
+  return { statut: "ok", laboratoire: lecture.laboratoire, numeroRapport: lecture.numeroRapport, echantillons, nonRepris: lecture.nonRepris, avertissements: lecture.avertissements };
 }

@@ -19,7 +19,7 @@ export async function enregistrerDepot(
   aujourdhui: string,
 ): Promise<{ id: string; pdfJoint: boolean }> {
   const prelevement = await createRecord(TABLES_MESURE.PRELEVEMENTS, {
-    [P.NOM]: nomPrelevement(e),
+    [P.NOM]: nomPrelevement(e, e.debitM3h),
     [P.DATE]: e.date,
     [P.REJET]: "Rejet 2",
     [P.POINT]: e.point,

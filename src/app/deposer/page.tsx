@@ -36,8 +36,9 @@ export default async function DeposerPage() {
       <main className="tableau">
         <h1 className="titre-page">Déposer un rapport d&apos;analyse</h1>
         <p className="explication">
-          Joignez le rapport PDF du laboratoire et recopiez ses résultats. Un rapport déjà enregistré (même n° de dossier, ou même date, point et laboratoire)
-          est refusé. L&apos;administratrice et le pilotage sont prévenus par e-mail ; l&apos;administratrice contrôle les valeurs sur le PDF avant validation.
+          Choisissez le rapport PDF du laboratoire : les rapports Eurofins et LPL sont lus automatiquement et le formulaire se remplit (un dépôt par échantillon).
+          Vérifiez chaque valeur sur le PDF, complétez si besoin, puis déposez. Un rapport déjà enregistré (même n° de dossier au même point, ou même date,
+          point et laboratoire) est refusé. L&apos;administratrice et le pilotage sont prévenus par e-mail ; l&apos;administratrice contrôle les valeurs sur le PDF avant validation.
         </p>
         <DepotForm parametres={parametres} aujourdhui={maintenantParis().date} />
       </main>

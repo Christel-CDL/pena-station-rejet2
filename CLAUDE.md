@@ -31,6 +31,7 @@ Pile alignée sur `pena-suivi-app` (décision du 08/12/2026) : Next.js 16 (App R
 - Écran Flux : % de la VLE flux en une ligne par paramètre (barre jusqu'au maximum de la période, valeur et date au bout, un trait par autre prélèvement, échelle 0–150 %) ; unité et référence avant finition dans deux graphiques (décision du 09/12/2026).
 - Bilan mensuel pour l'inspection (`/bilan`, administratrice seule) : prélèvements validés seulement, référentiel applicable au mois, règles sourcées et commentaires validés séparés ; PDF produit par l'impression du navigateur.
 - Journal d'exploitation (Bilan, Exploitation, Vue d'ensemble) : colonnes Date | Type | Événement | Incidence (+ Statut au bilan), Événement et Incidence à parts égales, Type étroit (« Intervention laboratoire » sur 2 lignes) ; sur téléphone, Exploitation reste empilé (décision du 09/12/2026).
+- Dépôt d'un rapport (`/deposer`) : le PDF texte Eurofins ou LPL est lu automatiquement (`src/lib/lecture-rapport.ts`) et préremplit le formulaire, un dépôt par échantillon ; la lecture propose, elle ne valide pas (prélèvement « à valider ») ; réserves ▲ # conservées dans « Valeur rapportée » ; doublon = même n° de dossier au même point, ou même date + point + laboratoire ; aucun nom de personne repris du rapport (décision du 10/12/2026).
 - Formater les nombres côté app (Airtable renvoie des précisions d'affichage erronées).
 - Écrans en français, accessibles (contraste 4.5:1, cibles 44 px), saisie terrain pensée pour le téléphone.
 

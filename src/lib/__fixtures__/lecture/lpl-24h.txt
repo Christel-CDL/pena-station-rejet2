@@ -1,0 +1,270 @@
+Rejet BV4a
+Paramètres | Norme | Normes 01/01/2027 | Résultats | Norme | Normes 01/01/2027 | Résultats
+3 | 1012,17 | 1012,17 | 54,36
+Débit applicable (m | /j)
+pH in situ | 7,8 à 13,8°C
+Concentrations en mg/l | (1)
+Charges (kg/j)
+MES | 35 | 35 | 29 | 35,4 | 35,4 | 1,58
+DCO | ST | 125 | 125 | 83,7 | 126,5 | 126,5 | 4,55
+DBO | 5 | 30 | 30 | 8 | 30,4 | 30,4 | 0,43
+Indice Hydrocarbure | 10 | 10 | 0,24 | 10,1 | 10,1 | 0,01
+Nitrites (N) | - | - | 0,235 | - | - | 0,01
+Nitrates (N) | - | - | 2 | - | - | 0,11
+Azote Kjeldahl | - | - | 3,56 | - | - | 0,19
+(2) | 0,32
+Azote Global | 30 | 21,8 | 5,795 | 30,4 | 22,1
+Phosphore total | 10 | 2,2 | 0,22 | 10,1 | 2,2 | 0,01
+Concentrations en μg/l | (1)
+Charges (g/j)
+Cadmium | 25 | 1 | 1,11 | 25 | 1 | 0,06
+Chrome | 100 | 37 | < 2 | 101 | 38 | 0,05
+Chrome VI | 50 | 37 | < 10 | 51 | 38 | 0,27
+Cuivre | 250 | 11 | 38,6 | 253 | 11 | 2,10
+Mercure | 5 | 1 | < 0,025 | 5 | 1 | 0,0007
+Nickel | 200 | 44 | 31,4 | 202 | 44 | 1,71
+Plomb | 100 | 13 | 39,2 | 101 | 13 | 2,13
+Zinc | 2 000 | 85 | 111 | 2 020 | 86 | 6,03
+Arsenic | 50 | 50 | 6,62 | 50 | 50 | 0,36
+Benzo(a)pyrène | 25 | 0,002 | < 0,005 | 25 | 0,002 | 0,0001
+Benzo(b)fluoranthène | - | - | < 0,005 | - | - | 0,0001
+Benzo(g,h,i)pérylène | - | - | < 0,005 | - | - | 0,0001
+Benzo(k)fluoranthène | - | - | < 0,005 | - | - | 0,0001
+Indéno(1,2,3)c,d-pyrène | - | - | < 0,005 | - | - | 0,0001
+Somme des 5 HPA (Sandre 7088) | 25 | 25 | < 0,025 | 25 | 25 | 0,0007
+Dichlorométhane | 100 | 100 | < 5 | 101 | 101 | 0,14
+4-nonylphénols ramifiés | 25 | 3 | < 0,1 | 25 | 3 | 0,003
+4-n-nonylphénol | 25 | 3 | < 0,02 | 25 | 3 | 0,0005
+(1)
+Si la concentration déterminée est < LQ, le calcul de flux est effectué avec LQ/2.
+(2)
+Si la concentration déterminée est < LQ pour les métaux et les composés azotés, la valeur LQ/2 est prise en considération pour le calcul de la somme.
+En rouge les valeurs dépassant les seuils de l'AP du 23/01/2023
+En orange les valeurs dépassant les seuils de l'AP du 23/01/2023 à compter du 01/01/2027
+PROCESSUS REALISATION - PRELEVEMENT | MTE/FC20
+MESURE DU DEBIT | Version 03
+23/05/2025
+PENA METAUX
+Rejet BV4
+Début de la campagne de mesure
+Hydrogramme
+jeu-09-avr-2026 09:15
+9,0
+Fin de la campagne de mesure
+8,0
+ven-10-avr-2026 09:15
+7,0
+de | à | volume (m3) | 6,0
+09:15 | 10:15 | 2,40 | 5,0
+10:15 | 11:15 | 2,56
+4,0
+11:15 | 12:15 | 2,78 | débit (m3/h)
+3,0
+12:15 | 13:15 | 3,11
+2,0
+13:15 | 14:15 | 2,91
+1,0
+14:15 | 15:15 | 2,87
+15:15 | 16:15 | 2,58 | 0,0
+16:15 | 17:15 | 2,07
+09:15 | 10:15 | 11:15 | 12:15 | 13:15 | 14:15 | 15:15 | 16:15 | 17:15 | 18:15 | 19:15 | 20:15 | 21:15 | 22:15 | 23:15 | 00:15 | 01:15 | 02:15 | 03:15 | 04:15 | 05:15 | 06:15 | 07:15 | 08:15 | 09:15
+17:15 | 18:15 | 2,13
+Débit (m3/h)
+18:15 | 19:15 | 1,92
+19:15 | 20:15 | 1,78 | Volumes horaires
+20:15 | 21:15 | 1,85
+3,5
+21:15 | 22:15 | 1,82
+3,0
+22:15 | 23:15 | 1,97
+23:15 | 00:15 | 1,91 | 2,5
+00:15 | 01:15 | 2,07
+2,0
+01:15 | 02:15 | 2,15
+m3
+1,5
+02:15 | 03:15 | 2,09
+1,0
+03:15 | 04:15 | 2,11
+04:15 | 05:15 | 2,11 | 0,5
+05:15 | 06:15 | 2,17
+0,0
+06:15 | 07:15 | 2,32
+09:15 | 10:15 | 11:15 | 12:15 | 13:15 | 14:15 | 15:15 | 16:15 | 17:15 | 18:15 | 19:15 | 20:15 | 21:15 | 22:15 | 23:15 | 00:15 | 01:15 | 02:15 | 03:15 | 04:15 | 05:15 | 06:15 | 07:15 | 08:15
+07:15 | 08:15 | 2,27
+volume (m3)
+08:15 | 09:15 | 2,42
+3 | 3
+Volume total 24h (m | ) | 54,36 | Débit de pointe horaire (m | /h) | 3,11
+3 | 3
+Débit moyen horaire (m | /h) | 2,27 | Débit minimal horaire (m | /h) | 1,78
+3 | 3
+Débit diurne de 6h à 22h (m | ) | non calculé | Débit de pointe instantané (m | /h) | 8,43
+3 | 3
+Débit nocturne de 22h à 6h (m | ) | non calculé | Débit minimal instantané (m | /h) | -
+Ce document est la propriété du LPL et ne peut être reproduit ou communiqué en dehors de son périmètre sans
+son autorisation. La version informatique consultable sur l’intranet fait foi.
+RAPPORT D'ANALYSE
+N° de regroupement | 432829
+N° de Dossier | 1257669
+N° Echantillon : | 1
+Page N°: | 1/3
+RCS PAU 98 B 263 - N° SIRET 418 814 059 00014 - | CODE APE 7120B
+PENA METAUX SAS
+Echantillon :
+BV4a
+Lieu de prélèvement :
+Pena Métaux
+26 CHEMIN DE LA POUDRIERE
+Nature de l'échantillon : | 33700 | MERIGNAC
+Eau pluviale
+Prélèvement assuré par :
+Le laboratoire (préleveur) le 10/04/2026 à
+09:15
+Réception au laboratoire :
+10/04/2026
+Demandeur de l'analyse :
+PENA METAUX SAS
+Copie(s) des résultats à :
+PARAMETRES | RESULTAT | UNITE | METHODE | SEUIL
+Conditions de prélèvement
+(MTE330) Conditions ambiantes | Temps sec (pluviométrie : 0 | L
+mm)
+(MTE330) Mesure du Débit | 54,36 | m3/j | NF ISO 4359 / NF ISO | L
+1438
+(MTE330) Prélèvement 24H asservi au débit | Echantillonnage eaux | FD T 90-523-2 | L
+résiduaires
+Traitement sur échantillon avant analyse
+Préparation | Après suppression de la | L
+nitrification, le résultat rendu sur
+la DBO5 est la moyenne de 3
+dilutions réalisées en simple
+réplicat,
+Date de mise en analyse : 15/04/2026
+Minéralisation | Attaque à l'eau régale à 103°C | L
+(MAM/MO03) pour l'analyse
+des éléments minéraux
+extractibles à l'eau régale
+(Sous-estimation potentielle
+d’Al et Ti si présents sous forme
+d'oxydes)
+Date de mise en analyse : 10/04/2026
+Minéralisation | Digestion pour le Hg par un | L
+mélange KBr/KBrO3 (MAM/
+MO4) plus attque à l'eau régale
+à 103°C en milieu fermé.
+Date de mise en analyse : 10/04/2026
+Extraction | Extraction liquide/liquide des | L
+hydrocarbures par balancement
+et purification
+Date de mise en analyse : 13/04/2026
+Extraction | Extraction liquide/liquide (MAO/ | L
+MO47 GC-MSMS)
+Date de mise en analyse : 10/04/2026
+N° de regroupement | 432829
+N° de Dossier | 1257669
+N° Echantillon : | 1
+Page N°: | 2/3
+RCS PAU 98 B 263 - N° SIRET 418 814 059 00014 - | CODE APE 7120B
+PARAMETRES | RESULTAT | UNITE | METHODE | SEUIL
+Traitement sur échantillon avant analyse (suite)
+Préparation | Ajout d étalons internes et | L
+injection de l espace de tête en
+GC/MS (MAO/MO55)
+Date de mise en analyse : 10/04/2026
+BILAN IONIQUE ET MINERAL
+Anions minéraux
+Nitrite (exprimé en N) | 0,235 | mg N/l | MI : POTA/FT16 | C* | L
+Date de mise en analyse : 10/04/2026 à 16:35
+Nitrate (exprimé en N) | 2 | mg N/l | NF EN ISO 10304-1 | C* | L
+Date de mise en analyse : 13/04/2026 à 19:37
+Métaux
+Cadmium | 1,11 | μg/l | NF EN ISO 11885 | 0.025 mg/l | C* | L
+Date de mise en analyse : 13/04/2026
+Chrome VI | < 10 | μg/l | MI: E1910180 | 0.05 mg/l | C* | L
+Date de mise en analyse : 10/04/2026
+Chrome | < 2 | μg/l | NF EN ISO 11885 | 0.1 mg/l | C* | L
+Date de mise en analyse : 13/04/2026
+Cuivre | 38,6 | μg/l | NF EN ISO 11885 | 0.25 mg/l | C* | L
+Date de mise en analyse : 13/04/2026
+Mercure | < 0,025 | μg/l | NF EN ISO 17852 | 0.005 mg/l | C* | L
+Date de mise en analyse : 13/04/2026
+Nickel | 31,4 | μg/l | NF EN ISO 11885 | 0.2 mg/l | C* | L
+Date de mise en analyse : 13/04/2026
+Plomb | 39,2 | μg/l | NF EN ISO 11885 | 0.1 mg/l | C* | L
+Date de mise en analyse : 13/04/2026
+Zinc | 111 | μg/l | NF EN ISO 11885 | 2 mg/l | C* | L
+Date de mise en analyse : 13/04/2026
+Produits minéraux
+Arsenic | 6,62 | μg/l | NF EN ISO 11885 | 0.05 mg/l | C* | L
+Date de mise en analyse : 13/04/2026
+Phosphore total | 0,22 | mg/L | NF EN ISO 11885 | 10 mg/l | C* | L
+Date de mise en analyse : 13/04/2026
+PARAMETRES GLOBAUX
+Paramètres globaux
+DBO5 | 8 | mg O2/l | NF EN ISO 5815-1 | 30 mg/l | C* | L
+Date de mise en analyse : 15/04/2026 à 13:05
+Matière en suspension » | 29 | mg/l | NF EN 872 | 35 mg/l | C* | L
+Date de mise en analyse : 10/04/2026 à 16:22:56
+» | Filtres | Whatman | 934-AH | RTU.
+ST-DCO | 83,7 | mg O2/l | ISO 15705 | C* | L
+Date de mise en analyse : 10/04/2026 à 21:14
+Indices globaux
+Indice Hydrocarbure | 0,24 | mg/l | NF EN ISO 9377-2 | 10 mg/l | C* | L
+Azote global | 5,795 | mg N/l | Calcul | 30 mg/l | L
+Azote Kjeldahl | 3,56 | mg N/l | NF EN 25663 | C* | L
+Date de mise en analyse : 10/04/2026 à 17:30
+COMPOSES ORGANIQUES DIVERS
+Hydrocarbures Poly-Aromatiques (HPA)
+Benzo(a)pyrène | < 0,005 | μg/l | MI : MAO/MO47 en GC- | 0.025 mg/l | C* | L
+MSMS
+Benzo(b)fluoranthène | < 0,005 | μg/l | MI : MAO/MO47 en GC- | C* | L
+MSMS
+Benzo(g,h,i)pérylène | < 0,005 | μg/l | MI : MAO/MO47 en GC- | C* | L
+MSMS
+Benzo(k)fluoranthène | < 0,005 | μg/l | MI : MAO/MO47 en GC- | C* | L
+MSMS
+Indéno(1,2,3)c,d-pyrène | < 0,005 | μg/l | MI : MAO/MO47 en GC- | C* | L
+MSMS
+N° de regroupement | 432829
+N° de Dossier | 1257669
+N° Echantillon : | 1
+Page N°: | 3/3
+RCS PAU 98 B 263 - N° SIRET 418 814 059 00014 - | CODE APE 7120B
+PARAMETRES | RESULTAT | UNITE | METHODE | SEUIL
+HPA totaux
+Somme des HPA | < 0,025 | μg/l | Calcul | 0.025 mg/l | L
+Organo-halogénés volatils
+Dichlorométhane | <5 | μg/l | MI: MAO/MO55 en GC- | 0.1 mg/l | C* | L
+MS Headspace
+Produits organiques divers
+4-nonylphénols ramifiés (Sandre 1958) | < 0,1 | μg/l | MI : MAO/MO47 en GC- | L
+MSMS
+4-n-nonylphénol (sandre 5474) | <0,02 | μg/l | MI : MAO/MO47 en GC- | 0.025 mg/l | L
+MSMS
+Paramètres mesurés sur site
+(MTE330) pH in situ | 7,8 | Unité pH | NF EN ISO 10523 | L
+(MTE330) Température de l'eau | 13,8 | °C | Température | L
+* | Selon | l'arrêté | préfectoral.
+Commentaires techniques :
+La mesure de débit n'étant pas réalisée sur un ouvrage primaire normalisé, le prélèvement 24h asservi au débit ne peut pas être rendu sous
+accréditation. | Analyse DBO5 effectuée sur échantillon congelé par nos soins à son arrivée au laboratoire.
+-------------- FIN DE RAPPORT --------------
+Responsable Unité adjointe
+à Lagor, le | 06/05/2026
+Agréé par le Ministère des Solidarités et de la Santé.
+Analyses effectuées par un laboratoire agréé par le ministère
+de la transition écologique et solidaire dans les conditions de
+ACCREDITATIONS :
+l’arrêté du 23 juin 2023. | Les résultats ne se rapportent qu'aux objets soumis à l'essai. | J. LAFARGUE
+N° 1-1173
+La reproduction de ce rapport n'est autorisée que sous sa forme intégrale et avec l'autorisation du laboratoire.
+N° 1-1059
+L'accréditation de la section Essai du COFRAC atteste de la compétence du laboratoire pour les seules analyses couvertes par
+N° 1-6954
+l'accréditation C*
+N° 1-6790 | MI : Méthode Interne
+Liste des sites et | La portée des agréments et des accréditations, ainsi que les incertitudes de mesure, sont disponibles sur demande.
+portées disponibles sur | Rattachement site d'analyses : L (Lagor), T (Tarbes), MD (Mont De Marsan), P (Pardies), ST ( sous-traitance).
+www.cofrac.fr
+.
