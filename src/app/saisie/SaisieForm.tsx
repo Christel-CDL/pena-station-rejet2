@@ -211,8 +211,9 @@ function Champs({
         </label>
         <div className="deux-colonnes">
           <label htmlFor="debit">
-            Débit (m³/h)
+            Débit instantané (m³/h)
             <input type="text" inputMode="decimal" autoComplete="off" {...attributs("debit")} />
+            <span className="aide">Lu au moment du passage. La pompe peut être arrêtée entre deux visites.</span>
             {message("debit")}
           </label>
           <label htmlFor="hauteur">

@@ -99,7 +99,7 @@ export function CorrectionForm({ id, initiales, aujourdhui }: { id: string; init
           </label>
           <div className="deux-colonnes">
             <label htmlFor="debit">
-              Débit (m³/h)
+              Débit instantané (m³/h)
               <input type="text" inputMode="decimal" autoComplete="off" {...attributs("debit")} />
               {message("debit")}
             </label>
