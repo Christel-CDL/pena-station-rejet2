@@ -50,3 +50,11 @@ describe("volume du jour au compteur", () => {
     expect(volumeDuJour(null, 15, null)).toEqual({ m3: 360, methode: "debit_x_24h" });
   });
 });
+
+describe("débit instantané × 24 h", () => {
+  it("est présenté comme un majorant (pompe pouvant être arrêtée entre deux visites)", () => {
+    const v = volumeDuJour(null, 25, null)!;
+    expect(v.m3).toBe(600);
+    expect(methodeVolume(v, 25)).toBe("débit instantané 25 m³/h × 24 h, pompe supposée en marche toute la journée (majorant), faute de relevés de compteur");
+  });
+});

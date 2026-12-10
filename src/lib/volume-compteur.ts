@@ -61,7 +61,11 @@ export function volumeCompteur(reperes: RepereCompteur[], date: string, debit: n
 /** Explication du volume du jour retenu, pour les écrans et le bilan (« 205 m³ (…) »). */
 export function methodeVolume(v: Volume, debitM3h: number | null): string {
   if (v.methode === "mesure_24h") return "volume mesuré sur 24 h";
-  if (v.methode === "debit_x_24h") return `débit de traitement ${nombre(debitM3h ?? v.m3 / 24)} m³/h × 24 h, faute de relevés de compteur`;
+  // Débit instantané lu au passage ; SOLREM coupe la pompe entre deux visites quand le bassin est bas (précision
+  // de C. Lacome, 10/12/2026) : le produit × 24 h suppose une marche continue, c'est un majorant.
+  if (v.methode === "debit_x_24h") {
+    return `débit instantané ${nombre(debitM3h ?? v.m3 / 24)} m³/h × 24 h, pompe supposée en marche toute la journée (majorant), faute de relevés de compteur`;
+  }
   const c = v.compteur;
   const periode = `${nombre(c.ecartM3)} m³ au compteur du ${dateCourte(c.debut.date)} ${c.debut.heure} au ${dateCourte(c.fin.date)} ${c.fin.heure}`;
   return c.majorant ? `${periode}, relevés espacés de plus de 24 h : tout attribué au jour du prélèvement (majorant)` : `${periode} (${nombre(c.heures)} h), ramenés à 24 h`;

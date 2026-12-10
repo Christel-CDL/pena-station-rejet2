@@ -12,7 +12,7 @@ Pile alignée sur `pena-suivi-app` (décision du 08/12/2026) : Next.js 16 (App R
 ## Règles métier non négociables
 
 - Conformité = **concentration ET flux** (AP du 23/01/2023, art. 4.3.9.1). Les deux voyants s'affichent séparément.
-- Flux du jour = concentration × volume du jour. Volume du jour, dans cet ordre : volume mesuré sur 24 h ; compteur de l'unité (écart d'index entre le relevé validé du jour du prélèvement, au même débit, et le relevé précédent, ramené à 24 h ; relevés espacés de plus de 24 h : tout l'écart, majorant) ; à défaut, débit de traitement lors de la mesure × 24 h. Méthode toujours affichée (décision du 10/12/2026, `src/lib/volume-compteur.ts`).
+- Flux du jour = concentration × volume du jour. Volume du jour, dans cet ordre : volume mesuré sur 24 h ; compteur de l'unité (écart d'index entre le relevé validé du jour du prélèvement, au même débit, et le relevé précédent, ramené à 24 h ; relevés espacés de plus de 24 h : tout l'écart, majorant) ; à défaut, débit de traitement lors de la mesure × 24 h, affiché comme majorant : le débit relevé est instantané et la pompe peut être arrêtée entre deux visites (précision du 10/12/2026). Méthode toujours affichée (décision du 10/12/2026, `src/lib/volume-compteur.ts`).
 - VLE flux = valeurs de l'AP pour le rejet 2 (débit de référence 1 012,17 m³/j), pas un recalcul.
 - Valeur < LQ : conservée comme « < LQ », **jamais 0**. Conforme si LQ ≤ VLE, sinon « non interprétable ».
 - pH : plage 5,5 – 8,5.

@@ -25,7 +25,7 @@ export const MESURES = {
   turbEntree: { libelle: "Turbidité entrée", min: 0, max: 10000 },
   turbSortie: { libelle: "Turbidité sortie", min: 0, max: 10000 },
   index: { libelle: "Index compteur", min: 0, max: 1e9 },
-  debit: { libelle: "Débit", min: 0, max: 200 },
+  debit: { libelle: "Débit instantané", min: 0, max: 200 },
   hauteur: { libelle: "Hauteur d'eau dans le bassin", min: 0, max: 1000 },
   pluie: { libelle: "Pluie au pluviomètre du site", min: 0, max: 500 },
 } as const satisfies Record<string, Borne>;
