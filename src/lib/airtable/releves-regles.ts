@@ -1,5 +1,6 @@
 // Conversion d'un enregistrement RELEVÉS D'EXPLOITATION. Module pur, testable : un champ vide reste null.
 import { RELEVES_FIELDS as R } from "./constants";
+import { ETATS_VOYANT, type EtatVoyant } from "@/lib/saisie-regles";
 
 export type Releve = {
   id: string;
@@ -16,8 +17,9 @@ export type Releve = {
   turbSortie: number | null;
   debit: number | null;
   hauteur: number | null;
-  bouesDecanteur: number | null;
-  hcSeparateur: number | null;
+  pluie: number | null; // pluviomètre manuel du site (mm), saisi au passage
+  voyantBoues: EtatVoyant | null; // coffret d'alarme du décanteur lamellaire ; null = non relevé
+  voyantHc: EtatVoyant | null;
   index: number | null;
   volumeJour: number | null;
   auteur: string;
@@ -32,6 +34,11 @@ export function estSupprime(c: Record<string, unknown>): boolean {
 
 const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const t = (v: unknown) => (typeof v === "string" ? v : "");
+/** Liste déroulante Airtable (texte, ou objet { name } selon l'API) → Vert, Rouge ou null. */
+function voyant(v: unknown): EtatVoyant | null {
+  const x = typeof v === "string" ? v : v && typeof v === "object" && "name" in v ? String((v as { name: unknown }).name) : "";
+  return (ETATS_VOYANT as readonly string[]).includes(x) ? (x as EtatVoyant) : null;
+}
 
 export function versReleve(id: string, c: Record<string, unknown>): Releve | null {
   const date = t(c[R.DATE]);
@@ -51,8 +58,9 @@ export function versReleve(id: string, c: Record<string, unknown>): Releve | nul
     turbSortie: n(c[R.TURB_SORTIE]),
     debit: n(c[R.DEBIT]),
     hauteur: n(c[R.HAUTEUR_BASSIN]),
-    bouesDecanteur: n(c[R.BOUES_DECANTEUR]),
-    hcSeparateur: n(c[R.HC_SEPARATEUR]),
+    pluie: n(c[R.PLUIE]),
+    voyantBoues: voyant(c[R.VOYANT_BOUES]),
+    voyantHc: voyant(c[R.VOYANT_HC]),
     index: n(c[R.INDEX_COMPTEUR]),
     volumeJour: n(c[R.VOLUME_JOUR]),
     auteur: t(c[R.AUTEUR]),

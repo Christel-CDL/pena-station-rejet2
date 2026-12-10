@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { corrigerReleve, type EtatCorrection } from "../actions";
 import { ETATS_REJET } from "@/lib/saisie-regles";
+import { ChoixVoyants } from "@/components/ChoixVoyants";
 
 const LIGNES_IN_SITU: { libelle: string; unite?: string; entree: string; sortie: string }[] = [
   { libelle: "pH", entree: "phEntree", sortie: "phSortie" },
@@ -108,18 +109,12 @@ export function CorrectionForm({ id, initiales, aujourdhui }: { id: string; init
               {message("hauteur")}
             </label>
           </div>
-          <div className="deux-colonnes">
-            <label htmlFor="bouesDecanteur">
-              Boues décanteur lamellaire (cm)
-              <input type="text" inputMode="decimal" autoComplete="off" {...attributs("bouesDecanteur")} />
-              {message("bouesDecanteur")}
-            </label>
-            <label htmlFor="hcSeparateur">
-              Hydrocarbures séparateur (cm)
-              <input type="text" inputMode="decimal" autoComplete="off" {...attributs("hcSeparateur")} />
-              {message("hcSeparateur")}
-            </label>
-          </div>
+          <label htmlFor="pluie">
+            Pluie au pluviomètre du site (mm)
+            <input type="text" inputMode="decimal" autoComplete="off" {...attributs("pluie")} />
+            {message("pluie")}
+          </label>
+          <ChoixVoyants valeur={(c) => v(c)} erreur={erreur} />
           <label className="choix-option case">
             <input type="checkbox" name="echantillons" defaultChecked={v("echantillons") === "on"} /> Échantillons envoyés au labo
           </label>

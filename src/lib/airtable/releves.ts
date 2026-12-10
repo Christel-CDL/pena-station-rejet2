@@ -19,8 +19,7 @@ const CHAMP_MESURE: Record<CleMesure, string> = {
   index: R.INDEX_COMPTEUR,
   debit: R.DEBIT,
   hauteur: R.HAUTEUR_BASSIN,
-  bouesDecanteur: R.BOUES_DECANTEUR,
-  hcSeparateur: R.HC_SEPARATEUR,
+  pluie: R.PLUIE,
 };
 
 /** Tous les relevés d'exploitation (écran Résultats, source « in situ »). */
@@ -70,6 +69,9 @@ export async function enregistrerSaisie(s: Saisie, saisisseur: Utilisateur, inte
     ...(s.observations ? { [R.OBSERVATIONS]: s.observations } : {}),
   };
   for (const [cle, valeur] of Object.entries(s.mesures) as [CleMesure, number][]) champs[CHAMP_MESURE[cle]] = valeur;
+  // Voyant non relevé : champ laissé vide (jamais supposé vert).
+  if (s.voyants.voyantBoues) champs[R.VOYANT_BOUES] = s.voyants.voyantBoues;
+  if (s.voyants.voyantHc) champs[R.VOYANT_HC] = s.voyants.voyantHc;
 
   const releve = await createRecord(TABLES_MESURE.RELEVES, champs);
 

@@ -3,7 +3,7 @@
 // la mesure reste signée de qui l'a faite ; la correction est signée à part, avec son motif.
 import { RELEVES_FIELDS as R } from "@/lib/airtable/constants";
 import { versReleve, type Releve } from "@/lib/airtable/releves-regles";
-import { CLES_MESURES, ETATS_REJET, MESURES, lireNombre, type CleMesure, type Erreur } from "@/lib/saisie-regles";
+import { CLES_MESURES, CLES_VOYANTS, ETATS_REJET, ETATS_VOYANT, MESURES, NON_RELEVE, VOYANTS, lireNombre, type CleMesure, type Erreur } from "@/lib/saisie-regles";
 import { dateLongue } from "@/lib/format";
 
 export type ReleveCorrigeable = Releve & {
@@ -36,7 +36,7 @@ export function versReleveCorrigeable(id: string, c: Record<string, unknown>): R
 
 /** Champs corrigeables, dans l'ordre d'affichage de l'historique. */
 type Valeur = string | number | boolean | null;
-type Champ = { cle: string; libelle: string; type: "date" | "heure" | "etat" | "nombre" | "case" | "texte"; airtable: string; max?: number };
+type Champ = { cle: string; libelle: string; type: "date" | "heure" | "etat" | "nombre" | "voyant" | "case" | "texte"; airtable: string; max?: number };
 
 const CHAMP_MESURE: Record<CleMesure, string> = {
   phEntree: R.PH_ENTREE,
@@ -50,8 +50,7 @@ const CHAMP_MESURE: Record<CleMesure, string> = {
   index: R.INDEX_COMPTEUR,
   debit: R.DEBIT,
   hauteur: R.HAUTEUR_BASSIN,
-  bouesDecanteur: R.BOUES_DECANTEUR,
-  hcSeparateur: R.HC_SEPARATEUR,
+  pluie: R.PLUIE,
 };
 
 export const CHAMPS_CORRIGEABLES: Champ[] = [
@@ -59,6 +58,7 @@ export const CHAMPS_CORRIGEABLES: Champ[] = [
   { cle: "heure", libelle: "Heure", type: "heure", airtable: R.HEURE },
   { cle: "etat", libelle: "État du rejet", type: "etat", airtable: R.ETAT_REJET },
   ...CLES_MESURES.map((cle): Champ => ({ cle, libelle: MESURES[cle].libelle, type: "nombre", airtable: CHAMP_MESURE[cle] })),
+  ...CLES_VOYANTS.map((cle): Champ => ({ cle, libelle: VOYANTS[cle].libelle, type: "voyant", airtable: cle === "voyantBoues" ? R.VOYANT_BOUES : R.VOYANT_HC })),
   { cle: "echantillons", libelle: "Échantillons envoyés", type: "case", airtable: R.ECHANTILLONS },
   { cle: "refEchantillons", libelle: "Référence des échantillons", type: "texte", airtable: R.REF_ECHANTILLONS, max: 200 },
   { cle: "observations", libelle: "Observations", type: "texte", airtable: R.OBSERVATIONS, max: 2000 },
@@ -85,6 +85,7 @@ export function valeursFormulaire(r: ReleveCorrigeable): Record<string, string> 
   for (const c of CHAMPS_CORRIGEABLES) {
     const x = valeurActuelle(r, c.cle);
     if (c.type === "case") v[c.cle] = x === true ? "on" : "";
+    else if (c.type === "voyant") v[c.cle] = x === null || x === "" ? NON_RELEVE : String(x);
     else if (typeof x === "number") v[c.cle] = String(x).replace(".", ",");
     else v[c.cle] = x === null ? "" : String(x);
   }
@@ -94,6 +95,7 @@ export function valeursFormulaire(r: ReleveCorrigeable): Record<string, string> 
 /** Valeur lisible dans l'historique : nombres à la française, champ vide explicite. */
 export function afficherValeur(type: Champ["type"], x: Valeur): string {
   if (type === "case") return x === true ? "oui" : "non";
+  if (type === "voyant") return x === null || x === "" ? "non relevé" : String(x).toLowerCase();
   if (x === null || x === "") return "(vide)";
   if (typeof x === "number") return String(x).replace(".", ",");
   if (type === "date") return dateLongue(String(x));
@@ -152,6 +154,11 @@ export function validerCorrection(
         else nouvelles[c.cle] = v;
         break;
       }
+      case "voyant":
+        if ((ETATS_VOYANT as readonly string[]).includes(texte)) nouvelles[c.cle] = texte;
+        else if (texte === NON_RELEVE || texte === "") nouvelles[c.cle] = null;
+        else erreurs.push({ champ: c.cle, message: `${c.libelle} : indiquez vert, rouge ou « non relevé ».` });
+        break;
       case "case":
         nouvelles[c.cle] = brut[c.cle] === "on";
         break;

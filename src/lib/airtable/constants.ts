@@ -165,9 +165,13 @@ export const RELEVES_FIELDS = {
   CORRIGE_LE: "fldgbRrzGCZOfK3aX",
   // Suppression par l'administratrice (créé le 09/12/2026) : le relevé est conservé dans Airtable mais ignoré partout dans l'app.
   SUPPRIME_LE: "fldKvl0kmuXbHvarw",
-  // Décanteur lamellaire et séparateur d'hydrocarbures intégré (créés le 09/12/2026).
-  BOUES_DECANTEUR: "fldHanJBhDqxrUwbs",
-  HC_SEPARATEUR: "fldkbujRvxDIyw0k7",
+  // Hauteur de boues et couche d'hydrocarbures en cm (créés le 09/12/2026, jamais remplis) : abandonnés le 10/12/2026,
+  // il n'existe ni mesure ni seuil de vidange. Champs conservés dans Airtable, plus lus ni écrits par l'app :
+  // fldHanJBhDqxrUwbs (boues), fldkbujRvxDIyw0k7 (hydrocarbures).
+  // Voyants du coffret d'alarme Labkotec idSET-34 (Vert, Rouge ; vide = non relevé) et pluviomètre manuel (créés le 10/12/2026).
+  VOYANT_BOUES: "fldzsYbFPGS8dGV3D",
+  VOYANT_HC: "fldexFNz17HT2JsG7",
+  PLUIE: "fld7zEWo3FP4IgkjR",
 } as const;
 
 // Commentaires d'analyse signés (table créée le 08/12/2026).
