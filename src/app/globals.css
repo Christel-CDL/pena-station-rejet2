@@ -353,3 +353,8 @@ th.non-analyse { color: #5f6b66; font-weight: 500; }
 .comparaison-flux > .carte { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; margin-bottom: 0; }
 @media (max-width: 760px) { .comparaison-flux { grid-template-columns: minmax(0, 1fr); row-gap: 14px; } }
 .variable-calcul { font-size: 0.85rem; color: #3f4540; padding: 6px 10px; border: 1px solid #c9d1cd; border-radius: 6px; background: #f6f7f5; }
+
+/* Voyants du coffret d'alarme du décanteur lamellaire (décision du 10/12/2026). */
+.pastille-voyant { display: inline-flex; align-items: center; gap: 6px; }
+.choix-voyant { margin-top: 10px !important; }
+.choix-voyant legend { font-weight: 600; }

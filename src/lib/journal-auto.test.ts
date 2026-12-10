@@ -3,7 +3,7 @@ import { SUIVI, aRemonterAuSuivi, entreeSuivi, evenementsDeSaisie } from "./jour
 import type { Saisie } from "./saisie-regles";
 
 const s = (extra: Partial<Saisie> = {}): Saisie => ({
-  date: "2026-12-10", heure: "09:30", etat: "Rejet ouvert", passageId: "a", motifImprevu: null, mesures: {},
+  date: "2026-12-10", heure: "09:30", etat: "Rejet ouvert", passageId: "a", motifImprevu: null, mesures: {}, voyants: { voyantBoues: null, voyantHc: null },
   echantillons: false, refEchantillons: "", observations: "", panne: false, intervenantId: null, ...extra,
 });
 

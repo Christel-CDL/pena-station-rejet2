@@ -14,9 +14,10 @@ export const DEFINITIONS: Record<CleBassin, { libelle: string; unite: string; mi
   coefRuissellement: { libelle: "Coefficient de ruissellement", unite: "", min: 0.01, max: 1, aide: "Entre 0 et 1 (part de la pluie qui ruisselle)." },
   capaciteM3: { libelle: "Capacité utile du bassin", unite: "m³", min: 1, max: 1_000_000, aide: "Volume utilisable du bassin." },
   hauteurMaxCm: { libelle: "Hauteur d'eau correspondant à la capacité utile", unite: "cm", min: 1, max: 5000, aide: "Hauteur d'eau quand le bassin est plein. Information seulement : le niveau relevé n'y est pas rapporté, la relation hauteur–volume du bassin n'étant pas établie." },
-  seuilBouesCm: { libelle: "Seuil de vidange : hauteur de boues dans le décanteur lamellaire", unite: "cm", min: 1, max: 1000, aide: "Hauteur de boues à partir de laquelle une vidange est demandée au prestataire vidangeur (consigne du constructeur ou du vidangeur)." },
-  seuilHcSeparateurCm: { libelle: "Seuil de vidange : couche d'hydrocarbures dans le séparateur", unite: "cm", min: 0.1, max: 500, aide: "Épaisseur d'hydrocarbures à partir de laquelle une vidange est demandée (notice du séparateur, souvent liée au volume de stockage)." },
 };
+// Les « seuils de vidange » (seuilBouesCm, seuilHcSeparateurCm) ont été retirés le 10/12/2026 : ils n'existent pas.
+// Le décanteur lamellaire a un coffret d'alarme à voyants (vert/rouge), relevé à chaque passage (saisie terrain).
+// Leurs lignes restent dans Airtable (historique), mais une clé inconnue est ignorée par versParametre.
 export const CLES_BASSIN = Object.keys(DEFINITIONS) as CleBassin[];
 
 export type ParametreBassin = {

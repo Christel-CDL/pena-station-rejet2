@@ -5,6 +5,7 @@ import Link from "next/link";
 import { enregistrerPassage, type EtatSaisie } from "./actions";
 import { MOTIFS } from "@/lib/passages-regles";
 import { ETATS_REJET, alertesTerrain, lireNombre } from "@/lib/saisie-regles";
+import { ChoixVoyants } from "@/components/ChoixVoyants";
 
 type Option = { id: string; libelle: string };
 
@@ -238,20 +239,20 @@ function Champs({
       </section>
 
       <section aria-labelledby="t-decanteur" className="saisie-bloc">
-        <h2 id="t-decanteur">Décanteur lamellaire</h2>
-        <div className="deux-colonnes">
-          <label htmlFor="bouesDecanteur">
-            Hauteur de boues (cm)
-            <input type="text" inputMode="decimal" autoComplete="off" {...attributs("bouesDecanteur")} />
-            {message("bouesDecanteur")}
-          </label>
-          <label htmlFor="hcSeparateur">
-            Hydrocarbures séparateur (cm)
-            <input type="text" inputMode="decimal" autoComplete="off" {...attributs("hcSeparateur")} />
-            {message("hcSeparateur")}
-          </label>
-        </div>
-        <p className="aide">Au-delà du seuil de vidange, une demande d&apos;intervention du vidangeur est inscrite au journal et l&apos;administratrice et le pilotage sont prévenus.</p>
+        <h2 id="t-decanteur">Décanteur lamellaire : voyants d&apos;alarme</h2>
+        <p className="aide">Lire le coffret d&apos;alarme à chaque passage. Vert : pas d&apos;alarme. Rouge : niveau haut atteint, entretien à faire.</p>
+        <ChoixVoyants valeur={(c) => v(c)} erreur={erreur} />
+        <p className="aide">Voyant rouge : une demande d&apos;entretien au vidangeur est inscrite au journal et l&apos;administratrice et le pilotage sont prévenus.</p>
+      </section>
+
+      <section aria-labelledby="t-pluie" className="saisie-bloc">
+        <h2 id="t-pluie">Pluviomètre</h2>
+        <label htmlFor="pluie">
+          Pluie lue au pluviomètre du site (mm)
+          <input type="text" inputMode="decimal" autoComplete="off" {...attributs("pluie")} />
+          <span className="aide">Pluviomètre manuel gradué. Laisser vide s&apos;il n&apos;a pas été lu.</span>
+          {message("pluie")}
+        </label>
       </section>
 
       <button type="submit" className="bouton bouton-large" disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer le passage"}</button>

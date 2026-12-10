@@ -16,6 +16,7 @@ Pile alignée sur `pena-suivi-app` (décision du 08/12/2026) : Next.js 16 (App R
 - VLE flux = valeurs de l'AP pour le rejet 2 (débit de référence 1 012,17 m³/j), pas un recalcul.
 - Valeur < LQ : conservée comme « < LQ », **jamais 0**. Conforme si LQ ≤ VLE, sinon « non interprétable ».
 - pH : plage 5,5 – 8,5.
+- Décanteur lamellaire : pas de seuil de vidange chiffré. Le relevé de passage porte l'état des voyants boues et hydrocarbures du coffret d'alarme Labkotec idSET-34 (vert, rouge, ou « non relevé », jamais supposé) ; rouge = entretien à demander (événement « Vidange » au journal + e-mail). Pluie du pluviomètre manuel du site : saisie manuelle au passage (décision du 10/12/2026, rapport de constats CS26-016).
 - Trois référentiels : VLE en vigueur (jusqu'au 31/12/2026), VLE au 01/01/2027, proposition Antea vA (non validée, à signaler comme telle). VLE flux Antea = concentration × 32 m³/h × 24 h (Antea a calculé sur 32,7 m³/h, arrondi à 32 par prudence ; variable `DEBIT_CALCUL_ANTEA_M3H`, affichée à droite du bouton Aperçu de l'écran Flux ; décision du 10/12/2026).
 - Résultats Eurofins avec réserve (▲ accréditation retirée, # délai dépassé) : afficher la réserve.
 - Eaux recirculées : pas de flux rejeté. Un prélèvement ou un relevé n'est mis en recirculation (« Recirculé vers le bassin », « Recirculation ») **que si SOLREM l'indique** (fiche, relevé ou courriel), jamais sur une déclaration d'un tiers ; à défaut, « Rejeté au milieu » / « Rejet ouvert » (décision du 09/12/2026).

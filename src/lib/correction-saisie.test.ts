@@ -148,3 +148,15 @@ describe("suppression d'un relevé", () => {
     expect(versReleveCorrigeable("rec3", { [R.DATE]: "2026-12-01" })).not.toBeNull();
   });
 });
+
+describe("correction des voyants d'alarme du décanteur", () => {
+  it("un voyant non relevé se lit « Non relevé » et peut être corrigé en rouge, tracé dans l'historique", () => {
+    expect(valeursFormulaire(avant).voyantBoues).toBe("Non relevé");
+    const v = validerCorrection(brut({ voyantBoues: "Rouge" }), avant, ctx);
+    expect(v.ok && v.valeur.champs).toEqual({ [R.VOYANT_BOUES]: "Rouge" });
+    expect(v.ok && v.valeur.changements[0]).toMatchObject({ avant: "non relevé", apres: "rouge" });
+  });
+  it("refuse une valeur hors liste", () => {
+    expect(validerCorrection(brut({ voyantHc: "Orange" }), avant, ctx).ok).toBe(false);
+  });
+});

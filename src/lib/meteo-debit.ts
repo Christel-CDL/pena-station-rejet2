@@ -20,9 +20,6 @@ export type ParametresBassin = {
   coefRuissellement: number | null;
   capaciteM3: number | null;
   hauteurMaxCm: number | null;
-  /** Seuils de demande de vidange (décanteur lamellaire et séparateur d'hydrocarbures intégré), décision du 09/12/2026. */
-  seuilBouesCm: number | null;
-  seuilHcSeparateurCm: number | null;
 };
 
 /** Valeurs par défaut : rien de renseigné (les valeurs réelles sont lues dans Airtable, table PARAMÈTRES DU BASSIN). */
@@ -31,8 +28,6 @@ export const PARAMETRES_BASSIN: ParametresBassin = {
   coefRuissellement: null,
   capaciteM3: null,
   hauteurMaxCm: null,
-  seuilBouesCm: null,
-  seuilHcSeparateurCm: null,
 };
 
 /** Débit nominal maximal de la station : palier Q6 du plan d'essais SOLREM (docs/SOLREM_acces_donnees.md). */

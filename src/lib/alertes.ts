@@ -1,7 +1,9 @@
 // Alertes d'exploitation (demande de Christel Lacome du 09/12/2026). Module pur, testé.
-// - Saisie terrain : pH de sortie hors plage, boues du décanteur lamellaire ou hydrocarbures du séparateur
-//   au-delà du seuil de vidange → e-mail aux comptes administratrice et pilotage ; la vidange est en plus
-//   inscrite au journal (« Vidange », statut « Ouvert ») pour que la demande au vidangeur soit faite.
+// - Saisie terrain : pH de sortie hors plage, ou voyant boues / hydrocarbures du coffret d'alarme du décanteur
+//   lamellaire au rouge → e-mail aux comptes administratrice et pilotage ; l'entretien est en plus inscrit au
+//   journal (« Vidange », statut « Ouvert ») pour que la demande au vidangeur soit faite.
+//   Il n'existe pas de seuil de vidange chiffré : seul compte l'état du voyant, relevé au passage
+//   (décision du 10/12/2026, rapport de constats CS26-016 des 09 et 10/12/2026).
 // - Analyses : hydrocarbures totaux en sortie à 70 % de la VLE ou plus (règle du 09/12/2026).
 // L'application ne contacte pas le vidangeur elle-même : elle prévient ceux qui passent la commande.
 import type { Utilisateur } from "@/lib/airtable/utilisateurs-regles";
@@ -9,19 +11,18 @@ import { accesActif } from "@/lib/auth/acces";
 import type { Mesure } from "@/lib/conformite/regles";
 import type { NouvelEvenement } from "@/lib/exploitation";
 import { dateLongue, nombre } from "@/lib/format";
-import { PH_MAX, PH_MIN, type Saisie } from "@/lib/saisie-regles";
+import { PH_MAX, PH_MIN, type EtatVoyant, type Saisie } from "@/lib/saisie-regles";
 
 /** Prestataire vidangeur actuel (décanteur lamellaire et séparateur d'hydrocarbures intégré). */
 export const PRESTATAIRE_VIDANGE = "SANEO";
 
 export type Alerte = { code: "ph" | "boues" | "separateur" | "hydrocarbures" | "vle" | "depot"; titre: string; detail: string };
 
-export type SeuilsVidange = { seuilBouesCm: number | null; seuilHcSeparateurCm: number | null };
+/** Rappel commun : un voyant rouge peut aussi signaler une sonde hors d'eau (notice Labkotec idSET-34, § 7.1). */
+const CAUSE_ROUGE = "niveau haut atteint, ou sonde hors d'eau : à vérifier sur place";
 
-const cm = (v: number) => `${nombre(v)} cm`;
-
-/** Alertes d'une saisie terrain. Un seuil « à renseigner » ne déclenche rien (aucune valeur supposée). */
-export function alertesSaisie(s: Saisie, seuils: SeuilsVidange): Alerte[] {
+/** Alertes d'une saisie terrain. Un voyant non relevé ne déclenche rien (jamais supposé vert ni rouge). */
+export function alertesSaisie(s: Saisie): Alerte[] {
   const quand = `${dateLongue(s.date)} à ${s.heure}`;
   const alertes: Alerte[] = [];
   const ph = s.mesures.phSortie;
@@ -32,36 +33,34 @@ export function alertesSaisie(s: Saisie, seuils: SeuilsVidange): Alerte[] {
       detail: `pH sortie ${nombre(ph)} relevé le ${quand}, état du rejet : ${s.etat.toLowerCase()}.`,
     });
   }
-  const boues = s.mesures.bouesDecanteur;
-  if (boues !== undefined && seuils.seuilBouesCm !== null && boues >= seuils.seuilBouesCm) {
+  if (s.voyants.voyantBoues === "Rouge") {
     alertes.push({
       code: "boues",
-      titre: "Décanteur lamellaire : vidange des boues à demander",
-      detail: `Hauteur de boues ${cm(boues)} relevée le ${quand} (seuil de vidange : ${cm(seuils.seuilBouesCm)}).`,
+      titre: "Décanteur lamellaire : voyant boues au rouge, entretien à demander",
+      detail: `Voyant boues du coffret d'alarme au rouge le ${quand} (${CAUSE_ROUGE}).`,
     });
   }
-  const hc = s.mesures.hcSeparateur;
-  if (hc !== undefined && seuils.seuilHcSeparateurCm !== null && hc >= seuils.seuilHcSeparateurCm) {
+  if (s.voyants.voyantHc === "Rouge") {
     alertes.push({
       code: "separateur",
-      titre: "Séparateur d'hydrocarbures : vidange à demander",
-      detail: `Couche d'hydrocarbures ${cm(hc)} relevée le ${quand} (seuil de vidange : ${cm(seuils.seuilHcSeparateurCm)}).`,
+      titre: "Séparateur d'hydrocarbures : voyant hydrocarbures au rouge, entretien à demander",
+      detail: `Voyant hydrocarbures du coffret d'alarme au rouge le ${quand} (${CAUSE_ROUGE}).`,
     });
   }
   return alertes;
 }
 
-/** Une seule demande de vidange au journal pour le décanteur et son séparateur intégré. */
+/** Une seule demande d'entretien au journal pour le décanteur et son séparateur intégré. */
 export function evenementVidange(s: Saisie, alertes: Alerte[], organisme: string | null): NouvelEvenement | null {
   const v = alertes.filter((a) => a.code === "boues" || a.code === "separateur");
   if (v.length === 0) return null;
   return {
     date: s.date,
-    titre: `Demande de vidange au prestataire vidangeur (${PRESTATAIRE_VIDANGE})`,
+    titre: `Voyant d'alarme au rouge : demande d'entretien au prestataire vidangeur (${PRESTATAIRE_VIDANGE})`,
     type: "Vidange",
     statut: "Ouvert",
-    description: [...v.map((a) => a.detail), `Demande d'intervention à adresser à ${PRESTATAIRE_VIDANGE} ; passer l'événement à « Résolu » une fois la vidange faite (date, bordereau).`].join(" "),
-    incidence: "Risque d'entraînement de boues ou d'hydrocarbures vers la filière de finition si la vidange tarde.",
+    description: [...v.map((a) => a.detail), `Demande d'intervention à adresser à ${PRESTATAIRE_VIDANGE} ; passer l'événement à « Résolu » une fois l'entretien fait et le voyant revenu au vert (date, bordereau).`].join(" "),
+    incidence: "Risque d'entraînement de boues ou d'hydrocarbures vers la filière de finition si l'entretien tarde.",
     source: `Saisie terrain du ${dateLongue(s.date)} à ${s.heure}${organisme ? ` (${organisme})` : ""}`,
     presenceSolrem: organisme === "SOLREM",
   };
@@ -107,19 +106,16 @@ export function texteAlerte(alertes: Alerte[], lien: string): { sujet: string; t
   return { sujet, texte: `${corps}\n\nDétail dans l'application : ${lien}` };
 }
 
-export type DernierNiveau = { date: string; heure: string; valeur: number; seuil: number | null; atteint: boolean };
+export type DernierVoyant = { date: string; heure: string; etat: EtatVoyant };
 
-/** Derniers relevés du décanteur (boues) et du séparateur (hydrocarbures), comparés au seuil de vidange. */
+/** Dernier état relevé de chaque voyant du coffret d'alarme (les relevés « non relevé » sont ignorés). */
 export function etatDecanteur(
-  releves: { date: string; heure: string; bouesDecanteur: number | null; hcSeparateur: number | null }[],
-  seuils: SeuilsVidange,
-): { boues: DernierNiveau | null; separateur: DernierNiveau | null } {
+  releves: { date: string; heure: string; voyantBoues: EtatVoyant | null; voyantHc: EtatVoyant | null }[],
+): { boues: DernierVoyant | null; separateur: DernierVoyant | null } {
   const tries = [...releves].sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure));
-  const dernier = (cle: "bouesDecanteur" | "hcSeparateur", seuil: number | null): DernierNiveau | null => {
+  const dernier = (cle: "voyantBoues" | "voyantHc"): DernierVoyant | null => {
     const r = tries.filter((x) => x[cle] !== null).at(-1);
-    if (!r) return null;
-    const valeur = r[cle] as number;
-    return { date: r.date, heure: r.heure, valeur, seuil, atteint: seuil !== null && valeur >= seuil };
+    return r ? { date: r.date, heure: r.heure, etat: r[cle] as EtatVoyant } : null;
   };
-  return { boues: dernier("bouesDecanteur", seuils.seuilBouesCm), separateur: dernier("hcSeparateur", seuils.seuilHcSeparateurCm) };
+  return { boues: dernier("voyantBoues"), separateur: dernier("voyantHc") };
 }

@@ -27,11 +27,25 @@ export const MESURES = {
   index: { libelle: "Index compteur", min: 0, max: 1e9 },
   debit: { libelle: "Débit", min: 0, max: 200 },
   hauteur: { libelle: "Hauteur d'eau dans le bassin", min: 0, max: 1000 },
-  bouesDecanteur: { libelle: "Hauteur de boues décanteur", min: 0, max: 1000 },
-  hcSeparateur: { libelle: "Couche d'hydrocarbures séparateur", min: 0, max: 500 },
+  pluie: { libelle: "Pluie au pluviomètre du site", min: 0, max: 500 },
 } as const satisfies Record<string, Borne>;
 export type CleMesure = keyof typeof MESURES;
 export const CLES_MESURES = Object.keys(MESURES) as CleMesure[];
+
+/**
+ * Voyants du coffret d'alarme Labkotec idSET-34 du décanteur lamellaire (rapport de constats CS26-016 des 09 et
+ * 10/12/2026, décision du 10/12/2026) : vert = pas d'alarme, rouge = niveau haut atteint, entretien à faire.
+ * Il n'existe pas de seuil de vidange chiffré. « Non relevé » est un choix explicite (fiche papier incomplète) : vide dans Airtable.
+ */
+export const ETATS_VOYANT = ["Vert", "Rouge"] as const;
+export type EtatVoyant = (typeof ETATS_VOYANT)[number];
+export const NON_RELEVE = "Non relevé";
+export const VOYANTS = {
+  voyantBoues: { libelle: "Voyant boues du décanteur lamellaire" },
+  voyantHc: { libelle: "Voyant hydrocarbures du séparateur" },
+} as const;
+export type CleVoyant = keyof typeof VOYANTS;
+export const CLES_VOYANTS = Object.keys(VOYANTS) as CleVoyant[];
 
 export type Saisie = {
   date: string;
@@ -40,6 +54,7 @@ export type Saisie = {
   passageId: string | null; // null = passage imprévu
   motifImprevu: Motif | null;
   mesures: Partial<Record<CleMesure, number>>;
+  voyants: Record<CleVoyant, EtatVoyant | null>; // null = non relevé
   echantillons: boolean;
   refEchantillons: string;
   observations: string;
@@ -169,6 +184,17 @@ export function validerSaisie(
     else mesures[cle] = v;
   }
 
+  // Voyants d'alarme : choix obligatoire (vert, rouge ou « non relevé »), pour que la vérification ne soit pas oubliée.
+  const voyants = {} as Record<CleVoyant, EtatVoyant | null>;
+  for (const cle of CLES_VOYANTS) {
+    const x = (brut[cle] ?? "").trim();
+    if ((ETATS_VOYANT as readonly string[]).includes(x)) voyants[cle] = x as EtatVoyant;
+    else {
+      voyants[cle] = null;
+      if (x !== NON_RELEVE) erreurs.push({ champ: cle, message: `${VOYANTS[cle].libelle} : indiquez vert, rouge ou « non relevé ».` });
+    }
+  }
+
   if (mesures.index !== undefined && dateValide(date)) {
     const prec = indexPrecedent(ctx.releves, date);
     if (prec && mesures.index < prec.index) {
@@ -182,12 +208,13 @@ export function validerSaisie(
   const panne = brut.panne === "on";
   if (panne && !observations) erreurs.push({ champ: "observations", message: "Panne signalée : décrivez-la en observation (équipement, symptôme)." });
 
-  if (Object.keys(mesures).length === 0 && !observations && !echantillons && erreurs.length === 0) {
-    erreurs.push({ champ: "observations", message: "Saisie vide : renseignez au moins une mesure, un échantillon ou une observation." });
+  const voyantReleve = CLES_VOYANTS.some((c) => voyants[c] !== null);
+  if (Object.keys(mesures).length === 0 && !voyantReleve && !observations && !echantillons && erreurs.length === 0) {
+    erreurs.push({ champ: "observations", message: "Saisie vide : renseignez au moins une mesure, un voyant, un échantillon ou une observation." });
   }
 
   if (erreurs.length > 0 || !etat) return { ok: false, erreurs };
-  return { ok: true, valeur: { date, heure, etat, passageId, motifImprevu, mesures, echantillons, refEchantillons, observations, panne, intervenantId } };
+  return { ok: true, valeur: { date, heure, etat, passageId, motifImprevu, mesures, voyants, echantillons, refEchantillons, observations, panne, intervenantId } };
 }
 
 /**

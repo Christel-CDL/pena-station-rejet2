@@ -56,7 +56,7 @@ const d: DonneesMesures = {
 };
 const releve = (id: string, date: string, valide: boolean): Releve => ({
   id, date, heure: "09:00", etat: "Recirculation", phEntree: null, phSortie: 7, tempEntree: null, tempSortie: null, condEntree: null, condSortie: null,
-  turbEntree: null, turbSortie: null, debit: 20, hauteur: null, bouesDecanteur: null, hcSeparateur: null, index: null, volumeJour: null, auteur: "", observations: "", valide,
+  turbEntree: null, turbSortie: null, debit: 20, hauteur: null, pluie: null, voyantBoues: null, voyantHc: null, index: null, volumeJour: null, auteur: "", observations: "", valide,
 });
 const releves = [releve("v1", "2026-11-20", true), releve("v2", "2026-12-08", false)];
 

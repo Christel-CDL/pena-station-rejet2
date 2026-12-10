@@ -8,7 +8,7 @@ Permission `saisir_passage` : prestataire (SOLREM) et administratrice. Le droit 
 
 ## Ce qui est enregistré
 
-Une ligne dans **RELEVÉS D'EXPLOITATION** : date, heure, état du rejet (Rejet ouvert, Recirculation, Pas de rejet), pH / température / conductivité / turbidité en entrée et en sortie, index compteur, débit, niveau du bassin (hauteur d'eau en cm, telle qu'indiquée par les sondes de niveau ou la pige), hauteur de boues dans le décanteur lamellaire et couche d'hydrocarbures dans le séparateur intégré (cm, relevés PENA ; au-delà du seuil de vidange : événement « Vidange » au journal et e-mail, voir `docs/alertes.md`), échantillons envoyés et leur référence, observations.
+Une ligne dans **RELEVÉS D'EXPLOITATION** : date, heure, état du rejet (Rejet ouvert, Recirculation, Pas de rejet), pH / température / conductivité / turbidité en entrée et en sortie, index compteur, débit, niveau du bassin (hauteur d'eau en cm, telle qu'indiquée par les sondes de niveau ou la pige), état des voyants boues et hydrocarbures du coffret d'alarme du décanteur lamellaire (vert, rouge ou non relevé, choix obligatoire depuis le 10/12/2026 ; rouge : événement « Vidange » au journal et e-mail, voir `docs/alertes.md`), pluie lue au pluviomètre manuel du site (mm, facultatif, saisie manuelle, depuis le 10/12/2026), échantillons envoyés et leur référence, observations.
 
 - Signature : Auteur (nom du compte), Saisi par (lien UTILISATEURS), Organisme déduit de l'organisation du compte, Origine « Formulaire ». Horodatage automatique Airtable (« Enregistré le »).
 - « Validé CDL » n'est jamais coché par la saisie : la validation reste à l'administratrice.

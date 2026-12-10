@@ -9,13 +9,12 @@ import { listerUtilisateurs, type Utilisateur } from "@/lib/airtable/utilisateur
 import { ajouterEvenement } from "@/lib/airtable/exploitation";
 import { proposerAuSuivi } from "@/lib/airtable/suivi";
 import { aRemonterAuSuivi, evenementsDeSaisie } from "@/lib/journal-auto";
-import { lireParametresBassin } from "@/lib/airtable/parametres-bassin";
-import { valeursBassin } from "@/lib/parametres-bassin";
 import { alertesSaisie, evenementVidange, type Alerte } from "@/lib/alertes";
 import { prevenirParEmail } from "@/lib/envoi-alertes";
 import { intervenantsPossibles, maintenantParis } from "@/lib/passages-regles";
 import {
   CLES_MESURES,
+  CLES_VOYANTS,
   alertesTerrain,
   etatPrecedent,
   organismeDepuis,
@@ -35,7 +34,7 @@ export type EtatSaisie = {
   envoi?: number; // change à chaque réponse : le formulaire reprend les valeurs renvoyées, ou se vide après réussite
 };
 
-const CHAMPS = ["date", "heure", "etat", "passage", "motif", "intervenant", "echantillons", "refEchantillons", "observations", "panne", ...CLES_MESURES];
+const CHAMPS = ["date", "heure", "etat", "passage", "motif", "intervenant", "echantillons", "refEchantillons", "observations", "panne", ...CLES_MESURES, ...CLES_VOYANTS];
 
 /**
  * Recirculation et panne : événement au journal de l'application, puis proposition à l'app de suivi PENA.
@@ -61,17 +60,6 @@ async function journaliser(s: Saisie, precedent: string | null, organisme: strin
     }
   }
   return notes;
-}
-
-/** Seuils de vidange (écran Météo) ; illisibles → aucun seuil, donc aucune alerte de vidange (signalé). */
-async function lireSeuils(): Promise<{ seuilBouesCm: number | null; seuilHcSeparateurCm: number | null; lus: boolean }> {
-  try {
-    const b = valeursBassin(await lireParametresBassin());
-    return { seuilBouesCm: b.seuilBouesCm, seuilHcSeparateurCm: b.seuilHcSeparateurCm, lus: true };
-  } catch (e) {
-    console.error("[saisie] seuils de vidange illisibles :", e instanceof Error ? e.message : "erreur inconnue");
-    return { seuilBouesCm: null, seuilHcSeparateurCm: null, lus: false };
-  }
 }
 
 /** Enregistrer une saisie terrain. Droits revérifiés ici, jamais seulement masqués dans l'interface. */
@@ -109,14 +97,10 @@ export async function enregistrerPassage(_prec: EtatSaisie, formData: FormData):
     console.error("[saisie] enregistrement impossible :", e instanceof Error ? e.message : "erreur inconnue");
     return { statut: "erreur", message: "Enregistrement impossible pour le moment. Vos valeurs sont conservées : réessayez dans quelques minutes.", valeurs: brut, envoi: Date.now() };
   }
-  const seuils = await lireSeuils();
-  const aPrevenir = alertesSaisie(saisie, seuils);
+  const aPrevenir = alertesSaisie(saisie);
   const journal = await journaliser(saisie, precedent, organismeDepuis((intervenant ?? utilisateur).organisation), aPrevenir);
   const envoi = await prevenirParEmail(aPrevenir, utilisateurs, "/exploitation");
   if (envoi) journal.push(envoi);
-  if (!seuils.lus && (saisie.mesures.bouesDecanteur !== undefined || saisie.mesures.hcSeparateur !== undefined)) {
-    journal.push("Seuils de vidange illisibles : le niveau du décanteur n'a pas pu être contrôlé. Prévenez l'administratrice.");
-  }
   alertes.push(...aPrevenir.filter((a) => a.code !== "ph").map((a) => `${a.titre}. ${a.detail}`));
   refresh();
   return {

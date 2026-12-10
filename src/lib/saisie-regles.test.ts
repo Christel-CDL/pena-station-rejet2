@@ -17,7 +17,7 @@ const p = (id: string, date: string, extra: Partial<Passage> = {}): Passage => (
   id, date, creneau: "Matin", intervenantIds: ["u1"], motif: "Point sur site", statut: "Prévu", imprevu: false, releveIds: [], observations: "", ...extra,
 });
 const AUJ = "2026-12-10";
-const base = { date: AUJ, heure: "09:30", etat: "Rejet ouvert", passage: "a", phSortie: "7,2" };
+const base = { date: AUJ, heure: "09:30", etat: "Rejet ouvert", passage: "a", phSortie: "7,2", voyantBoues: "Vert", voyantHc: "Non relevé" };
 const ctx = { aujourdhui: AUJ, ouverts: [p("a", AUJ), p("b", "2026-12-08")], releves: [{ date: "2026-12-05", index: 1200 }] };
 
 describe("nombres saisis", () => {
@@ -55,6 +55,7 @@ describe("validation", () => {
       ok: true,
       valeur: {
         date: AUJ, heure: "09:30", etat: "Rejet ouvert", passageId: "a", motifImprevu: null, mesures: { phSortie: 7.2, index: 1250 },
+        voyants: { voyantBoues: "Vert", voyantHc: null },
         echantillons: true, refEchantillons: "", observations: "RAS", panne: false, intervenantId: null,
       },
     });
@@ -86,8 +87,23 @@ describe("validation", () => {
     expect(validerSaisie({ ...base, index: "1200" }, ctx).ok).toBe(true);
   });
   it("refuse une saisie vide", () => {
-    const v = validerSaisie({ date: AUJ, heure: "09:30", etat: "Recirculation", passage: "a" }, ctx);
+    const v = validerSaisie({ date: AUJ, heure: "09:30", etat: "Recirculation", passage: "a", voyantBoues: "Non relevé", voyantHc: "Non relevé" }, ctx);
     expect(!v.ok && v.erreurs[0].champ).toBe("observations");
+  });
+  it("voyants d'alarme : choix obligatoire, vert, rouge ou non relevé (jamais supposé)", () => {
+    const sans = validerSaisie({ ...base, voyantBoues: "", voyantHc: "" }, ctx);
+    expect(!sans.ok && sans.erreurs.map((e) => e.champ)).toEqual(["voyantBoues", "voyantHc"]);
+    expect(validerSaisie({ ...base, voyantBoues: "Orange" }, ctx).ok).toBe(false);
+    const v = validerSaisie({ ...base, voyantBoues: "Rouge", voyantHc: "Vert" }, ctx);
+    expect(v.ok && v.valeur.voyants).toEqual({ voyantBoues: "Rouge", voyantHc: "Vert" });
+    // Un voyant relevé suffit à rendre la saisie non vide.
+    const seul = validerSaisie({ date: AUJ, heure: "09:30", etat: "Pas de rejet", passage: "a", voyantBoues: "Vert", voyantHc: "Vert" }, ctx);
+    expect(seul.ok).toBe(true);
+  });
+  it("pluie au pluviomètre : saisie manuelle bornée", () => {
+    const v = validerSaisie({ ...base, pluie: "12,5" }, ctx);
+    expect(v.ok && v.valeur.mesures.pluie).toBe(12.5);
+    expect(validerSaisie({ ...base, pluie: "-1" }, ctx).ok).toBe(false);
   });
 });
 
