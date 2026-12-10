@@ -1,0 +1,147 @@
+Page 1/5
+EUROFINS ANALYSES POUR L'ENVIRONNEMENT
+FRANCE SAS
+SOLREM
+20 Rue Jeanne Lanvin
+33100 BORDEAUX
+RAPPORT D’ANALYSE
+Version du : 08/12/2026
+Dossier N° : 26E218777
+N° de rapport d’analyse : AR-26-LK-234956-01 | Date de réception technique : 04/12/2026
+Première date de réception physique : 04/12/2026 16:06:21
+Référence Dossier : N° Projet : SRM 2604128
+Nom Projet : PENA METAUX
+Nom Commande : REJET 9 - 30m³/h - 03/11/2026
+Référence Commande : 9012357
+N° Ech | Matrice | Référence échantillon
+001 | Eau chargée/Résiduaire | (EC ) | retjet 9 - 30 m³/h
+002 | Eau chargée/Résiduaire | (EC ) | Eaux brutes 9
+Eurofins Analyses pour l’Environnement - Site de Saverne | ACCREDITATION
+5, rue d’Otterswiller - 67700 Saverne | N° 1- 1488
+Portée disponible sur
+www.cofrac.fr
+SAS au capital de 2 132 800 € - APE 7120B - RCS SAVERNE 422 998 971
+Page 2/5
+EUROFINS ANALYSES POUR L'ENVIRONNEMENT
+FRANCE SAS
+RAPPORT D’ANALYSE
+Version du : 08/12/2026
+Dossier N° : 26E218777
+N° de rapport d’analyse : AR-26-LK-234956-01 | Date de réception technique : 04/12/2026
+Première date de réception physique : 04/12/2026 16:06:21
+Référence Dossier : N° Projet : SRM 2604128
+Nom Projet : PENA METAUX
+Nom Commande : REJET 9 - 30m³/h - 03/11/2026
+Référence Commande : 9012357
+N° Echantillon | 001 | 002
+Référence client : | retjet 9 - 30 | Eaux brutes
+m³/h | 9
+Matrice : | EC | EC
+Date de prélèvement : | 03/12/2026 | 03/12/2026
+Date de début d’analyse : | 04/12/2026 | 04/12/2026
+Température de l’air de l’enceinte : | 11°C | 11°C
+Analyses immédiates
+LS009 : | Mesure du pH
+pH | * | 7.3 | * | 7.7
+Température | °C | 18.2 | 18.2
+LS579 : | Conductivité à 25°C
+Conductivité corrigée automatiquement à | μS/cm | * | 421 | * | 437
+25°C
+Température de mesure de la conductivité | °C | 18.4 | 18.3
+LS010 : | Matières en Suspension | mg/l | * | 4.4 | * | 5.5
+(MES) par filtration
+Métaux
+LS488 : | Minéralisation acide | Fait | Fait
+nitrique avant analyse métaux
+LS498 : | Cadmium (Cd) | μg/l | <0.40 | 1.80
+LS503 : | Cuivre (Cu) | μg/l | 31.9 | 66.8
+LS521 : | Nickel (Ni) | μg/l | <4.00 | 11.0
+LS526 : | Plomb (Pb) | μg/l | 12.5 | 19.5
+LS546 : | Zinc (Zn) | μg/l | 33 | 374
+Observations | N° d’échantillon | Référence client
+La conformité relative à la température relevée à réception des | (001) (002) | retjet 9 - 30 m³/h / Eaux brutes
+échantillons n'est pas remplie. | 9 /
+Eurofins Analyses pour l’Environnement - Site de Saverne | ACCREDITATION
+5, rue d’Otterswiller - 67700 Saverne | N° 1- 1488
+Portée disponible sur
+www.cofrac.fr
+SAS au capital de 2 132 800 € - APE 7120B - RCS SAVERNE 422 998 971
+Page 3/5
+EUROFINS ANALYSES POUR L'ENVIRONNEMENT
+FRANCE SAS
+RAPPORT D’ANALYSE
+Version du : 08/12/2026
+Dossier N° : 26E218777
+N° de rapport d’analyse : AR-26-LK-234956-01 | Date de réception technique : 04/12/2026
+Première date de réception physique : 04/12/2026 16:06:21
+Référence Dossier : N° Projet : SRM 2604128
+Nom Projet : PENA METAUX
+Nom Commande : REJET 9 - 30m³/h - 03/11/2026
+Référence Commande : 9012357
+La reproduction de ce document n’est autorisée que sous sa forme intégrale. Il comporte 5 page(s). Le présent rapport ne concerne que les objets soumis à l’essai. Les
+résultats et conclusions éventuelles s’appliquent à l’échantillon tel qu’il a été reçu. Les données transmises par le client pouvant affecter la validité des résultats (la date de
+prélèvement, la matrice, la référence échantillon et autres informations identifiées comme provenant du client), ne sauraient engager la responsabilité du laboratoire.
+Seules certaines prestations rapportées dans ce document sont couvertes par l’accréditation. Elles sont identifiées par le symbole *.
+Les résultats précédés du signe < correspondent aux limites de quantification, elles sont la responsabilité du laboratoire et fonction de la matrice.
+Tous les éléments de traçabilité et incertitude (déterminée avec k = 2) sont disponibles sur demande.
+Laboratoire agréé par le gouvernement du Grand-Duché de Luxembourg pour l’accomplissement de tâches techniques d’étude et de vérification dans le domaine de
+l’environnement – Détail disponible sur demande
+Eurofins Analyses pour l’Environnement - Site de Saverne | ACCREDITATION
+5, rue d’Otterswiller - 67700 Saverne | N° 1- 1488
+Portée disponible sur
+www.cofrac.fr
+SAS au capital de 2 132 800 € - APE 7120B - RCS SAVERNE 422 998 971
+Page 4/5
+EUROFINS ANALYSES POUR L'ENVIRONNEMENT
+FRANCE SAS
+Annexe technique
+N° de rapport d’analyse : AR-26-LK-234956-01
+Dossier N° :26E218777
+Nom projet : N° Projet : SRM 2604128 | Référence commande : 9012357
+PENA METAUX
+Nom Commande : REJET 9 - 30m³/h - 03/11/2026
+Eau chargée/Résiduaire
+Code | Analyse | Principe et référence de la | LQI | Incertitude | Unité | Prestation réalisée sur le
+méthode | à la LQ | site de :
+LS009 | Mesure du pH | Potentiométrie - NF EN ISO 10523 | Eurofins Analyses pour l'Environnement
+France
+pH
+Température | °C
+LS010 | Matières en Suspension (MES) par filtration | Gravimétrie [Filtre Millipore AP40] - NF | 2 | 20% | mg/l
+EN 872
+LS488 | Minéralisation acide nitrique avant analyse métaux | Digestion acide - NF EN ISO 15587-2
+LS498 | Cadmium (Cd) | ICP/MS - NF EN ISO 17294-2 - NF EN | 0.4 | μg/l
+ISO 15587-2
+LS503 | Cuivre (Cu) | ICP/MS - NF EN ISO 17294-2 | 1 | μg/l
+LS521 | Nickel (Ni) | 4 | μg/l
+LS526 | Plomb (Pb) | 1 | μg/l
+LS546 | Zinc (Zn) | 10 | μg/l
+LS579 | Conductivité à 25°C | Potentiométrie [Méthode à la sonde] - NF
+EN 27888
+Conductivité corrigée automatiquement à | 15 | 30% | μS/cm
+25°C
+Température de mesure de la conductivité | °C
+Eurofins Analyses pour l’Environnement - Site de Saverne
+5, rue d’Otterswiller - 67700 Saverne
+SAS au capital de 2 132 800 € - APE 7120B - RCS SAVERNE 422 998 971
+Page 5/5
+EUROFINS ANALYSES POUR L'ENVIRONNEMENT
+FRANCE SAS
+Annexe de traçabilité des échantillons
+Cette traçabilité recense les flaconnages des échantillons scannés dans EOL sur le terrain avant envoi au laboratoire
+Dossier N° : 26E218777 | N° de rapport d’analyse : AR-26-LK-234956-01
+Nom projet : N° Projet : SRM 2604128 | Référence commande : 9012357
+PENA METAUX
+Nom Commande : REJET 9 - 30m³/h - 03/11/2026
+Eau chargée/Résiduaire
+Date & Heure | Date de Réception | Date de Réception
+N° Ech | Référence Client | Code-Barre | Nom Flacon
+Prélèvement | Physique | (1) | Technique | (2)
+001 | retjet 9 - 30 m³/h | 03/12/2026 10:40:00 | 04/12/2026 16:06:21 | 04/12/2026
+002 | Eaux brutes 9 | 03/12/2026 10:40:00 | 04/12/2026 16:06:21 | 04/12/2026
+(1) : | Date à laquelle l’échantillon a été réceptionné au laboratoire.
+Lorsque l’information n’a pas pu être récupérée, cela est signalé par la mention N/A (non applicable).
+(2) : | Date à laquelle le laboratoire disposait de toutes les informations nécessaires pour finaliser l’enregistrement de l’échantillon.
+Eurofins Analyses pour l’Environnement - Site de Saverne
+5, rue d’Otterswiller - 67700 Saverne
+SAS au capital de 2 132 800 € - APE 7120B - RCS SAVERNE 422 998 971

@@ -24,6 +24,10 @@ describe("lecture d'une valeur du rapport", () => {
   });
   it("pH : pas de conversion", () => {
     expect(lireValeur("7,6", "unité pH", "unité pH")).toMatchObject({ valeur: 7.6, rapportee: "7,6 unité pH" });
+    // Réserves Eurofins conservées dans la valeur rapportée (affichées ▲ # dans les tableaux) ; « * » ignoré.
+    expect(lireValeur("▲ # 7,1", "unité pH", "unité pH")).toMatchObject({ valeur: 7.1, rapportee: "▲ # 7,1 unité pH" });
+    expect(lireValeur("* 31,9", "µg/L", "mg/L")).toMatchObject({ valeur: 0.0319, rapportee: "31,9 µg/L" });
+    expect(lireValeur("▲ #", "mg/L", "mg/L")).toMatch(/illisible/);
   });
   it("case vide : rien ; texte illisible : erreur", () => {
     expect(lireValeur("  ", "mg/L", "mg/L")).toBeNull();
@@ -43,6 +47,9 @@ describe("doublons", () => {
   it("même date, point et laboratoire", () => {
     expect(doublons([prel({ date: "2026-01-13", laboratoire: "lpl" })], entete)[0]).toMatch(/existe déjà/);
   });
+  it("même n° de dossier à un autre point (Eurofins : eaux traitées et eaux brutes) : pas de doublon", () => {
+    expect(doublons([prel({ numeroRapport: "1235 989", point: "Bassin (eaux brutes)" })], entete)).toEqual([]);
+  });
   it("autre date ou autre point : pas de doublon", () => {
     expect(doublons([prel({}), prel({ date: "2026-01-13", point: "Bassin (eaux brutes)" })], entete)).toEqual([]);
   });
@@ -59,6 +66,9 @@ describe("contrôles", () => {
     const entree = { ...entete, point: "Bassin (eaux brutes)" };
     expect(nomPrelevement(entree)).toBe("2026-01-13 LPL eaux brutes");
     expect(nomResultat("Cu", entree)).toBe("Cu 2026-01-13 eaux brutes");
+    const solrem = { ...entete, cadre: "Suivi des performances SOLREM", laboratoire: "Eurofins Saverne", point: "Sortie résine (eaux traitées)" };
+    expect(nomPrelevement(solrem, 25)).toBe("2026-01-13 SOLREM 25 m³/h eaux traitées");
+    expect(nomResultat("Cu", solrem)).toBe("Cu 2026-01-13 eaux traitées");
   });
   it("PDF : signature, extension et taille", () => {
     const pdf = new TextEncoder().encode("%PDF-1.7");
