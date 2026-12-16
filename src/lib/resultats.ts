@@ -151,7 +151,7 @@ export function construireResultats(
   const colonnesTracees = series.map((s) => s.parametre);
 
   const relevesRetenus = releves
-    .filter((r) => (r.valide || inclureNonValides) && dansPeriode(r.date))
+    .filter((r) => (r.retenu || inclureNonValides) && dansPeriode(r.date))
     .sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure));
 
   return {
@@ -164,7 +164,7 @@ export function construireResultats(
     autre,
     releves: relevesRetenus,
     nonValides: sortiesRejet2.filter((p) => !p.valide && dansPeriode(p.date)).length,
-    relevesNonValides: releves.filter((r) => !r.valide && dansPeriode(r.date)).length,
+    relevesNonValides: releves.filter((r) => !r.retenu && dansPeriode(r.date)).length,
   };
 }
 

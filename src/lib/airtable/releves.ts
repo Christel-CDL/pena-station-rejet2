@@ -2,7 +2,7 @@ import "server-only";
 import { createRecord, listRecords, updateRecord } from "./client";
 import { PASSAGES_FIELDS as P, RELEVES_FIELDS as R, TABLE_PASSAGES, TABLES_MESURE } from "./constants";
 import type { Utilisateur } from "./utilisateurs-regles";
-import { estSupprime, versReleve, type Releve } from "./releves-regles";
+import { ORIGINE_FORMULAIRE, estSupprime, versReleve, type Releve } from "./releves-regles";
 import { libellePassage } from "@/lib/passages-regles";
 import { historiqueComplete, versReleveCorrigeable, type Correction, type ReleveCorrigeable } from "@/lib/correction-saisie";
 import { creneauDepuisHeure, libelleReleve, organismeDepuis, type CleMesure, type RepereReleve, type Saisie } from "@/lib/saisie-regles";
@@ -62,7 +62,7 @@ export async function enregistrerSaisie(s: Saisie, saisisseur: Utilisateur, inte
     [R.ETAT_REJET]: s.etat,
     [R.AUTEUR]: intervenant ? `${nomAuteur} (fiche de terrain saisie par ${saisisseur.nom || "un compte sans nom"})` : nomAuteur,
     [R.SAISI_PAR]: [saisisseur.id],
-    [R.ORIGINE]: "Formulaire",
+    [R.ORIGINE]: ORIGINE_FORMULAIRE,
     ...(organisme ? { [R.ORGANISME]: organisme } : {}),
     ...(s.echantillons ? { [R.ECHANTILLONS]: true } : {}),
     ...(s.refEchantillons ? { [R.REF_ECHANTILLONS]: s.refEchantillons } : {}),

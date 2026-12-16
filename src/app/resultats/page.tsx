@@ -339,8 +339,8 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
             <h2 id="t-insitu">Mesures in situ (relevés SOLREM)</h2>
             {r.releves.length === 0 ? (
               <p className="vide">
-                Aucun relevé validé sur cette période.
-                {!apercu && r.relevesNonValides > 0 && ` ${r.relevesNonValides} relevé(s) en attente de validation par l'administratrice.`}
+                Aucun relevé sur cette période.
+                {!apercu && r.relevesNonValides > 0 && ` ${r.relevesNonValides} relevé(s) saisi(s) directement dans Airtable en attente de validation par l'administratrice.`}
               </p>
             ) : (
               <div className="defilement" tabIndex={0} role="region" aria-labelledby="t-insitu">
@@ -361,7 +361,7 @@ export default async function ResultatsPage({ searchParams }: { searchParams: Pr
                       const n = (x: number | null) => (x === null ? "—" : nombre(x));
                       return (
                         <tr key={v.id}>
-                          <th scope="row">{dateCourte(v.date)}{v.heure ? ` ${v.heure}` : ""}{!v.valide && <span className="reserve"> non validé</span>}</th>
+                          <th scope="row">{dateCourte(v.date)}{v.heure ? ` ${v.heure}` : ""}{!v.retenu && <span className="reserve"> non validé</span>}</th>
                           <td>{v.etat || "—"}</td>
                           <td>{v.debit === null ? "—" : `${nombre(v.debit)} m³/h`}</td>
                           <td>{n(v.phEntree)}</td>

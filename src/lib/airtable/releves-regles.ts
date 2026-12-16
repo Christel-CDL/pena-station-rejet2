@@ -24,12 +24,29 @@ export type Releve = {
   volumeJour: number | null;
   auteur: string;
   observations: string;
-  valide: boolean;
+  valide: boolean; // case « Validé CDL »
+  retenu: boolean; // affiché et utilisé dans les calculs : voir estRetenu
 };
 
 /** Relevé supprimé par l'administratrice : conservé dans Airtable, ignoré par l'app (écrans et calculs). */
 export function estSupprime(c: Record<string, unknown>): boolean {
   return typeof c[R.SUPPRIME_LE] === "string" && c[R.SUPPRIME_LE] !== "";
+}
+
+/** Origine d'un relevé saisi dans l'application par son auteur (formulaire de saisie terrain). */
+export const ORIGINE_FORMULAIRE = "Formulaire";
+
+/**
+ * Relevé retenu (affiché, utilisé pour le niveau du bassin, le compteur et le flux) :
+ * - saisi dans l'application (origine « Formulaire ») : retenu dès la saisie, l'intervenant est responsable
+ *   de son relevé ; une erreur se traite par une correction de l'administratrice (décision du 16/12/2026) ;
+ * - saisi directement dans Airtable (autre origine) : retenu seulement une fois « Validé CDL ».
+ */
+export function estRetenu(c: Record<string, unknown>): boolean {
+  if (c[R.VALIDE_CDL] === true) return true;
+  const o = c[R.ORIGINE];
+  const origine = typeof o === "string" ? o : o && typeof o === "object" && "name" in o ? String((o as { name: unknown }).name) : "";
+  return origine === ORIGINE_FORMULAIRE;
 }
 
 const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -66,5 +83,6 @@ export function versReleve(id: string, c: Record<string, unknown>): Releve | nul
     auteur: t(c[R.AUTEUR]),
     observations: t(c[R.OBSERVATIONS]),
     valide: c[R.VALIDE_CDL] === true,
+    retenu: estRetenu(c),
   };
 }
