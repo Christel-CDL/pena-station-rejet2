@@ -38,7 +38,7 @@ function DebitCalcul({ referentiel }: { referentiel: keyof typeof COURT }) {
   if (referentiel === "Proposition Antea vA") {
     return (
       <span className="variable-calcul" title="VLE flux Antea vA = concentration × débit de calcul × 24 h. Antea a calculé sur 32,7 m³/h ; 32 m³/h retenus par prudence. Ce débit fixe la limite ; le flux rejeté est calculé avec le volume réel du jour du prélèvement.">
-        VLE flux Antea calculées sur <strong>{nombre(DEBIT_CALCUL_ANTEA_M3H)} m³/h</strong> ({nombre(DEBIT_CALCUL_ANTEA_M3H * 24)} m³/j ; 32,7 arrondi par prudence)
+        VLE flux Antea calculées sur <strong>{nombre(DEBIT_CALCUL_ANTEA_M3H)} m³/h</strong> ({nombre(DEBIT_CALCUL_ANTEA_M3H * 24)} m³/j ; 32,7 arrondi par prudence). Le flux rejeté, lui, se calcule avec le volume réel du jour.
       </span>
     );
   }
