@@ -10,7 +10,7 @@ import { estMetal, uniteColonne } from "@/lib/resultats";
 import { dateCourte, nombre } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
 import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
-import { BarresHorizontales, HalteresEntreeSortie, ROUGE, couleurSerie, type Repere } from "@/components/GraphiquesEfficacite";
+import { BarresHorizontales, HalteresEntreeSortie, LegendeHalteres, ROUGE, couleurSerie, type Repere } from "@/components/GraphiquesEfficacite";
 
 /** Référence « avant finition » (décanteur seul) : gris, comme les points « avant finition » de l'écran Résultats. */
 const GRIS_REFERENCE = "#5f6b66";
@@ -170,12 +170,12 @@ export default async function EfficacitePage({ searchParams }: { searchParams: P
               {es && (
                 <section className="carte" aria-labelledby="g-es">
                   <h2 id="g-es">{es.p.nom} : entrée → sortie{es.unite ? ` (${es.unite})` : ""}</h2>
-                  <p className="carte-note">Point creux : eau brute · point plein : eau traitée (creux pointillé si &lt; LQ, tracé à la LQ) · fond gris : mise en route.</p>
-                  <nav aria-label="Paramètre affiché" className="filtre">
+                  <nav aria-label="Paramètre affiché" className="filtre choix-parametre">
                     {e.parametres.map((p) => (
                       <Link key={p.id} href={lien({ param: p.id })} className="pastille" aria-current={p.id === es.p.id ? "true" : undefined}>{p.symbole || p.nom}</Link>
                     ))}
                   </nav>
+                  <LegendeHalteres />
                   <HalteresEntreeSortie
                     lignes={es.lignes}
                     reperes={es.reperes}
