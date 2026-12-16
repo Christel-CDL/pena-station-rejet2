@@ -363,3 +363,6 @@ th.non-analyse { color: #5f6b66; font-weight: 500; }
 /* Comptes rendus de l'app de suivi à reprendre (décision du 10/12/2026). */
 .liste-reprise { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .liste-reprise summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
+/* Écran Flux : ligne des VLE flux sous les en-têtes du tableau Flux journaliers (demande du 16/12/2026). */
+.conformite thead tr:has(+ tr.ligne-vle) th { border-bottom: 1px solid #e4e6e1; }
+.conformite thead tr.ligne-vle th, .conformite thead tr.ligne-vle td { font-size: 0.82rem; font-weight: 600; color: #3f4540; background: #f4f5f2; white-space: nowrap; border-bottom: 2px solid #d5d8d2; }
