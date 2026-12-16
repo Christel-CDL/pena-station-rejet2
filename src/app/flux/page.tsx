@@ -26,11 +26,25 @@ type Periode = keyof typeof PERIODES;
 
 const COURT = { "VLE en vigueur": "VLE flux en vigueur", "VLE au 01/01/2027": "VLE flux 2027", "Proposition Antea vA": "VLE flux Antea vA (non validée)" } as const;
 
-/** Variable de calcul des VLE flux Antea, affichée à côté du bouton d'aperçu (demande du 10/12/2026). */
-function VariableAntea() {
+/** Débit de référence de l'AP pour le rejet 2 (art. 4.3.9.1, colonne « BV4a ») : base des VLE flux en vigueur et 2027. */
+const DEBIT_REFERENCE_AP_M3J = 1012.17;
+
+/**
+ * Débit pris pour le calcul des VLE flux du référentiel choisi, affiché à droite du bouton d'aperçu
+ * (demandes du 10/12/2026 et du 16/12/2026) : débit de référence de l'AP pour les VLE en vigueur et 2027,
+ * débit de calcul retenu pour la proposition Antea vA.
+ */
+function DebitCalcul({ referentiel }: { referentiel: keyof typeof COURT }) {
+  if (referentiel === "Proposition Antea vA") {
+    return (
+      <span className="variable-calcul" title="VLE flux Antea vA = concentration × débit de calcul × 24 h. Antea a calculé sur 32,7 m³/h ; 32 m³/h retenus par prudence. Ce débit fixe la limite ; le flux rejeté est calculé avec le volume réel du jour du prélèvement.">
+        VLE flux Antea calculées sur <strong>{nombre(DEBIT_CALCUL_ANTEA_M3H)} m³/h</strong> ({nombre(DEBIT_CALCUL_ANTEA_M3H * 24)} m³/j ; 32,7 arrondi par prudence). Le flux rejeté, lui, se calcule avec le volume réel du jour.
+      </span>
+    );
+  }
   return (
-    <span className="variable-calcul" title="VLE flux Antea vA = concentration × débit de calcul × 24 h. Antea a calculé sur 32,7 m³/h ; 32 m³/h retenus par prudence.">
-      Débit de calcul Antea : <strong>{nombre(DEBIT_CALCUL_ANTEA_M3H)} m³/h</strong> ({nombre(DEBIT_CALCUL_ANTEA_M3H * 24)} m³/j ; 32,7 arrondi par prudence)
+    <span className="variable-calcul" title="Les VLE flux sont celles de l'arrêté, sans recalcul par l'application. Ce débit fixe la limite ; le flux rejeté est calculé avec le volume réel du jour du prélèvement.">
+      VLE flux de l&apos;AP fixées sur un débit de référence de <strong>{DEBIT_REFERENCE_AP_M3J.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} m³/j</strong> (soit {nombre(DEBIT_REFERENCE_AP_M3J / 24)} m³/h ; AP du 23/01/2023, art. 4.3.9.1, rejet 2). Le flux rejeté, lui, se calcule avec le volume réel du jour.
     </span>
   );
 }
@@ -146,10 +160,10 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
             <Link href={lienApercu} className="pastille" aria-current={apercu ? "true" : undefined}>
               {apercu ? "Masquer les données non validées" : `Aperçu : inclure les données non validées (${f.nonValides} analyse${f.nonValides > 1 ? "s" : ""}, ${relevesNonValides} relevé${relevesNonValides > 1 ? "s" : ""})`}
             </Link>
-            <VariableAntea />
+            <DebitCalcul referentiel={referentiel} />
           </p>
         )}
-        {!peutValider && <p className="filtre"><VariableAntea /></p>}
+        {!peutValider && <p className="filtre"><DebitCalcul referentiel={referentiel} /></p>}
         {apercu && <p className="alerte">Aperçu administratrice : les analyses et relevés non validés sont inclus.</p>}
 
         {f.colonnes.length === 0 ? (
