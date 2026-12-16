@@ -6,6 +6,8 @@ import type { Utilisateur } from "@/lib/airtable/utilisateurs";
 import { accesContrat, can } from "@/lib/auth/roles";
 import { lirePrelevements } from "@/lib/airtable/mesures";
 import { nombreAValider } from "@/lib/validation";
+import { lireOrganes } from "@/lib/airtable/maintenance";
+import { carnetOuvert } from "@/lib/maintenance";
 import { REFERENTIELS, cleDuReferentiel, type Referentiel } from "@/lib/conformite/regles";
 
 // Onglets de la maquette Main.dc.html. Seuls les écrans livrés sont des liens.
@@ -35,6 +37,19 @@ async function compterAValider(): Promise<number | null> {
   }
 }
 
+/**
+ * Onglet Maintenance : affiché seulement quand la liste des équipements a été saisie d'après le PID de SOLREM
+ * (au moins un organe actif), accord de C. Lacome du 16/12/2026. Masqué si Airtable ne répond pas.
+ */
+async function carnetDisponible(): Promise<boolean> {
+  try {
+    return carnetOuvert(await lireOrganes());
+  } catch (e) {
+    console.error("[en-tête] lecture des équipements impossible :", e instanceof Error ? e.message : "erreur inconnue");
+    return false;
+  }
+}
+
 export async function EnTete({
   utilisateur,
   actif,
@@ -48,9 +63,12 @@ export async function EnTete({
 }) {
   // Onglet de saisie visible seulement pour qui peut saisir ; le droit est revérifié dans la page et l'action.
   // Pastille rouge sur l'onglet Validation quand des analyses attendent (demande du 10/12/2026).
-  const aValider = can(utilisateur.role, "valider_prelevement") ? await compterAValider() : null;
+  const [aValider, maintenance] = await Promise.all([
+    can(utilisateur.role, "valider_prelevement") ? compterAValider() : Promise.resolve(null),
+    can(utilisateur.role, "consulter_suivis") ? carnetDisponible() : Promise.resolve(false),
+  ]);
   const onglets: { libelle: string; href: string; compte?: number }[] = [
-    ...ONGLETS,
+    ...ONGLETS.flatMap((o) => (o.href === "/exploitation" && (maintenance || actif === "Maintenance") ? [o, { libelle: "Maintenance", href: "/maintenance" }] : [o])),
     ...(accesContrat(utilisateur, "consulter_contrat") ? [{ libelle: "Contrat", href: "/contrat" }] : []),
     ...(can(utilisateur.role, "saisir_passage") ? [{ libelle: "Saisie terrain", href: "/saisie" }] : []),
     ...(can(utilisateur.role, "deposer_rapport") ? [{ libelle: "Déposer un rapport", href: "/deposer" }] : []),

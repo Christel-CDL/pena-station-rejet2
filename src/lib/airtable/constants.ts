@@ -116,6 +116,39 @@ export const EQUIPEMENTS_FIELDS = {
   ETAT: "fldv2ZTHGWGZg5kuf",
   CONSTAT: "fld0zrVa5iHfJs8Mz",
   POSTE: "fldXAAiXze5dpvD5T",
+  // Carnet de maintenance (champs créés le 16/12/2026, décisions de C. Lacome).
+  REPERE: "fld8FCZGLoexoi47t",
+  NIVEAU: "fldoosjcnpInz8yOj",
+  ENSEMBLE: "fldKLz4iga6taQuDf",
+  LOCALISATION: "fldnZ1nqNhE8C31n3",
+  RESPONSABLE: "fldEfPTJcz0OTCdH5",
+  PERIODICITE_JOURS: "fldnDVYyNk9v8RiRc",
+  ACTIF: "fld9JpRUEpkdLVEjU",
+} as const;
+
+// Carnet de maintenance des équipements (table créée le 16/12/2026, demande SOLREM du 15/12/2026).
+export const TABLE_MAINTENANCES = "tbluxAfjiTTePMBxr";
+export const MAINTENANCES_FIELDS = {
+  LIBELLE: "fldqfp6rPojsakws8",
+  DATE: "fldvrvYNSrJen0nCC",
+  HEURE: "fldRtvoCuZDXBSjS2",
+  EQUIPEMENT: "fldVOkNvK5zynnHNc",
+  LOCALISATION: "fldEkPP5e7ToNnAEm", // lookup de l'équipement, lecture seule
+  NATURE: "fldYT9kp09xDB3CPK",
+  RESULTAT: "fldTyGd5LPJ3Fe8wb",
+  VALEURS: "fldWNzzEqUljOOZhZ",
+  OBSERVATIONS: "fldbEEFcmo4bbjCSe",
+  ORGANISME: "fld6L62y7xH9gAFu4",
+  OPERATEUR: "fldnkS1cJODzgkT9B",
+  PIECES: "fldEpD7hg6DdzzjOg",
+  SAISI_PAR: "fld1YSSJei4jnlRCc",
+  ENREGISTRE_LE: "fldLXJHRdy72OKCGl",
+  PASSAGE: "fldFjcxFqBENnIg0w",
+  RELEVE: "fldH9I7iy74RVn5Rb",
+  EVENEMENT: "fldoHilqwOe0B5XZV",
+  ORIGINE: "fldnRP9IRLCQzLc5U",
+  HISTORIQUE: "fldZ3N0OIo2ToWq4o",
+  SUPPRIME_LE: "fldkN22auYKpyc2QH",
 } as const;
 
 // Planning des passages (créée le 08/12/2026).
