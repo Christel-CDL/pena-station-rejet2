@@ -1,6 +1,7 @@
 // Graphiques de l'écran « Efficacité », en SVG rendu côté serveur (aucun script).
 import { nombre, pourcent } from "@/lib/format";
 import { ROUGE_SEUIL } from "@/components/GraphiqueSerie";
+import type { SVGProps } from "react";
 
 /** Bleus séquentiels de la maquette, du plus ancien au plus récent (contraste ≥ 3:1 pour les deux plus foncés). */
 const BLEUS = ["#9CC9D6", "#3E8FA8", "#0B4F66", "#062F3D"];
@@ -127,6 +128,21 @@ export function BarresMaximum({ lignes, couleur, yMax = 150, reference, descript
 
 export type Haltere = { libelle: string; entree: number | null; entreeLQ: boolean; sortie: number | null; sortieLQ: boolean; texte: string; miseEnRoute: boolean };
 export type Repere = { valeur: number; libelle: string; couleur: string; tirets?: string };
+
+/** Légende du graphique entrée → sortie : chaque symbole est dessiné comme dans le graphique (demande du 16/12/2026). */
+export function LegendeHalteres() {
+  const rond = (props: SVGProps<SVGCircleElement>) => (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6" strokeWidth="2.5" {...props} /></svg>
+  );
+  return (
+    <div className="legende">
+      <span>{rond({ fill: "#fff", stroke: "#0B4F66" })}eau brute</span>
+      <span>{rond({ fill: "#0B6E8C", stroke: "#0B6E8C" })}eau traitée</span>
+      <span>{rond({ fill: "#fff", stroke: "#0B6E8C", strokeDasharray: "2 2" })}eau traitée &lt; LQ (tracée à la LQ)</span>
+      <span><svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><rect x="0.5" y="0.5" width="25" height="15" fill="#eef0ec" stroke="#c9cfc9" /></svg>mise en route</span>
+    </div>
+  );
+}
 
 /** Entrée → sortie par prélèvement : point creux = eau brute, point plein = eau traitée ; seuils en lignes verticales. */
 export function HalteresEntreeSortie({ lignes, reperes, unite, description }: { lignes: Haltere[]; reperes: Repere[]; unite: string; description: string }) {
