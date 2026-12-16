@@ -371,3 +371,7 @@ th.non-analyse { color: #5f6b66; font-weight: 500; }
 .carnet-maintenance td, .carnet-maintenance th { vertical-align: top; }
 .pieces-jointes { margin: 4px 0 0; padding-left: 1.1rem; }
 .pieces-jointes a { display: inline-block; min-height: 44px; line-height: 44px; }
+
+/* Écran Flux : ligne des VLE flux sous les en-têtes du tableau Flux journaliers (demande du 16/12/2026). */
+.conformite thead tr:has(+ tr.ligne-vle) th { border-bottom: 1px solid #e4e6e1; }
+.conformite thead tr.ligne-vle th, .conformite thead tr.ligne-vle td { font-size: 0.82rem; font-weight: 600; color: #3f4540; background: #f4f5f2; white-space: nowrap; border-bottom: 2px solid #d5d8d2; }
