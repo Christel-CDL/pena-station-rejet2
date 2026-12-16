@@ -59,6 +59,8 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
   const parametresUrl: Record<string, string> = apercu ? { apercu: "1" } : {};
   const periode: Periode = (param("periode") as Periode) in PERIODES ? (param("periode") as Periode) : "route";
   const aujourdhui = maintenantParis().date;
+  // Débit de calcul Antea affiché seulement avec le référentiel Antea, le seul qui l'utilise (demande du 16/12/2026).
+  const referentielAntea = referentiel === "Proposition Antea vA";
 
   let f: DonneesFlux;
   let meteo, tousReleves;
@@ -146,10 +148,10 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
             <Link href={lienApercu} className="pastille" aria-current={apercu ? "true" : undefined}>
               {apercu ? "Masquer les données non validées" : `Aperçu : inclure les données non validées (${f.nonValides} analyse${f.nonValides > 1 ? "s" : ""}, ${relevesNonValides} relevé${relevesNonValides > 1 ? "s" : ""})`}
             </Link>
-            <VariableAntea />
+            {referentielAntea && <VariableAntea />}
           </p>
         )}
-        {!peutValider && <p className="filtre"><VariableAntea /></p>}
+        {!peutValider && referentielAntea && <p className="filtre"><VariableAntea /></p>}
         {apercu && <p className="alerte">Aperçu administratrice : les analyses et relevés non validés sont inclus.</p>}
 
         {f.colonnes.length === 0 ? (
