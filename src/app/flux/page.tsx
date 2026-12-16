@@ -196,26 +196,25 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
               </section>
             </div>
 
-            <div className="grille-courbes">
-              <section className="carte" aria-labelledby="t-regles">
-                <h2 id="t-regles">Ce qui s&apos;applique</h2>
-                <div className="regle">
-                  <p>
-                    « L&apos;exploitant est tenu de respecter […] les valeurs limites en concentration <strong>et</strong> flux ci-après définies. »
-                    Un flux conforme ne rend pas conforme une concentration dépassée. <em>AP du 23/01/2023, art. 4.3.9.1.</em>
-                  </p>
-                  <p>
-                    « Quelle que soit la méthode d&apos;échantillonnage retenue, les valeurs limites du présent arrêté s&apos;appliquent. »
-                    Rejet 2 : prélèvement 24 h asservi au débit ; débit journalier, MES, DCO et métaux suivis chaque mois. <em>AP, art. 9.2.4.</em>
-                  </p>
-                </div>
-                <p className="carte-note">
-                  Règles de l&apos;application : eaux recirculées → pas de rejet, aucune conformité jugée (08/12/2026).
-                  Devenir « à confirmer » → flux calculé comme si les eaux avaient été rejetées, par prudence.
-                  Le débit maximal conseillé est une proposition : l&apos;application ne commande pas les pompes.
+            {/* Pleine largeur, comme le cadre Flux journaliers (demande du 16/12/2026). */}
+            <section className="carte" aria-labelledby="t-regles">
+              <h2 id="t-regles">Ce qui s&apos;applique</h2>
+              <div className="regle">
+                <p>
+                  « L&apos;exploitant est tenu de respecter […] les valeurs limites en concentration <strong>et</strong> flux ci-après définies. »
+                  Un flux conforme ne rend pas conforme une concentration dépassée. <em>AP du 23/01/2023, art. 4.3.9.1.</em>
                 </p>
-              </section>
-            </div>
+                <p>
+                  « Quelle que soit la méthode d&apos;échantillonnage retenue, les valeurs limites du présent arrêté s&apos;appliquent. »
+                  Rejet 2 : prélèvement 24 h asservi au débit ; débit journalier, MES, DCO et métaux suivis chaque mois. <em>AP, art. 9.2.4.</em>
+                </p>
+              </div>
+              <p className="carte-note">
+                Règles de l&apos;application : eaux recirculées → pas de rejet, aucune conformité jugée (08/12/2026).
+                Devenir « à confirmer » → flux calculé comme si les eaux avaient été rejetées, par prudence.
+                Le débit maximal conseillé est une proposition : l&apos;application ne commande pas les pompes.
+              </p>
+            </section>
 
             <section aria-labelledby="t-flux" className="bloc">
               <h2 id="t-flux">Flux journaliers</h2>
@@ -228,12 +227,21 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
                       <th scope="col">Débit</th>
                       <th scope="col">Volume du jour</th>
                       {f.colonnes.map((c) => (
-                        <th key={c.parametre.id} scope="col">
-                          {c.parametre.symbole || c.parametre.nom}<span className="unite"> VLE {texteGj(c.seuil.fluxMax)}</span>
+                        <th key={c.parametre.id} scope="col" title={c.parametre.nom}>
+                          {c.parametre.symbole || c.parametre.nom}
                         </th>
                       ))}
                       <th scope="col">Débit max conseillé</th>
                       <th scope="col">Rejet au milieu</th>
+                    </tr>
+                    {/* Ligne des VLE flux du référentiel choisi, chaque valeur sous son paramètre (demande du 16/12/2026). */}
+                    <tr className="ligne-vle">
+                      <th scope="row" colSpan={3}>{COURT[referentiel]}</th>
+                      {f.colonnes.map((c) => (
+                        <td key={c.parametre.id}>{texteGj(c.seuil.fluxMax)}</td>
+                      ))}
+                      <td aria-hidden="true" />
+                      <td aria-hidden="true" />
                     </tr>
                   </thead>
                   <tbody>
