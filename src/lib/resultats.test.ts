@@ -56,7 +56,7 @@ const d: DonneesMesures = {
 };
 const releve = (id: string, date: string, valide: boolean): Releve => ({
   id, date, heure: "09:00", etat: "Recirculation", phEntree: null, phSortie: 7, tempEntree: null, tempSortie: null, condEntree: null, condSortie: null,
-  turbEntree: null, turbSortie: null, debit: 20, hauteur: null, pluie: null, voyantBoues: null, voyantHc: null, index: null, volumeJour: null, auteur: "", observations: "", valide,
+  turbEntree: null, turbSortie: null, debit: 20, hauteur: null, pluie: null, voyantBoues: null, voyantHc: null, index: null, volumeJour: null, auteur: "", observations: "", valide, retenu: valide,
 });
 const releves = [releve("v1", "2026-11-20", true), releve("v2", "2026-12-08", false)];
 
@@ -226,5 +226,14 @@ describe("divers", () => {
   it("conversion d'un relevé", () => {
     expect(versReleve("r", { [RF.DATE]: "2026-12-08", [RF.PH_SORTIE]: 7.1, [RF.VALIDE_CDL]: true })).toMatchObject({ date: "2026-12-08", phSortie: 7.1, phEntree: null, valide: true });
     expect(versReleve("r", {})).toBeNull();
+  });
+  it("relevé retenu : saisi dans l'app dès la saisie, saisie directe Airtable seulement validée (16/12/2026)", () => {
+    const formulaire = { [RF.DATE]: "2026-12-15", [RF.ORIGINE]: { name: "Formulaire" } };
+    expect(versReleve("a", formulaire)).toMatchObject({ valide: false, retenu: true });
+    expect(versReleve("b", { [RF.DATE]: "2026-12-15", [RF.ORIGINE]: "Formulaire" })).toMatchObject({ retenu: true });
+    expect(versReleve("c", { [RF.DATE]: "2026-12-15", [RF.ORIGINE]: { name: "Mail SOLREM" } })).toMatchObject({ retenu: false });
+    expect(versReleve("d", { [RF.DATE]: "2026-12-15" })).toMatchObject({ retenu: false });
+    expect(versReleve("e", { [RF.DATE]: "2026-12-15", [RF.ORIGINE]: { name: "Mail SOLREM" }, [RF.VALIDE_CDL]: true })).toMatchObject({ retenu: true });
+    expect(versReleve("f", { ...formulaire, [RF.SUPPRIME_LE]: "2026-12-16" })).toBeNull();
   });
 });

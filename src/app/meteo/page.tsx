@@ -64,7 +64,7 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
 
   const prevision = dernierePrevision(meteo);
   const ruissele = volumeRuisselle(prevision?.total ?? null, B.surfaceHa, B.coefRuissellement);
-  const niveau = dernierNiveau(releves.filter((r) => r.valide || apercu));
+  const niveau = dernierNiveau(releves.filter((r) => r.retenu || apercu));
   const qualite = plafondQualite(mesures, referentiel, apercu);
   const paliers = paliersTestes(mesures, apercu);
   const capacite = capaciteStation(referentiel);

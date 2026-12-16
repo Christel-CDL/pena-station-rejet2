@@ -52,9 +52,9 @@ export async function lireMesures(): Promise<DonneesMesures> {
     parametres: convertir(pa, versParametre),
     seuils: completerFluxAntea(convertir(s, (_id, c) => versSeuil(c))),
     journal: convertir(j, versEvenement),
-    // Relevés supprimés exclus par versReleve ; relevés non validés écartés (même règle que les analyses).
+    // Relevés supprimés exclus par versReleve ; saisies directes Airtable non validées écartées (estRetenu).
     compteur: convertir(re, versReleve)
-      .filter((x) => x.valide && x.index !== null)
+      .filter((x) => x.retenu && x.index !== null)
       .map((x) => ({ date: x.date, heure: x.heure, index: x.index as number, debit: x.debit })),
   };
 }

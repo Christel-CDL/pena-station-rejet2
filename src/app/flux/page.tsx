@@ -89,8 +89,8 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
   const libelleNiveau = "Hauteur d'eau dans le bassin";
 
   // Bassin : relevés validés par CDL seulement, sauf aperçu administratrice (même règle que les analyses).
-  const releves = tousReleves.filter((r) => r.valide || apercu);
-  const relevesNonValides = tousReleves.filter((r) => !r.valide).length;
+  const releves = tousReleves.filter((r) => r.retenu || apercu);
+  const relevesNonValides = tousReleves.filter((r) => !r.retenu).length;
   const debut = periode === "route" ? DEBUT_MISE_EN_ROUTE : decalerJours(aujourdhui, periode === "30j" ? -29 : -89);
   const jours = construireJours(meteo, releves, debut, aujourdhui);
   const colonnes = periode === "route" ? colonnesMois(jours) : colonnesJours(jours);
