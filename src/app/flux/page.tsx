@@ -37,14 +37,14 @@ const DEBIT_REFERENCE_AP_M3J = 1012.17;
 function DebitCalcul({ referentiel }: { referentiel: keyof typeof COURT }) {
   if (referentiel === "Proposition Antea vA") {
     return (
-      <span className="variable-calcul" title="VLE flux Antea vA = concentration × débit de calcul × 24 h. Antea a calculé sur 32,7 m³/h ; 32 m³/h retenus par prudence.">
-        Débit de calcul Antea : <strong>{nombre(DEBIT_CALCUL_ANTEA_M3H)} m³/h</strong> ({nombre(DEBIT_CALCUL_ANTEA_M3H * 24)} m³/j ; 32,7 arrondi par prudence)
+      <span className="variable-calcul" title="VLE flux Antea vA = concentration × débit de calcul × 24 h. Antea a calculé sur 32,7 m³/h ; 32 m³/h retenus par prudence. Ce débit fixe la limite ; le flux rejeté est calculé avec le volume réel du jour du prélèvement.">
+        VLE flux Antea calculées sur <strong>{nombre(DEBIT_CALCUL_ANTEA_M3H)} m³/h</strong> ({nombre(DEBIT_CALCUL_ANTEA_M3H * 24)} m³/j ; 32,7 arrondi par prudence)
       </span>
     );
   }
   return (
-    <span className="variable-calcul" title="Les VLE flux sont celles de l'arrêté, sans recalcul par l'application.">
-      Débit de référence de l&apos;AP ({referentiel === "VLE en vigueur" ? "VLE en vigueur" : "VLE au 01/01/2027"}) : <strong>{DEBIT_REFERENCE_AP_M3J.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} m³/j</strong> (soit {nombre(DEBIT_REFERENCE_AP_M3J / 24)} m³/h ; AP du 23/01/2023, art. 4.3.9.1, rejet 2)
+    <span className="variable-calcul" title="Les VLE flux sont celles de l'arrêté, sans recalcul par l'application. Ce débit fixe la limite ; le flux rejeté est calculé avec le volume réel du jour du prélèvement.">
+      VLE flux de l&apos;AP fixées sur un débit de référence de <strong>{DEBIT_REFERENCE_AP_M3J.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} m³/j</strong> (soit {nombre(DEBIT_REFERENCE_AP_M3J / 24)} m³/h ; AP du 23/01/2023, art. 4.3.9.1, rejet 2). Le flux rejeté, lui, se calcule avec le volume réel du jour.
     </span>
   );
 }
