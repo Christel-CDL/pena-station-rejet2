@@ -5,7 +5,8 @@
 # Variables à renseigner dans la section « Environnement » du projet :
 #   DOMAIN_NAME, STATION_SUBDOMAIN, STATION_AIRTABLE_PAT, STATION_AUTH_SECRET,
 #   STATION_SMTP_HOST, STATION_SMTP_PORT, STATION_SMTP_USER, STATION_SMTP_PASS, STATION_SMTP_FROM,
-#   SUIVI_AIRTABLE_PAT (liaison avec l'app de suivi PENA), METEOFRANCE_API_KEY (prévision de pluie, écran Météo)
+#   SUIVI_AIRTABLE_PAT (liaison avec l'app de suivi PENA), METEOFRANCE_APPLICATION_ID (prévision de pluie, écran Météo ;
+#   à défaut METEOFRANCE_API_KEY, clé longue que hPanel refuse le 16/12/2026)
 # Une variable de la section « Environnement » n'arrive dans l'application que si elle est reprise ci-dessous.
 # Jamais de valeur secrète dans ce fichier (il est versionné dans Git).
 services:
@@ -32,6 +33,7 @@ services:
       - SMTP_PASS=${STATION_SMTP_PASS}
       - SMTP_FROM=${STATION_SMTP_FROM}
       - SUIVI_AIRTABLE_PAT=${SUIVI_AIRTABLE_PAT}
+      - METEOFRANCE_APPLICATION_ID=${METEOFRANCE_APPLICATION_ID}
       - METEOFRANCE_API_KEY=${METEOFRANCE_API_KEY}
 
 networks:

@@ -17,8 +17,9 @@ import type { Prevision } from "@/lib/meteo-debit";
  * Service WCS ARPEGE 0,1° Europe du portail public de Météo-France. Serveur affiché par le portail (16/12/2026) :
  * https://public-api.meteofrance.fr/public/arpege/1.0 ; chemin du service, en-tête « apikey », échéance en secondes
  * depuis le run et point de grille : comme la bibliothèque meteole de la MAIF (github.com/MAIF/meteole, _arpege.py,
- * forecast.py, clients.py). Modifiable par METEOFRANCE_WCS_URL. La clé (METEOFRANCE_API_KEY) reste côté serveur,
- * jamais affichée ni journalisée.
+ * forecast.py, clients.py). Modifiable par METEOFRANCE_WCS_URL. Accès : METEOFRANCE_APPLICATION_ID (jeton OAuth2
+ * demandé à portail-api.meteofrance.fr/token, comme meteole) ou, à défaut, METEOFRANCE_API_KEY. Ces valeurs restent
+ * côté serveur, jamais affichées ni journalisées.
  */
 const WCS_DEFAUT = "https://public-api.meteofrance.fr/public/arpege/1.0/wcs/MF-NWP-GLOBAL-ARPEGE-01-EUROPE-WCS";
 /** Prévision conservée une heure dans le cache serveur : ARPEGE tourne toutes les 6 h. */
@@ -29,25 +30,56 @@ export type ResultatPrevision =
   | { etat: "non_configure" }
   | { etat: "erreur"; motif: string };
 
-async function requete(base: string, cle: string, params: [string, string][]): Promise<Response> {
+/** Authentification : clé API (en-tête apikey) ou jeton OAuth2 obtenu avec l'identifiant d'application. */
+type Acces = { cle: string } | { applicationId: string };
+
+const TOKEN_URL = "https://portail-api.meteofrance.fr/token";
+/** Jeton OAuth2 en mémoire du serveur : valable 1 h, renouvelé à 50 min ou dès un refus 401. */
+let jetonCache: { valeur: string; expire: number; pour: string } | null = null;
+
+async function jeton(applicationId: string, renouveler = false): Promise<string> {
+  if (!renouveler && jetonCache && jetonCache.pour === applicationId && Date.now() < jetonCache.expire) return jetonCache.valeur;
+  const reponse = await fetch(TOKEN_URL, {
+    method: "POST",
+    headers: { Authorization: `Basic ${applicationId}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=client_credentials",
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!reponse.ok) throw new Error(`jeton refusé, HTTP ${reponse.status}`);
+  const corps = (await reponse.json()) as { access_token?: string; expires_in?: number };
+  if (!corps.access_token) throw new Error("jeton absent de la réponse");
+  const duree = Math.min(corps.expires_in ?? 3600, 3600);
+  jetonCache = { valeur: corps.access_token, expire: Date.now() + Math.max(60, duree - 600) * 1000, pour: applicationId };
+  return corps.access_token;
+}
+
+async function requete(base: string, acces: Acces, params: [string, string][]): Promise<Response> {
   // L'opération (GetCapabilities, GetCoverage) fait partie du chemin, pas des paramètres.
   const operation = params.find(([k]) => k === "request")?.[1] ?? "";
   const qs = params.filter(([k]) => k !== "request").map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
-  const reponse = await fetch(`${base}/${operation}?${qs}`, {
-    headers: { apikey: cle, accept: "*/*" },
-    next: { revalidate: CACHE_S },
-    signal: AbortSignal.timeout(15_000),
-  });
+  const envoyer = async (renouveler: boolean) =>
+    fetch(`${base}/${operation}?${qs}`, {
+      headers: {
+        accept: "*/*",
+        ...("cle" in acces ? { apikey: acces.cle } : { Authorization: `Bearer ${await jeton(acces.applicationId, renouveler)}` }),
+      },
+      next: { revalidate: CACHE_S },
+      signal: AbortSignal.timeout(15_000),
+    });
+  let reponse = await envoyer(false);
+  // Jeton expiré ou invalidé : un seul nouvel essai avec un jeton neuf.
+  if (reponse.status === 401 && "applicationId" in acces) reponse = await envoyer(true);
   if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
   return reponse;
 }
 
-async function appeler(base: string, cle: string, params: [string, string][]): Promise<string> {
+async function appeler(base: string, cle: Acces, params: [string, string][]): Promise<string> {
   return (await requete(base, cle, params)).text();
 }
 
 /** Valeur au point : la réponse peut être un message GRIB2 ou un XML GML selon le service. */
-async function lireValeur(base: string, cle: string, params: [string, string][]): Promise<number | null> {
+async function lireValeur(base: string, cle: Acces, params: [string, string][]): Promise<number | null> {
   const octets = new Uint8Array(await (await requete(base, cle, params)).arrayBuffer());
   return valeurGrib(octets) ?? valeurPoint(new TextDecoder().decode(octets));
 }
@@ -57,7 +89,11 @@ async function lireValeur(base: string, cle: string, params: [string, string][])
  * Essaie le run ARPEGE le plus récent, puis les précédents si une échéance manque encore.
  */
 export async function lirePrevisionMeteoFrance(aujourdhui: string): Promise<ResultatPrevision> {
-  const cle = process.env.METEOFRANCE_API_KEY;
+  // Identifiant d'application (court, sans point) de préférence : le jeton OAuth2 est obtenu et renouvelé automatiquement.
+  // Les espaces et retours à la ligne collés par erreur sont retirés (ni une clé ni un identifiant n'en contiennent).
+  const applicationId = (process.env.METEOFRANCE_APPLICATION_ID ?? "").replace(/\s+/g, "");
+  const cleApi = (process.env.METEOFRANCE_API_KEY ?? "").replace(/\s+/g, "");
+  const cle: Acces | null = applicationId ? { applicationId } : cleApi ? { cle: cleApi } : null;
   if (!cle) return { etat: "non_configure" };
   const base = (process.env.METEOFRANCE_WCS_URL || WCS_DEFAUT).replace(/\/$/, "");
   const commun: [string, string][] = [["service", "WCS"], ["version", "2.0.1"]];

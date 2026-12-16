@@ -74,7 +74,7 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
   const prevision = meteoFrance.etat === "ok" ? meteoFrance.prevision : dernierePrevision(meteo);
   const absencePrevision =
     meteoFrance.etat === "non_configure"
-      ? "Prévision Météo-France non configurée (clé API à renseigner sur le serveur) et aucune prévision dans la table MÉTÉO."
+      ? "Prévision Météo-France non configurée (identifiant d'application ou clé API à renseigner sur le serveur) et aucune prévision dans la table MÉTÉO."
       : meteoFrance.etat === "erreur"
         ? `Prévision Météo-France momentanément indisponible (${meteoFrance.motif}) et aucune prévision dans la table MÉTÉO.`
         : "Aucune prévision disponible.";
