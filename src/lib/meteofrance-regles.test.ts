@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   couverturesAEssayer,
+  horizonSecondes,
+  pointDeGrille,
+  valeurGrib,
   couverturesDepuisCapacites,
   echeancesDuJour,
   joursPrevus,
@@ -71,5 +74,48 @@ describe("échéances et pluie du jour", () => {
   });
   it("journée commencée avant le run : non décrite", () => {
     expect(echeancesDuJour({ ...six, run: "2026-12-16T12:00:00Z" }, "2026-12-16")).toBeNull();
+  });
+});
+
+describe("appel WCS : échéance, point de grille, GRIB", () => {
+  const six: Couverture = { id: "a", run: "2026-12-16T00:00:00Z", cumulH: 6 };
+  it("échéance en secondes depuis le run", () => {
+    expect(horizonSecondes(six, "2026-12-17T06:00:00Z")).toBe(30 * 3600);
+  });
+  it("point de grille à 0,1°", () => {
+    expect(pointDeGrille(44.830667)).toBe(44.8);
+    expect(pointDeGrille(-0.691333)).toBe(-0.7);
+  });
+  it("cumul sur 24 h préféré : un seul appel par jour", () => {
+    const c = couverturesAEssayer([
+      lireCouverture(`${P}2026-12-16T00.00.00Z_PT1H`)!,
+      lireCouverture(`${P}2026-12-16T00.00.00Z_PT24H`)!,
+      lireCouverture(`${P}2026-12-16T00.00.00Z_PT6H`)!,
+    ]);
+    expect(c.map((x) => x.cumulH)).toEqual([24]);
+  });
+
+  // Message GRIB2 minimal : sections 0, 5 (gabarit 5.0) et 7, puis « 7777 ».
+  const grib = (R: number, E: number, D: number, bits: number, donnees: number[]) => {
+    const s5 = new Uint8Array(21);
+    const v5 = new DataView(s5.buffer);
+    v5.setUint32(0, 21); s5[4] = 5; v5.setUint32(5, 1); v5.setUint16(9, 0); v5.setFloat32(11, R);
+    v5.setUint16(15, E < 0 ? 0x8000 | -E : E); v5.setUint16(17, D < 0 ? 0x8000 | -D : D); s5[19] = bits;
+    const s7 = new Uint8Array(5 + donnees.length);
+    new DataView(s7.buffer).setUint32(0, s7.length); s7[4] = 7; s7.set(donnees, 5);
+    const s0 = new Uint8Array(16); s0.set([71, 82, 73, 66]); s0[7] = 2;
+    const fin = new Uint8Array([55, 55, 55, 55]);
+    const tout = new Uint8Array(s0.length + s5.length + s7.length + 4);
+    tout.set(s0); tout.set(s5, 16); tout.set(s7, 16 + s5.length); tout.set(fin, 16 + s5.length + s7.length);
+    return tout;
+  };
+  it("valeur constante (0 bit) : R / 10^D", () => {
+    expect(valeurGrib(grib(25, 0, 1, 0, []))).toBeCloseTo(2.5);
+  });
+  it("valeur codée sur 8 bits : (R + X × 2^E) / 10^D", () => {
+    expect(valeurGrib(grib(0, -1, 0, 8, [7]))).toBeCloseTo(3.5);
+  });
+  it("pas un GRIB : null", () => {
+    expect(valeurGrib(new TextEncoder().encode("<xml/>"))).toBeNull();
   });
 });

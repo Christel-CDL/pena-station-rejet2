@@ -4,15 +4,21 @@ import {
   couverturesAEssayer,
   couverturesDepuisCapacites,
   echeancesDuJour,
+  horizonSecondes,
   joursPrevus,
   pluieDuJour,
+  pointDeGrille,
+  valeurGrib,
   valeurPoint,
 } from "@/lib/meteofrance-regles";
 import type { Prevision } from "@/lib/meteo-debit";
 
 /**
- * Service WCS ARPEGE 0,1° Europe du portail public de Météo-France. Modifiable par METEOFRANCE_WCS_URL
- * si Météo-France change l'adresse. La clé (METEOFRANCE_API_KEY) reste côté serveur, jamais affichée ni journalisée.
+ * Service WCS ARPEGE 0,1° Europe du portail public de Météo-France. Serveur affiché par le portail (16/12/2026) :
+ * https://public-api.meteofrance.fr/public/arpege/1.0 ; chemin du service, en-tête « apikey », échéance en secondes
+ * depuis le run et point de grille : comme la bibliothèque meteole de la MAIF (github.com/MAIF/meteole, _arpege.py,
+ * forecast.py, clients.py). Modifiable par METEOFRANCE_WCS_URL. La clé (METEOFRANCE_API_KEY) reste côté serveur,
+ * jamais affichée ni journalisée.
  */
 const WCS_DEFAUT = "https://public-api.meteofrance.fr/public/arpege/1.0/wcs/MF-NWP-GLOBAL-ARPEGE-01-EUROPE-WCS";
 /** Prévision conservée une heure dans le cache serveur : ARPEGE tourne toutes les 6 h. */
@@ -23,15 +29,27 @@ export type ResultatPrevision =
   | { etat: "non_configure" }
   | { etat: "erreur"; motif: string };
 
-async function appeler(base: string, cle: string, params: [string, string][]): Promise<string> {
-  const qs = params.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
-  const reponse = await fetch(`${base}/${params.find(([k]) => k === "request")?.[1] ?? ""}?${qs}`, {
+async function requete(base: string, cle: string, params: [string, string][]): Promise<Response> {
+  // L'opération (GetCapabilities, GetCoverage) fait partie du chemin, pas des paramètres.
+  const operation = params.find(([k]) => k === "request")?.[1] ?? "";
+  const qs = params.filter(([k]) => k !== "request").map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+  const reponse = await fetch(`${base}/${operation}?${qs}`, {
     headers: { apikey: cle, accept: "*/*" },
     next: { revalidate: CACHE_S },
     signal: AbortSignal.timeout(15_000),
   });
   if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
-  return reponse.text();
+  return reponse;
+}
+
+async function appeler(base: string, cle: string, params: [string, string][]): Promise<string> {
+  return (await requete(base, cle, params)).text();
+}
+
+/** Valeur au point : la réponse peut être un message GRIB2 ou un XML GML selon le service. */
+async function lireValeur(base: string, cle: string, params: [string, string][]): Promise<number | null> {
+  const octets = new Uint8Array(await (await requete(base, cle, params)).arrayBuffer());
+  return valeurGrib(octets) ?? valeurPoint(new TextDecoder().decode(octets));
 }
 
 /**
@@ -61,16 +79,17 @@ export async function lirePrevisionMeteoFrance(aujourdhui: string): Promise<Resu
     const lire = async (echeance: string) => {
       if (valeurs.has(echeance) || echeance === c.run) return;
       try {
-        const xml = await appeler(base, cle, [
+        const lat = pointDeGrille(POINT_PREVISION.latitude);
+        const lon = pointDeGrille(POINT_PREVISION.longitude);
+        valeurs.set(echeance, await lireValeur(base, cle, [
           ...commun,
           ["request", "GetCoverage"],
           ["coverageid", c.id],
-          ["subset", `time(${echeance})`],
-          ["subset", `lat(${POINT_PREVISION.latitude})`],
-          ["subset", `long(${POINT_PREVISION.longitude})`],
+          ["subset", `time(${horizonSecondes(c, echeance)})`],
+          ["subset", `lat(${lat},${lat})`],
+          ["subset", `long(${lon},${lon})`],
           ["format", "application/wmo-grib"],
-        ]);
-        valeurs.set(echeance, valeurPoint(xml));
+        ]));
       } catch (e) {
         derniereErreur = e instanceof Error ? e.message : "erreur inconnue";
         valeurs.set(echeance, null);
