@@ -184,6 +184,16 @@ export function joursPrevus(aujourdhui: string): [string, string, string] {
   return [ajouterJours(aujourdhui, 1), ajouterJours(aujourdhui, 2), ajouterJours(aujourdhui, 3)];
 }
 
+/** Journée en cours puis J+1 à J+3 (demande du 17/12/2026 : la prévision du jour est affichée aussi). */
+export function joursAvecAujourdhui(aujourdhui: string): string[] {
+  return [aujourdhui, ...joursPrevus(aujourdhui)];
+}
+
+/** Liste de `n` journées consécutives à partir de `debut`. */
+export function joursDepuis(debut: string, n: number): string[] {
+  return Array.from({ length: n }, (_, i) => ajouterJours(debut, i));
+}
+
 /**
  * Échéances (ISO UTC) à demander pour couvrir la journée `jour`, de 00 h à 24 h TU.
  * - cumul de n heures : une échéance toutes les n heures, de 00 h + n à 24 h (chaque valeur = pluie des n heures écoulées) ;
@@ -237,4 +247,14 @@ export function runHeureParis(runIso: string): string {
       .map((x) => [x.type, x.value]),
   );
   return `${p.day}/${p.month} à ${Number(p.hour)} h`;
+}
+
+/** Runs utilisés, en heure de Paris : « 17/12 à 1 h », « 17/12 à 1 h et 13 h », « 16/12 à 19 h et 17/12 à 1 h ». */
+export function runsHeureParis(runs: string[]): string {
+  const parJour = new Map<string, string[]>();
+  for (const r of runs) {
+    const [jour, heure] = runHeureParis(r).split(" à ");
+    parJour.set(jour, [...(parJour.get(jour) ?? []), heure]);
+  }
+  return [...parJour.entries()].map(([jour, heures]) => `${jour} à ${heures.join(" et ")}`).join(" et ");
 }

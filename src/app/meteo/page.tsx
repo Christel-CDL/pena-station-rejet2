@@ -23,7 +23,7 @@ import { lireParametresBassin } from "@/lib/airtable/parametres-bassin";
 import { CLES_BASSIN, DEFINITIONS, valeursBassin, type ParametreBassin } from "@/lib/parametres-bassin";
 import { ParametreForm } from "./ParametreForm";
 import { lirePrevisionMeteoFrance, type ResultatPrevision } from "@/lib/meteofrance";
-import { joursPrevus, mmPluie, runHeureParis } from "@/lib/meteofrance-regles";
+import { joursDepuis, mmPluie, runsHeureParis } from "@/lib/meteofrance-regles";
 
 const A_RENSEIGNER = "à renseigner";
 const texteOuManque = (v: number | null, unite: string) => (v === null ? A_RENSEIGNER : unite ? `${nombre(v)} ${unite}` : nombre(v));
@@ -80,10 +80,12 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
       : meteoFrance.etat === "erreur"
         ? `Prévision Météo-France non obtenue (${meteoFrance.motif}) et aucune prévision dans la table MÉTÉO.`
         : "Aucune prévision disponible.";
-  // Pluie des 3 jours = somme des valeurs journalières affichées (au dixième) : même chiffre dans les cartes 1 et 2.
-  const pluie3j = prevision?.total != null ? prevision.jours.reduce<number>((t, j) => t + Math.round((j ?? 0) * 10) / 10, 0) : null;
-  const joursPrevision = prevision ? joursPrevus(prevision.date) : null;
-  const ruissele = volumeRuisselle(pluie3j, B.surfaceHa, B.coefRuissellement);
+  // Pluie de la période = somme des valeurs journalières affichées (au dixième) : même chiffre dans les cartes 1 et 2.
+  const pluiePeriode = prevision?.total != null ? prevision.jours.reduce<number>((t, j) => t + Math.round((j ?? 0) * 10) / 10, 0) : null;
+  const joursPrevision = prevision ? joursDepuis(prevision.debut, prevision.jours.length) : null;
+  const nbJours = joursPrevision?.length ?? 0;
+  const aujourdhui = maintenantParis().date;
+  const ruissele = volumeRuisselle(pluiePeriode, B.surfaceHa, B.coefRuissellement);
   const niveau = dernierNiveau(releves.filter((r) => r.retenu || apercu));
   const taux = tauxRemplissage(niveau?.cm ?? null, B.hauteurMaxCm);
   const qualite = plafondQualite(mesures, referentiel, apercu);
@@ -113,20 +115,20 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
         <div className="cartes">
           <section className="carte">
             <h2>1 · Prévision</h2>
-            <p className="chiffre">{pluie3j !== null ? `${mmPluie(pluie3j)} mm en 3 jours` : "—"}</p>
+            <p className="chiffre">{pluiePeriode !== null ? `${mmPluie(pluiePeriode)} mm en ${nbJours} jours` : "—"}</p>
             {prevision ? (
               <>
                 {/* Journées de 0 h à 24 h TU (de 1 h à 1 h, heure de Paris, en hiver) : cumul du modèle au point de grille. */}
                 <ul className="pluie-jours" title="Pluie prévue par journée, de 0 h à 24 h TU">
                   {(joursPrevision ?? []).map((jour, i) => (
                     <li key={jour}>
-                      {dateCourte(jour)} : {prevision.jours[i] === null ? "non disponible" : `${mmPluie(prevision.jours[i] as number)} mm`}
+                      {dateCourte(jour)}{jour === aujourdhui ? " (aujourd'hui)" : ""} : {prevision.jours[i] === null ? "non disponible" : `${mmPluie(prevision.jours[i] as number)} mm`}
                     </li>
                   ))}
                 </ul>
                 <p className="carte-note">
                   {meteoFrance.etat === "ok"
-                    ? `Source : Météo-France, modèle ARPEGE, calcul du ${runHeureParis(meteoFrance.run)}, secteur de Mérignac. Ordre de grandeur, pas une mesure.`
+                    ? `Source : Météo-France, modèle ARPEGE, calcul du ${runsHeureParis(meteoFrance.runs)}, secteur de Mérignac.`
                     : `Source : ${prevision.source || "table MÉTÉO"}, prévision du ${dateLongue(prevision.date)}.`}
                 </p>
               </>
@@ -136,10 +138,10 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
           </section>
           <section className="carte">
             <h2>2 · Volume ruisselé</h2>
-            <p className="chiffre">{ruissele === null ? "—" : `${nombre(ruissele)} m³ en 3 jours`}</p>
+            <p className="chiffre">{ruissele === null ? "—" : `${nombre(ruissele)} m³ en ${nbJours} jours`}</p>
             <p className="carte-note">
-              {joursPrevision ? `Du ${dateCourte(joursPrevision[0])} au ${dateCourte(joursPrevision[2])} : ` : ""}
-              pluie prévue ({pluie3j === null ? "—" : `${mmPluie(pluie3j)}\u00a0mm`}) × surface du bassin versant ({texteOuManque(B.surfaceHa, "ha")}) × coefficient de ruissellement ({B.coefRuissellement === null ? A_RENSEIGNER : nombre(B.coefRuissellement)}).
+              {joursPrevision ? `Du ${dateCourte(joursPrevision[0])} au ${dateCourte(joursPrevision[nbJours - 1])} : ` : ""}
+              pluie prévue ({pluiePeriode === null ? "—" : `${mmPluie(pluiePeriode)}\u00a0mm`}) × surface du bassin versant ({texteOuManque(B.surfaceHa, "ha")}) × coefficient de ruissellement ({B.coefRuissellement === null ? A_RENSEIGNER : nombre(B.coefRuissellement)}).
             </p>
           </section>
           <section className="carte">
