@@ -62,6 +62,7 @@ export const CHAMPS_CORRIGEABLES: Champ[] = [
   { cle: "echantillons", libelle: "Échantillons envoyés", type: "case", airtable: R.ECHANTILLONS },
   { cle: "refEchantillons", libelle: "Référence des échantillons", type: "texte", airtable: R.REF_ECHANTILLONS, max: 200 },
   { cle: "observations", libelle: "Observations", type: "texte", airtable: R.OBSERVATIONS, max: 2000 },
+  { cle: "compteRendu", libelle: "Compte rendu du passage", type: "texte", airtable: R.COMPTE_RENDU, max: 2500 },
   { cle: "valide", libelle: "Validé CDL", type: "case", airtable: R.VALIDE_CDL },
 ];
 
@@ -74,6 +75,7 @@ export function valeurActuelle(r: ReleveCorrigeable, cle: string): Valeur {
     case "echantillons": return r.echantillons;
     case "refEchantillons": return r.refEchantillons;
     case "observations": return r.observations;
+    case "compteRendu": return r.compteRendu;
     case "valide": return r.valide;
     default: return (r as unknown as Record<string, number | null>)[cle] ?? null;
   }

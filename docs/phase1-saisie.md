@@ -8,7 +8,15 @@ Permission `saisir_passage` : prestataire (SOLREM) et administratrice. Le droit 
 
 ## Ce qui est enregistré
 
-Une ligne dans **RELEVÉS D'EXPLOITATION** : date, heure, état du rejet (Rejet ouvert, Recirculation, Pas de rejet), pH / température / conductivité / turbidité en entrée et en sortie, index compteur, débit, niveau du bassin (hauteur d'eau en cm, telle qu'indiquée par les sondes de niveau ou la pige), état des voyants boues et hydrocarbures du coffret d'alarme du décanteur lamellaire (vert, rouge ou non relevé, choix obligatoire depuis le 10/12/2026 ; rouge : événement « Vidange » au journal et e-mail, voir `docs/alertes.md`), pluie lue au pluviomètre manuel du site (mm, facultatif, saisie manuelle, depuis le 10/12/2026), échantillons envoyés et leur référence, observations.
+Une ligne dans **RELEVÉS D'EXPLOITATION** : date, heure, état du rejet (Rejet ouvert, Recirculation, Pas de rejet), pH / température / conductivité / turbidité en entrée et en sortie, index compteur, débit, niveau du bassin (hauteur d'eau en cm, telle qu'indiquée par les sondes de niveau ou la pige), état des voyants boues et hydrocarbures du coffret d'alarme du décanteur lamellaire (vert, rouge ou non relevé, choix obligatoire depuis le 10/12/2026 ; rouge : événement « Vidange » au journal et e-mail, voir `docs/alertes.md`), pluie lue au pluviomètre manuel du site (mm, facultatif, saisie manuelle, depuis le 10/12/2026), échantillons envoyés et leur référence, observations, **compte rendu du passage** (obligatoire depuis le 17/12/2026, voir ci-dessous).
+
+### Compte rendu du passage (décision du 17/12/2026)
+
+À la demande de Christel Lacome (17/12/2026), chaque saisie se termine par un compte rendu : l'intervenant coche ce qu'il a fait (mesures in situ, relevé du compteur et du bassin, lecture du pluviomètre, prélèvement pour le laboratoire, réglage du débit, contre-lavage ou nettoyage — à porter aussi au carnet de maintenance —, autre) et écrit en quelques mots ce qu'il a fait et constaté (10 caractères au moins, 2 000 au plus ; pas de nom de personne). Le texte enregistré dans « Compte rendu du passage » commence par « Actions : … ».
+
+Chaque saisie ajoute en outre au journal d'exploitation un événement de type « Passage », statut « Pour information » : titre « Passage {organisme} », description = compte rendu + résumé des valeurs relevées (état du rejet, index, débit, hauteur, pH de sortie, pluviomètre, voyants, échantillons) + observations, source « Saisie terrain du jj/mm/aaaa à hh:mm ({organisme}) », présence SOLREM si l'intervenant est de SOLREM. Ces événements ne sont pas proposés à l'app de suivi PENA. Les passages SOLREM du 15 et du 17/12/2026, antérieurs à cette règle, ont été portés au journal le 17/12/2026 à la demande de l'administratrice.
+
+Le compte rendu se corrige comme les autres champs (administratrice seule, motif obligatoire, `docs/corrections-saisie.md`).
 
 - Signature : Auteur (nom du compte), Saisi par (lien UTILISATEURS), Organisme déduit de l'organisation du compte, Origine « Formulaire ». Horodatage automatique Airtable (« Enregistré le »).
 - « Validé CDL » n'est jamais coché par la saisie : la validation reste à l'administratrice.

@@ -4,20 +4,47 @@
 // - elles sont ensuite proposées à l'app de suivi du dossier ICPE, dans sa file « Entrées à valider » :
 //   rien n'est publié dans son journal sans validation de l'administratrice.
 import type { NouvelEvenement } from "@/lib/exploitation";
-import type { Saisie } from "@/lib/saisie-regles";
+import { texteCompteRendu, type Saisie } from "@/lib/saisie-regles";
 import { dateLongue, nombre } from "@/lib/format";
 
 /** Organisme du relevé, tel qu'il figure dans Airtable (« SOLREM », « PENA Métaux »…), ou null. */
 type Organisme = string | null;
 
+/** Résumé du relevé pour le journal : état du rejet et valeurs relevées, sans nom de personne. */
+export function resumeReleve(s: Saisie): string {
+  const m = s.mesures;
+  const voyant = (v: string | null) => (v ? v.toLowerCase() : "non relevé");
+  return [
+    `Relevé de ${s.heure} : ${s.etat.toLowerCase()}`,
+    m.index !== undefined ? `index compteur ${nombre(m.index)} m³` : "",
+    m.debit !== undefined ? `débit instantané ${nombre(m.debit)} m³/h` : "",
+    m.hauteur !== undefined ? `hauteur d'eau du bassin ${nombre(m.hauteur)} cm` : "",
+    m.phSortie !== undefined ? `pH sortie ${nombre(m.phSortie)}` : "",
+    m.pluie !== undefined ? `pluviomètre ${nombre(m.pluie)} mm` : "",
+    `voyants du décanteur : boues ${voyant(s.voyants.voyantBoues)}, hydrocarbures ${voyant(s.voyants.voyantHc)}`,
+    s.echantillons ? `échantillons envoyés au laboratoire${s.refEchantillons ? ` (${s.refEchantillons})` : ""}` : "",
+  ].filter(Boolean).join(" ; ") + ".";
+}
+
 /**
- * Événements du journal déduits d'une saisie : passage en recirculation (si le relevé précédent
- * n'était pas déjà en recirculation) et panne signalée par l'intervenant.
+ * Événements du journal déduits d'une saisie : le passage lui-même avec son compte rendu (depuis le 17/12/2026),
+ * le passage en recirculation (si le relevé précédent n'était pas déjà en recirculation) et la panne signalée.
  */
 export function evenementsDeSaisie(s: Saisie, etatPrecedent: string | null, organisme: Organisme): NouvelEvenement[] {
   const source = `Saisie terrain du ${dateLongue(s.date)} à ${s.heure}${organisme ? ` (${organisme})` : ""}`;
   const presenceSolrem = organisme === "SOLREM";
-  const evenements: NouvelEvenement[] = [];
+  const evenements: NouvelEvenement[] = [
+    {
+      date: s.date,
+      titre: organisme ? `Passage ${organisme}` : "Passage",
+      type: "Passage",
+      statut: "Pour information",
+      description: [texteCompteRendu(s.actions, s.compteRendu), resumeReleve(s), s.observations ? `Observations : ${s.observations}` : ""].filter(Boolean).join("\n"),
+      incidence: "",
+      source,
+      presenceSolrem,
+    },
+  ];
   if (s.etat === "Recirculation" && etatPrecedent !== "Recirculation") {
     const ph = s.mesures.phSortie;
     evenements.push({

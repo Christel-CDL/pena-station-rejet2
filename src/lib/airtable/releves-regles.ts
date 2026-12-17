@@ -24,6 +24,7 @@ export type Releve = {
   volumeJour: number | null;
   auteur: string;
   observations: string;
+  compteRendu: string; // compte rendu du passage (obligatoire en saisie depuis le 17/12/2026 ; vide avant)
   valide: boolean; // case « Validé CDL »
   retenu: boolean; // affiché et utilisé dans les calculs : voir estRetenu
 };
@@ -82,6 +83,7 @@ export function versReleve(id: string, c: Record<string, unknown>): Releve | nul
     volumeJour: n(c[R.VOLUME_JOUR]),
     auteur: t(c[R.AUTEUR]),
     observations: t(c[R.OBSERVATIONS]),
+    compteRendu: t(c[R.COMPTE_RENDU]),
     valide: c[R.VALIDE_CDL] === true,
     retenu: estRetenu(c),
   };

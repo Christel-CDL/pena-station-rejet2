@@ -4,6 +4,10 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { can } from "@/lib/auth/roles";
 import { listerUtilisateurs } from "@/lib/airtable/utilisateurs";
 import { lirePassages } from "@/lib/airtable/passages";
+import { lireReleves } from "@/lib/airtable/releves";
+import type { Releve } from "@/lib/airtable/releves-regles";
+import { recapPassage } from "@/lib/exploitation";
+import { Fenetre } from "@/components/Fenetre";
 import {
   grilleMois,
   intervenantsPour,
@@ -45,6 +49,13 @@ export default async function PassagesPage({ searchParams }: { searchParams: Pro
         <main className="tableau"><p role="alert" className="alerte">Les données Airtable sont momentanément inaccessibles. Réessayez dans quelques minutes.</p></main>
       </>
     );
+  }
+  // Relevés liés aux passages réalisés (récapitulatif, demande du 17/12/2026) : lecture séparée, son échec ne bloque pas l'écran.
+  let releves: Map<string, Releve> | null = null;
+  try {
+    releves = new Map((await lireReleves()).map((r) => [r.id, r]));
+  } catch (e) {
+    console.error("[passages] relevés illisibles :", e instanceof Error ? e.message : "erreur inconnue");
   }
   // Intervenant affiché avec son organisation (SOLREM ou personnel PENA), dans le calendrier comme dans la liste.
   const parId = new Map(utilisateurs.map((u) => [u.id, u]));
@@ -119,7 +130,7 @@ export default async function PassagesPage({ searchParams }: { searchParams: Pro
             ) : (
               <div className="defilement" tabIndex={0} role="region" aria-label="Liste des passages">
                 <table className="conformite">
-                  <thead><tr><th scope="col">Date</th><th scope="col">Créneau</th><th scope="col">Attribué à</th><th scope="col">Motif</th><th scope="col">Statut</th>{peutPlanifier && <th scope="col">Action</th>}</tr></thead>
+                  <thead><tr><th scope="col">Date</th><th scope="col">Créneau</th><th scope="col">Attribué à</th><th scope="col">Motif</th><th scope="col">Statut</th><th scope="col">Compte rendu</th>{peutPlanifier && <th scope="col">Action</th>}</tr></thead>
                   <tbody>
                     {duMois.map((p) => (
                       <tr key={p.id}>
@@ -128,6 +139,21 @@ export default async function PassagesPage({ searchParams }: { searchParams: Pro
                         <td>{attribution(p.intervenantIds)}</td>
                         <td>{p.motif || "—"}{p.imprevu ? " (imprévu)" : ""}</td>
                         <td><span className={`puce ${CLASSE_STATUT[p.affiche]}`}>{p.affiche}</span></td>
+                        <td>
+                          {(() => {
+                            const r = p.releveIds.map((id) => releves?.get(id)).find((x): x is Releve => !!x);
+                            if (!r) return p.affiche === "Réalisé" ? (releves ? "Pas de relevé lié" : "Illisible") : "—";
+                            return (
+                              <Fenetre libelle="Compte rendu" titre={`Passage du ${dateCourte(p.date)}`}>
+                                <dl className="recap-passage">
+                                  {recapPassage(r).map((l) => (
+                                    <div key={l.libelle}><dt>{l.libelle}</dt><dd>{l.valeur}</dd></div>
+                                  ))}
+                                </dl>
+                              </Fenetre>
+                            );
+                          })()}
+                        </td>
                         {peutPlanifier && (
                           <td>
                             {p.affiche === "Prévu" && peutAnnuler(utilisateur.role, p, utilisateurs) && (

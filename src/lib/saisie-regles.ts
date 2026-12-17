@@ -47,6 +47,27 @@ export const VOYANTS = {
 export type CleVoyant = keyof typeof VOYANTS;
 export const CLES_VOYANTS = Object.keys(VOYANTS) as CleVoyant[];
 
+/**
+ * Compte rendu du passage, obligatoire depuis le 17/12/2026 (demande de Christel Lacome) : ce que l'intervenant
+ * a fait et constaté. Repris au relevé (« Compte rendu du passage ») et au journal d'exploitation (type « Passage »).
+ */
+export const ACTIONS_PASSAGE = [
+  "Mesures in situ",
+  "Relevé du compteur et du bassin",
+  "Lecture du pluviomètre",
+  "Prélèvement pour le laboratoire",
+  "Réglage du débit",
+  "Contre-lavage ou nettoyage (à porter aussi au carnet de maintenance)",
+  "Autre",
+] as const;
+export const COMPTE_RENDU_MIN = 10;
+export const COMPTE_RENDU_MAX = 2000;
+
+/** Texte enregistré : actions cochées sur la première ligne, puis le compte rendu de l'intervenant. */
+export function texteCompteRendu(actions: string[], compteRendu: string): string {
+  return [actions.length ? `Actions : ${actions.join(", ")}.` : "", compteRendu].filter(Boolean).join("\n");
+}
+
 export type Saisie = {
   date: string;
   heure: string;
@@ -59,6 +80,8 @@ export type Saisie = {
   refEchantillons: string;
   observations: string;
   panne: boolean; // panne ou anomalie d'équipement signalée : événement « Incident » au journal
+  actions: string[]; // actions du passage cochées (ACTIONS_PASSAGE)
+  compteRendu: string; // ce que l'intervenant a fait et constaté (obligatoire)
   intervenantId: string | null; // saisie pour le compte d'un intervenant (pilotage, fiche papier) ; null = soi-même
 };
 
@@ -208,13 +231,15 @@ export function validerSaisie(
   const panne = brut.panne === "on";
   if (panne && !observations) erreurs.push({ champ: "observations", message: "Panne signalée : décrivez-la en observation (équipement, symptôme)." });
 
-  const voyantReleve = CLES_VOYANTS.some((c) => voyants[c] !== null);
-  if (Object.keys(mesures).length === 0 && !voyantReleve && !observations && !echantillons && erreurs.length === 0) {
-    erreurs.push({ champ: "observations", message: "Saisie vide : renseignez au moins une mesure, un voyant, un échantillon ou une observation." });
+  const actions = (brut.actions ?? "").split("|").filter((a) => (ACTIONS_PASSAGE as readonly string[]).includes(a));
+  const compteRendu = (brut.compteRendu ?? "").trim().slice(0, COMPTE_RENDU_MAX);
+  if (compteRendu.length < COMPTE_RENDU_MIN) {
+    erreurs.push({ champ: "compteRendu", message: "Compte rendu du passage : écrivez ce que vous avez fait et constaté (quelques mots au moins)." });
   }
+  // Saisie « vide » : plus possible depuis le compte rendu obligatoire (un passage sans mesure reste un passage).
 
   if (erreurs.length > 0 || !etat) return { ok: false, erreurs };
-  return { ok: true, valeur: { date, heure, etat, passageId, motifImprevu, mesures, voyants, echantillons, refEchantillons, observations, panne, intervenantId } };
+  return { ok: true, valeur: { date, heure, etat, passageId, motifImprevu, mesures, voyants, echantillons, refEchantillons, observations, panne, actions, compteRendu, intervenantId } };
 }
 
 /**

@@ -34,10 +34,11 @@ export type EtatSaisie = {
   envoi?: number; // change à chaque réponse : le formulaire reprend les valeurs renvoyées, ou se vide après réussite
 };
 
-const CHAMPS = ["date", "heure", "etat", "passage", "motif", "intervenant", "echantillons", "refEchantillons", "observations", "panne", ...CLES_MESURES, ...CLES_VOYANTS];
+const CHAMPS = ["date", "heure", "etat", "passage", "motif", "intervenant", "echantillons", "refEchantillons", "observations", "panne", "compteRendu", ...CLES_MESURES, ...CLES_VOYANTS];
 
 /**
- * Recirculation et panne : événement au journal de l'application, puis proposition à l'app de suivi PENA.
+ * Passage (compte rendu, depuis le 17/12/2026), recirculation et panne : événements au journal de l'application ;
+ * recirculation, panne et voyant rouge sont ensuite proposés à l'app de suivi PENA.
  * Le relevé est déjà enregistré : un échec ici est signalé, il n'annule rien.
  */
 async function journaliser(s: Saisie, precedent: string | null, organisme: string | null, alertes: Alerte[]): Promise<string[]> {
@@ -68,7 +69,9 @@ export async function enregistrerPassage(_prec: EtatSaisie, formData: FormData):
   if (!utilisateur || !can(utilisateur.role, "saisir_passage")) {
     return { statut: "erreur", message: "Vous n'avez pas le droit d'enregistrer une saisie terrain." };
   }
-  const brut = Object.fromEntries(CHAMPS.map((k) => [k, String(formData.get(k) ?? "")]));
+  const brut: Record<string, string> = Object.fromEntries(CHAMPS.map((k) => [k, String(formData.get(k) ?? "")]));
+  // Actions du passage : cases multiples, transmises ensemble (filtrées par validerSaisie).
+  brut.actions = formData.getAll("actions").map(String).join("|");
   const pourAutrui = utilisateur.role === "pilotage";
   let passageMisAJour: boolean;
   let alertes: string[];

@@ -207,6 +207,8 @@ export const RELEVES_FIELDS = {
   VOYANT_BOUES: "fldzsYbFPGS8dGV3D",
   VOYANT_HC: "fldexFNz17HT2JsG7",
   PLUIE: "fld7zEWo3FP4IgkjR",
+  // Compte rendu du passage (créé le 17/12/2026) : actions cochées et texte de l'intervenant, obligatoire en saisie.
+  COMPTE_RENDU: "fldvDEHdmYdwE1R6Y",
 } as const;
 
 // Commentaires d'analyse signés (table créée le 08/12/2026).

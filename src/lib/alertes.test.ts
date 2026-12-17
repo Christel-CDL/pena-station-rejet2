@@ -8,7 +8,7 @@ type V = Saisie["voyants"];
 const s = (mesures: Saisie["mesures"] = {}, voyants: Partial<V> = {}, etat: Saisie["etat"] = "Rejet ouvert"): Saisie => ({
   date: "2026-12-10", heure: "09:30", etat, passageId: "a", motifImprevu: null, mesures,
   voyants: { voyantBoues: null, voyantHc: null, ...voyants },
-  echantillons: false, refEchantillons: "", observations: "", panne: false, intervenantId: null,
+  echantillons: false, refEchantillons: "", observations: "", panne: false, actions: [], compteRendu: "RAS", intervenantId: null,
 });
 
 describe("alertes d'une saisie terrain", () => {
