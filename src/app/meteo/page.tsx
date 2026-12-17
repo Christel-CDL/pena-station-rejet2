@@ -21,6 +21,7 @@ import { EnTete } from "@/components/EnTete";
 import { lireParametresBassin } from "@/lib/airtable/parametres-bassin";
 import { CLES_BASSIN, DEFINITIONS, valeursBassin, type ParametreBassin } from "@/lib/parametres-bassin";
 import { ParametreForm } from "./ParametreForm";
+import { lirePrevisionMeteoFrance, type ResultatPrevision } from "@/lib/meteofrance";
 
 const A_RENSEIGNER = "à renseigner";
 const texteOuManque = (v: number | null, unite: string) => (v === null ? A_RENSEIGNER : unite ? `${nombre(v)} ${unite}` : nombre(v));
@@ -62,7 +63,21 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
   const B = valeursBassin(parametres);
   const peutParametrer = can(utilisateur.role, "parametrer_bassin");
 
-  const prevision = dernierePrevision(meteo);
+  // Prévision Météo-France (ARPEGE) ; à défaut, dernière prévision saisie dans la table MÉTÉO.
+  let meteoFrance: ResultatPrevision;
+  try {
+    meteoFrance = await lirePrevisionMeteoFrance(maintenantParis().date);
+  } catch (e) {
+    meteoFrance = { etat: "erreur", motif: e instanceof Error ? e.message : "erreur inconnue" };
+  }
+  if (meteoFrance.etat === "erreur") console.error("[meteo] prévision Météo-France indisponible :", meteoFrance.motif);
+  const prevision = meteoFrance.etat === "ok" ? meteoFrance.prevision : dernierePrevision(meteo);
+  const absencePrevision =
+    meteoFrance.etat === "non_configure"
+      ? "Prévision Météo-France non configurée (identifiant d'application ou clé API à renseigner sur le serveur) et aucune prévision dans la table MÉTÉO."
+      : meteoFrance.etat === "erreur"
+        ? `Prévision Météo-France momentanément indisponible (${meteoFrance.motif}) et aucune prévision dans la table MÉTÉO.`
+        : "Aucune prévision disponible.";
   const ruissele = volumeRuisselle(prevision?.total ?? null, B.surfaceHa, B.coefRuissellement);
   const niveau = dernierNiveau(releves.filter((r) => r.retenu || apercu));
   const qualite = plafondQualite(mesures, referentiel, apercu);
@@ -95,8 +110,8 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
             <p className="chiffre">{prevision?.total != null ? `${nombre(prevision.total)} mm sur 72 h` : "—"}</p>
             <p className="carte-note">
               {prevision
-                ? `J+1 · J+2 · J+3 : ${prevision.jours.map((j) => (j === null ? "—" : nombre(j))).join(" · ")} mm, au ${dateLongue(prevision.date)}${prevision.source ? ` (${prevision.source})` : ""}. Pas journalier ; le pas horaire viendra avec la phase 3.`
-                : "Aucune prévision dans la table MÉTÉO."}
+                ? `J+1 · J+2 · J+3 : ${prevision.jours.map((j) => (j === null ? "—" : nombre(j))).join(" · ")} mm, au ${dateLongue(prevision.date)}${prevision.source ? ` (${prevision.source})` : ""}. ${meteoFrance.etat === "ok" ? "Journées de 0 h à 24 h TU, cumul du modèle au point de grille le plus proche (maille d'environ 10 km) : un ordre de grandeur, pas une mesure. " : ""}Pas journalier ; le pas horaire viendra avec la phase 3.`
+                : absencePrevision}
             </p>
           </section>
           <section className="carte">
