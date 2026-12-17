@@ -78,6 +78,12 @@ export default async function MaintenancePage({ searchParams }: { searchParams: 
           Carnet chronologique des interventions sur les équipements de l&apos;unité de traitement du rejet 2 : étalonnages, vérifications,
           nettoyages, contre-lavages, réparations, vidanges. Repères et localisations suivent le PID de l&apos;installation transmis par SOLREM.
         </p>
+        {organes.some((o) => o.actif && o.niveau === "Ensemble du contrat") && !organes.some((o) => o.actif && o.niveau !== "Ensemble du contrat") && (
+          <p className="info">
+            En attendant le PID de l&apos;installation, les interventions se rattachent aux ensembles du bordereau du contrat, sans repère ni localisation.
+            Les organes (sondes, pompes, électrovannes…) seront ajoutés à réception du PID.
+          </p>
+        )}
 
         {!carnetOuvert(organes) ? (
           <p className="vide">
