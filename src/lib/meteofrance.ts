@@ -101,7 +101,8 @@ export async function lirePrevisionMeteoFrance(aujourdhui: string): Promise<Resu
 
   let capacites: string;
   try {
-    capacites = await appeler(base, cle, [...commun, ["request", "GetCapabilities"]]);
+    // « language » est obligatoire pour GetCapabilities d'après la description OpenAPI du portail (swagger ARPEGE 1.0).
+    capacites = await appeler(base, cle, [...commun, ["request", "GetCapabilities"], ["language", "eng"]]);
   } catch (e) {
     return { etat: "erreur", motif: `liste des runs illisible (${e instanceof Error ? e.message : "erreur inconnue"})` };
   }
