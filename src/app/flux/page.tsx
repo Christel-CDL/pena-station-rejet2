@@ -111,9 +111,16 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
   const avecDonnees = colonnes.filter((c) => c.pluie !== null || c.volume !== null || c.hauteur !== null || c.recirculation);
   const index = dernierIndex(releves);
   const niveau = [...releves].filter((r) => r.hauteur !== null).sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure)).at(-1);
-  const meteoDuJour = [...meteo].filter((m) => m.date <= aujourdhui).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
-  const pluie7j = meteo.filter((m) => m.date > decalerJours(aujourdhui, -7) && m.date <= aujourdhui);
-  const cumul7j = pluie7j.reduce((s, m) => s + (m.pluieSite ?? m.pluieMerignac ?? 0), 0);
+  // Dernière prévision enregistrée dans MÉTÉO (la journée même s'y ajoute depuis le 17/12/2026).
+  const meteoDuJour = [...meteo]
+    .filter((m) => m.date <= aujourdhui && ((m.previsionJour ?? null) !== null || m.previsions.some((p) => p !== null)))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .at(-1);
+  const previsionsDuJour = meteoDuJour ? [...((meteoDuJour.previsionJour ?? null) !== null ? [meteoDuJour.previsionJour as number] : []), ...meteoDuJour.previsions] : null;
+  // Pluie des 7 derniers jours : mêmes règles que le graphique (pluviomètre, sinon MÉTÉO) ; un jour sans valeur ne compte pas 0.
+  const pluie7j = construireJours(meteo, releves, decalerJours(aujourdhui, -6), aujourdhui).filter((j) => j.pluie !== null);
+  const cumul7j = pluie7j.reduce((s, j) => s + (j.pluie as number), 0);
+  const pluviometre7j = pluie7j.some((j) => j.pluieSource === "pluviometre");
 
   // Graphiques : prélèvements avec rejet (ou devenir à confirmer) seulement ; flux quantifiés en % de la VLE flux.
   // Référence avant finition (sortie du décanteur) à gauche, unité de finition à droite (demande du 10/12/2026) :
@@ -330,24 +337,30 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
             <section className="carte">
               <h3>Pluie sur 7 jours</h3>
               <p className="chiffre">{pluie7j.length > 0 ? `${nombre(cumul7j)} mm` : "—"}</p>
-              <p className="note">Pluviomètre du site s&apos;il est renseigné, sinon station Météo-France de Mérignac (33281001).</p>
+              <p className="note">
+                Pluviomètre du site (lecture portée au jour du relevé{pluviometre7j ? ", elle peut couvrir des jours plus anciens" : ""}), sinon station Météo-France de Mérignac (33281001).
+              </p>
             </section>
             <section className="carte">
               <h3>Prévisions</h3>
               <p className="chiffre">
-                {meteoDuJour && meteoDuJour.previsions.some((p) => p !== null)
-                  ? meteoDuJour.previsions.map((p) => (p === null ? "—" : `${nombre(p)}`)).join(" · ") + " mm"
+                {previsionsDuJour && previsionsDuJour.some((p) => p !== null)
+                  ? previsionsDuJour.map((p) => (p === null ? "—" : `${nombre(p)}`)).join(" · ") + " mm"
                   : "—"}
               </p>
-              <p className="note">{meteoDuJour ? `J+1 · J+2 · J+3, au ${dateLongue(meteoDuJour.date)}.` : "Aucune donnée météo."}</p>
+              <p className="note">
+                {meteoDuJour
+                  ? `${(meteoDuJour.previsionJour ?? null) !== null ? "Jour même · " : ""}J+1 · J+2 · J+3, au ${dateLongue(meteoDuJour.date)}.`
+                  : "Aucune donnée météo."}
+              </p>
             </section>
           </div>
           <p className="explication">
             {periode === "route"
               ? "Depuis la mise en route, une colonne par mois : pluie et volume traité cumulés sur le mois, niveau du bassin moyenné sur les relevés du mois. "
-              : "Une colonne par jour. Fond gris : recirculation constatée au passage. Volume en bleu clair : écart d'index couvrant plusieurs jours, porté au jour du relevé. "}
-            Sources : relevés de passage validés (volume du jour, à défaut écart d&apos;index du compteur avec le relevé précédent ; niveau du bassin) et table MÉTÉO.
-            Le pluviomètre, les débitmètres et le raccordement des sondes de niveau à l&apos;application (phase 2) prendront le relais.
+              : "Une colonne par jour. Fond gris : recirculation constatée au passage. Barre en bleu clair : valeur couvrant plusieurs jours, portée au jour du relevé (pluie lue au pluviomètre depuis le relevé précédent, volume tiré d'un écart d'index). "}
+            Sources : relevés de passage validés (pluie lue au pluviomètre du site, posé le 17/12/2026 ; volume du jour, à défaut écart d&apos;index du compteur avec le relevé précédent ; niveau du bassin) et table MÉTÉO (Mérignac pour les jours sans lecture du pluviomètre).
+            Les débitmètres et le raccordement des sondes de niveau à l&apos;application (phase 2) prendront le relais.
           </p>
           <div className="graphique-exploitation"><GraphiqueBassin colonnes={colonnes} mode={periode === "route" ? "mois" : "jour"} niveau={libelleNiveau} /></div>
           <details>
@@ -370,8 +383,14 @@ export default async function FluxPage({ searchParams }: { searchParams: Promise
                       <tr key={c.cle}>
                         <th scope="row">{c.etiquette}</th>
                         <td>
-                          {c.pluie === null ? "—" : `${nombre(c.pluie)} mm`}
-                          {periode === "route" ? <span className="unite"> ({c.joursPluie} j)</span> : j?.pluieSource === "merignac" ? <span className="unite"> (Mérignac)</span> : null}
+                          {c.pluie === null ? (j?.pluieDans ? `compris dans la lecture du ${dateCourte(j.pluieDans)}` : "—") : `${nombre(c.pluie)} mm`}
+                          {periode === "route" ? (
+                            <span className="unite"> ({c.joursPluie} j)</span>
+                          ) : j?.pluieSource === "merignac" ? (
+                            <span className="unite"> (Mérignac)</span>
+                          ) : j?.pluieSource === "pluviometre" ? (
+                            <span className="unite">{j.pluieDepuis ? ` (pluviomètre, depuis le ${dateCourte(j.pluieDepuis)})` : " (pluviomètre)"}</span>
+                          ) : null}
                         </td>
                         <td>
                           {c.volume === null ? "—" : `${nombre(c.volume)} m³`}

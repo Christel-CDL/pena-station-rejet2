@@ -47,12 +47,20 @@ export function capaciteStation(referentiel: Referentiel): number {
  */
 export type Prevision = { date: string; debut: string; source: string; jours: (number | null)[]; total: number | null };
 
-/** Prévision la plus récente (J+1 à J+3) ; total sur 72 h seulement si les trois jours sont connus. */
+/**
+ * Prévision la plus récente de la table MÉTÉO : journée même (si enregistrée, depuis le 17/12/2026) puis J+1 à J+3 ;
+ * total seulement si tous les jours sont connus.
+ */
 export function dernierePrevision(meteo: Meteo[]): Prevision | null {
-  const m = [...meteo].filter((x) => x.previsions.some((p) => p !== null)).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const m = [...meteo]
+    .filter((x) => (x.previsionJour ?? null) !== null || x.previsions.some((p) => p !== null))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .at(-1);
   if (!m) return null;
-  const total = m.previsions.every((p) => p !== null) ? (m.previsions as number[]).reduce((s, p) => s + p, 0) : null;
-  return { date: m.date, debut: decalerJours(m.date, 1), source: m.source, jours: [...m.previsions], total };
+  const avecJour = (m.previsionJour ?? null) !== null;
+  const jours = avecJour ? [m.previsionJour as number, ...m.previsions] : [...m.previsions];
+  const total = jours.every((p) => p !== null) ? (jours as number[]).reduce((s, p) => s + p, 0) : null;
+  return { date: m.date, debut: avecJour ? m.date : decalerJours(m.date, 1), source: m.source, jours, total };
 }
 
 /** Volume ruisselé (m³) = pluie (mm) × surface (ha) × 10 × coefficient ; null si un terme manque. */
@@ -106,6 +114,19 @@ export function plafondQualite(d: DonneesMesures, referentiel: Referentiel, incl
     return { date: p.date, parametre: max.parametre, m3h: max.m3h, concentrationMgL: l.mesure.valeur as number, fluxMaxGj: l.seuil!.fluxMax as number };
   }
   return null;
+}
+
+/**
+ * Débit conseillé de la Vue d'ensemble : plafond qualité de la dernière analyse (VLE flux ÷ concentration ÷ 24 h), jamais
+ * au-delà de la capacité de l'unité. Le plafond qualité suppose une concentration inchangée quand le débit augmente :
+ * au-delà des paliers testés, c'est une extrapolation, d'où la borne (correction du 17/12/2026 : 330 m³/h affichés).
+ */
+export function conseilVueEnsemble(
+  qualite: { parametre: string; m3h: number } | null,
+  capacite: number,
+): { m3h: number; limitant: "capacité" | "qualité" } | null {
+  if (!qualite) return null;
+  return qualite.m3h < capacite ? { m3h: qualite.m3h, limitant: "qualité" } : { m3h: capacite, limitant: "capacité" };
 }
 
 /** Débits de traitement déjà testés (paliers), d'après les prélèvements d'eaux traitées retenus. */

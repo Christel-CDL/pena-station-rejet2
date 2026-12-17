@@ -71,18 +71,31 @@ describe("contrat : dépôt d'une situation par SOLREM", () => {
 });
 
 describe("contrat : avis puis décision, jamais réécrits", () => {
-  it("avis de l'administratrice : motif exigé s'il n'est pas favorable ; une seule fois", () => {
-    expect(controlerAvis(situation("a"), "Défavorable", "").ok).toBe(false);
-    expect(controlerAvis(situation("a"), "Favorable", "")).toEqual({ ok: true, avis: "Favorable" });
-    expect(controlerAvis(situation("a", { avis: "Favorable" }), "Défavorable", "changement d'avis").ok).toBe(false);
+  it("étapes : reporting soumis, corrigé, confirmé, puis avis et décision", () => {
+    expect(etape(situation("a"))).toBe("reporting_a_generer");
+    expect(etape(situation("a"), "Soumis à SOLREM")).toBe("confirmation_solrem");
+    expect(etape(situation("a"), "Correction demandée")).toBe("correction_demandee");
+    expect(etape(situation("a"), "Confirmé par SOLREM")).toBe("avis_attendu");
+    expect(etape(situation("a", { avis: "Favorable" }), "Confirmé par SOLREM")).toBe("decision_attendue");
+    expect(etape(situation("a", { bonAPayer: "Refusé" }), "Soumis à SOLREM")).toBe("decidee");
   });
 
-  it("décision du pilotage : seulement après l'avis, motif exigé sauf validation simple, une seule fois", () => {
-    expect(controlerDecision(situation("a"), "Validé", "").ok).toBe(false);
+  it("avis de l'administratrice : après confirmation SOLREM, motif exigé s'il n'est pas favorable, une seule fois", () => {
+    expect(controlerAvis(situation("a"), "Soumis à SOLREM", "Favorable", "")).toEqual({ ok: false, erreur: "Le reporting de la période doit d'abord être confirmé par SOLREM." });
+    expect(controlerAvis(situation("a"), "Confirmé par SOLREM", "Défavorable", "").ok).toBe(false);
+    expect(controlerAvis(situation("a"), "Confirmé par SOLREM", "Favorable", "")).toEqual({ ok: true, avis: "Favorable" });
+    expect(controlerAvis(situation("a", { avis: "Favorable" }), "Confirmé par SOLREM", "Défavorable", "changement d'avis").ok).toBe(false);
+  });
+
+  it("décision du pilotage : possible sans avis (mentionné), motif exigé sauf validation simple, une seule fois", () => {
+    expect(controlerDecision(situation("a"), "Soumis à SOLREM", "Validé", "")).toEqual({
+      ok: true, decision: "Validé", mentions: ["sans avis CDL", "reporting non confirmé par SOLREM (Soumis à SOLREM)"],
+    });
+    expect(controlerDecision(situation("a"), null, "Validé", "")).toEqual({ ok: true, decision: "Validé", mentions: ["sans avis CDL", "sans reporting de la période"] });
     const avisee = situation("a", { avis: "Favorable avec réserve" });
-    expect(controlerDecision(avisee, "Refusé", "").ok).toBe(false);
-    expect(controlerDecision(avisee, "Validé", "")).toEqual({ ok: true, decision: "Validé" });
-    expect(controlerDecision(situation("a", { avis: "Favorable", bonAPayer: "Validé" }), "Refusé", "erreur de poste").ok).toBe(false);
+    expect(controlerDecision(avisee, "Confirmé par SOLREM", "Refusé", "").ok).toBe(false);
+    expect(controlerDecision(avisee, "Confirmé par SOLREM", "Validé", "")).toEqual({ ok: true, decision: "Validé", mentions: [] });
+    expect(controlerDecision(situation("a", { avis: "Favorable", bonAPayer: "Validé" }), "Confirmé par SOLREM", "Refusé", "erreur de poste").ok).toBe(false);
   });
 
   it("ajoute une ligne datée et signée à l'historique", () => {

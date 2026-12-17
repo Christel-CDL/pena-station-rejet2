@@ -1,19 +1,28 @@
+import { Fragment } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { accesContrat } from "@/lib/auth/roles";
 import { lireContrat } from "@/lib/airtable/contrat";
+import { lireReportings } from "@/lib/airtable/reporting";
 import { maintenantParis } from "@/lib/passages-regles";
-import { LIBELLES_ETAPE, etape, prochainNumero, synthese, trierPostes, type Jalon, type Situation } from "@/lib/contrat";
+import { LIBELLES_ETAPE, estForfait, etape, prochainNumero, synthese, trierPostes, type Jalon, type Situation } from "@/lib/contrat";
+import { bilanControles, lignesAnterieures, versionCourante, type Reporting } from "@/lib/reporting";
 import { dateLongue, pourcent } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
 import { Fenetre } from "@/components/Fenetre";
-import { AvisForm, DecisionForm, DepotSituationForm } from "./Formulaires";
+import { AvisForm, DecisionForm, DepotSituationForm, RegenerationForm, ReponseReportingForm, type PosteDepot } from "./Formulaires";
 
 // Onglet Contrat (maquettes/Contrat.dc.html ; décisions du 09/12/2026).
 // Visible de l'administratrice, du pilotage PENA et des comptes SOLREM ; ni des opérateurs terrain PENA
 // ni des comptes en lecture. Seule l'administratrice modifie le contrat (dans Airtable).
 
-const CONFIRMATIONS = { avis: "Avis enregistré.", decision: "Décision enregistrée." };
+const CONFIRMATIONS: Record<string, string> = {
+  avis: "Avis enregistré.",
+  decision: "Décision enregistrée.",
+  confirme: "Reporting confirmé.",
+  correction: "Demande de correction enregistrée.",
+  reporting: "Nouvelle version du reporting générée et soumise à SOLREM.",
+};
 const COURRIEL: Record<string, string> = {
   envoye: " Les personnes concernées ont été prévenues par e-mail.",
   aucun: " Aucun compte actif à prévenir : signalez-le directement.",
@@ -50,11 +59,19 @@ export default async function ContratPage({ searchParams }: { searchParams: Prom
   const aujourdhui = maintenantParis().date;
   const sp = await searchParams;
   // Confirmation après un avis ou une décision : codes fixes, aucun texte repris de l'URL.
-  const confirmation = sp.ok === "avis" || sp.ok === "decision" ? CONFIRMATIONS[sp.ok] + (COURRIEL[String(sp.courriel)] ?? "") : null;
+  const confirmation = typeof sp.ok === "string" && Object.hasOwn(CONFIRMATIONS, sp.ok) ? CONFIRMATIONS[sp.ok] + (COURRIEL[String(sp.courriel)] ?? "") : null;
 
   let d;
+  let reportings: Reporting[] = [];
+  let reportingsLus = true;
   try {
     d = await lireContrat();
+    try {
+      reportings = await lireReportings();
+    } catch (e) {
+      reportingsLus = false;
+      console.error("[contrat] reportings illisibles :", e instanceof Error ? e.message : "erreur inconnue");
+    }
   } catch (e) {
     console.error("[contrat] lecture Airtable impossible :", e instanceof Error ? e.message : "erreur inconnue");
     return (
@@ -70,6 +87,18 @@ export default async function ContratPage({ searchParams }: { searchParams: Prom
   const memoire = postes.filter((p) => p.pourMemoire);
   const situations = [...d.situations].sort((a, b) => b.date.localeCompare(a.date) || b.nom.localeCompare(a.nom));
   const s = synthese(postes, d.situations);
+  // Cumul déjà facturé par poste (situations non refusées), affiché au dépôt.
+  const anterieures = lignesAnterieures("", d.situations, d.lignes, postes);
+  const nf = (x: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(x);
+  const postesDepot: PosteDepot[] = postes.map((p) => {
+    const avant = anterieures.filter((x) => x.poste === p.poste);
+    const forfait = estForfait(p);
+    const cumul = avant.reduce((t, x) => t + ((forfait ? x.avancement : x.quantite) ?? 0), 0);
+    const reste = forfait
+      ? cumul > 0 ? `déjà facturé ${nf(cumul * 100)} %` : ""
+      : p.quantite ? `déjà facturé ${nf(cumul)} sur ${nf(p.quantite)}` : cumul > 0 ? `déjà facturé ${nf(cumul)}` : "";
+    return { id: p.id, poste: p.poste, libelle: p.libelle, unite: p.unite ?? "", forfait, pourMemoire: p.pourMemoire, reste };
+  });
   const enRetard = d.jalons.filter((j) => j.statut === "En retard" || (j.debutRecale && j.debutPrevu && j.debutRecale > j.debutPrevu));
 
   return (
@@ -92,9 +121,9 @@ export default async function ContratPage({ searchParams }: { searchParams: Prom
           <div className="carte-titre-actions">
             <h2 id="t-situations">Situations de travaux</h2>
             {peutDeposer && (
-              <Fenetre libelle="Déposer la situation du mois" titre="Déposer une situation" classeBouton="bouton">
-                <p className="explication">Circuit : avis de l&apos;administratrice, puis décision du pilotage PENA (bon à payer). Vous êtes prévenu(e) par e-mail de la décision.</p>
-                <DepotSituationForm numero={prochainNumero(d.situations)} aujourdhui={aujourdhui} />
+              <Fenetre libelle="Déposer la situation du mois" titre="Déposer une situation" classeBouton="bouton" large>
+                <p className="explication">Au dépôt, l&apos;application génère le reporting de la période écoulée depuis la situation précédente : vous le confirmez ou demandez une correction. Suivent les contrôles de cohérence, l&apos;avis de l&apos;administratrice et la décision du pilotage PENA. Vous êtes prévenu(e) par e-mail de la décision.</p>
+                <DepotSituationForm numero={prochainNumero(d.situations)} aujourdhui={aujourdhui} postes={postesDepot} />
               </Fenetre>
             )}
           </div>
@@ -105,31 +134,68 @@ export default async function ContratPage({ searchParams }: { searchParams: Prom
               <table className="conformite">
                 <caption className="sr">Situations de travaux, de la plus récente à la plus ancienne</caption>
                 <thead>
-                  <tr><th scope="col">Situation</th><th scope="col">Date</th><th scope="col">Montant HT</th><th scope="col">Étape</th><th scope="col">Avis de l&apos;administratrice</th><th scope="col">Bon à payer (PENA)</th><th scope="col">Pièces et suite</th></tr>
+                  <tr><th scope="col">Situation</th><th scope="col">Date</th><th scope="col">Montant HT</th><th scope="col">Étape</th><th scope="col">Reporting de la période</th><th scope="col">Avis de l&apos;administratrice</th><th scope="col">Bon à payer (PENA)</th></tr>
                 </thead>
                 <tbody>
                   {situations.map((x) => {
-                    const e = etape(x);
+                    const rep = versionCourante(reportings, x.id);
+                    const e = etape(x, rep?.statut ?? null);
+                    // Situations antérieures au circuit du 17/12/2026, déjà décidées : pas de reporting.
+                    const ancienne = !rep && e === "decidee";
+                    const bc = rep ? bilanControles(rep.controles) : null;
                     return (
-                      <tr key={x.id}>
+                      <Fragment key={x.id}>
+                      <tr className="avec-actions">
                         <th scope="row">{x.nom}</th>
                         <td>{date(x.date) || "—"}</td>
                         <td>{euros(x.montantHT)}</td>
-                        <td>{LIBELLES_ETAPE[e]}</td>
+                        <td>{ancienne ? "Décidée" : LIBELLES_ETAPE[e]}</td>
+                        <td>
+                          {rep ? (
+                            <>
+                              <a href={`/contrat/reporting/${rep.id}`}>Version {rep.version}<span className="sr"> du reporting de la {x.nom}</span></a> · {rep.statut}
+                              {bc && <><br /><span className="explication">{bc.ecarts + bc.aVerifier === 0 ? "Contrôles : aucun écart" : `Contrôles : ${bc.ecarts} écart(s), ${bc.aVerifier} à vérifier`}</span></>}
+                            </>
+                          ) : ancienne ? "—" : reportingsLus ? "Non généré" : "Illisible"}
+                        </td>
                         <td>
                           {x.avis ?? (e === "decidee" ? "—" : "Attendu")}
                           {x.commentaireAvis && <><br /><span className="explication">{x.commentaireAvis}</span></>}
                         </td>
                         <td><CelluleDecision s={x} /></td>
-                        <td>
-                          <div className="contrat-actions">
+                      </tr>
+                      <tr className="ligne-actions">
+                        <td colSpan={7}>
+                          <div className="contrat-actions" role="group" aria-label={`Pièces et suite de la ${x.nom}`}>
                             {x.pdf && <a className="bouton-secondaire" href={x.pdf.url} target="_blank" rel="noopener noreferrer">PDF<span className="sr"> de la {x.nom}</span></a>}
-                            {peutAviser && e === "avis_attendu" && (
-                              <Fenetre libelle="Donner mon avis" titre={`Avis : ${x.nom}`}><AvisForm id={x.id} /></Fenetre>
+                            {peutDeposer && e === "confirmation_solrem" && rep && (
+                              <Fenetre libelle="Confirmer le reporting" titre={`Reporting : ${x.nom}`}>
+                                <p>Version {rep.version} du reporting de la période. <a href={`/contrat/reporting/${rep.id}`}>Lire le reporting</a> avant de répondre.</p>
+                                <ReponseReportingForm id={x.id} />
+                              </Fenetre>
                             )}
-                            {peutDecider && e === "decision_attendue" && (
+                            {peutAviser && reportingsLus && (e === "reporting_a_generer" || e === "correction_demandee" || e === "confirmation_solrem" || e === "avis_attendu") && (
+                              <Fenetre libelle={rep ? "Nouvelle version du reporting" : "Générer le reporting"} titre={`Reporting : ${x.nom}`}>
+                                {rep?.statut === "Correction demandée" && rep.corrections && (
+                                  <><p>Corrections demandées par SOLREM :</p><ul>{rep.corrections.split("\n").map((c, i) => <li key={i}>{c}</li>)}</ul></>
+                                )}
+                                <RegenerationForm id={x.id} premiere={!rep} />
+                              </Fenetre>
+                            )}
+                            {peutAviser && e === "avis_attendu" && (
+                              <Fenetre libelle="Donner mon avis" titre={`Avis : ${x.nom}`}>
+                                {rep && <p>Reporting version {rep.version}, confirmé par SOLREM. <a href={`/contrat/reporting/${rep.id}`}>Relire le reporting et les contrôles</a>.</p>}
+                                <AvisForm id={x.id} />
+                              </Fenetre>
+                            )}
+                            {peutDecider && e !== "decidee" && (
                               <Fenetre libelle="Décider" titre={`Bon à payer : ${x.nom}`}>
-                                <p>Avis de l&apos;administratrice : <strong>{x.avis}</strong>{x.commentaireAvis ? ` — ${x.commentaireAvis}` : ""}</p>
+                                {x.avis ? (
+                                  <p>Avis de l&apos;administratrice : <strong>{x.avis}</strong>{x.commentaireAvis ? ` — ${x.commentaireAvis}` : ""}</p>
+                                ) : (
+                                  <p className="alerte">Avis de l&apos;administratrice non donné{rep?.statut === "Confirmé par SOLREM" ? "" : " et reporting non confirmé par SOLREM"} : votre décision le mentionnera dans l&apos;historique.</p>
+                                )}
+                                {rep && <p><a href={`/contrat/reporting/${rep.id}`}>Reporting de la période (version {rep.version}, {rep.statut.toLowerCase()})</a></p>}
                                 <DecisionForm id={x.id} />
                               </Fenetre>
                             )}
@@ -141,13 +207,14 @@ export default async function ContratPage({ searchParams }: { searchParams: Prom
                           </div>
                         </td>
                       </tr>
+                      </Fragment>
                     );
                   })}
                 </tbody>
               </table>
             </div>
           )}
-          <p className="explication">Circuit (décision du 09/12/2026) : dépôt par SOLREM → avis de l&apos;administratrice → décision finale du pilotage PENA. Motif obligatoire pour un avis réservé ou défavorable et pour une validation avec réserve ou un refus. Aucune étape ne se modifie après coup.</p>
+          <p className="explication">Circuit (décisions des 09/12 et 17/12/2026) : dépôt par SOLREM avec le détail par poste → reporting de la période soumis à SOLREM (confirmation, ou correction puis nouvelle version) → contrôles de cohérence automatiques → avis de l&apos;administratrice → décision finale du pilotage PENA, qui peut aussi décider sans l&apos;avis (mentionné dans l&apos;historique). Motif obligatoire pour un avis réservé ou défavorable et pour une validation avec réserve ou un refus. Aucune étape ne se modifie après coup ; les versions du reporting sont conservées.</p>
         </section>
 
         <section className="carte" aria-labelledby="t-postes">
