@@ -22,6 +22,7 @@ import { lireParametresBassin } from "@/lib/airtable/parametres-bassin";
 import { CLES_BASSIN, DEFINITIONS, valeursBassin, type ParametreBassin } from "@/lib/parametres-bassin";
 import { ParametreForm } from "./ParametreForm";
 import { lirePrevisionMeteoFrance, type ResultatPrevision } from "@/lib/meteofrance";
+import { joursPrevus, mmPluie, runHeureParis } from "@/lib/meteofrance-regles";
 
 const A_RENSEIGNER = "à renseigner";
 const texteOuManque = (v: number | null, unite: string) => (v === null ? A_RENSEIGNER : unite ? `${nombre(v)} ${unite}` : nombre(v));
@@ -107,12 +108,27 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
         <div className="cartes">
           <section className="carte">
             <h2>1 · Prévision</h2>
-            <p className="chiffre">{prevision?.total != null ? `${nombre(prevision.total)} mm sur 72 h` : "—"}</p>
-            <p className="carte-note">
-              {prevision
-                ? `J+1 · J+2 · J+3 : ${prevision.jours.map((j) => (j === null ? "—" : nombre(j))).join(" · ")} mm, au ${dateLongue(prevision.date)}${prevision.source ? ` (${prevision.source})` : ""}. ${meteoFrance.etat === "ok" ? "Journées de 0 h à 24 h TU, cumul du modèle au point de grille le plus proche (maille d'environ 10 km) : un ordre de grandeur, pas une mesure. " : ""}Pas journalier ; le pas horaire viendra avec la phase 3.`
-                : absencePrevision}
-            </p>
+            {/* Total = somme des valeurs journalières affichées (au dixième), pour que l'addition tombe juste à l'écran. */}
+            <p className="chiffre">{prevision?.total != null ? `${mmPluie(prevision.jours.reduce<number>((t, j) => t + Math.round((j ?? 0) * 10) / 10, 0))} mm en 3 jours` : "—"}</p>
+            {prevision ? (
+              <>
+                {/* Journées de 0 h à 24 h TU (de 1 h à 1 h, heure de Paris, en hiver) : cumul du modèle au point de grille. */}
+                <ul className="pluie-jours" title="Pluie prévue par journée, de 0 h à 24 h TU">
+                  {joursPrevus(prevision.date).map((jour, i) => (
+                    <li key={jour}>
+                      {dateCourte(jour)} : {prevision.jours[i] === null ? "non disponible" : `${mmPluie(prevision.jours[i] as number)} mm`}
+                    </li>
+                  ))}
+                </ul>
+                <p className="carte-note">
+                  {meteoFrance.etat === "ok"
+                    ? `Source : Météo-France, modèle ARPEGE, calcul du ${runHeureParis(meteoFrance.run)}, secteur de Mérignac. Ordre de grandeur, pas une mesure.`
+                    : `Source : ${prevision.source || "table MÉTÉO"}, prévision du ${dateLongue(prevision.date)}.`}
+                </p>
+              </>
+            ) : (
+              <p className="carte-note">{absencePrevision}</p>
+            )}
           </section>
           <section className="carte">
             <h2>2 · Volume ruisselé</h2>

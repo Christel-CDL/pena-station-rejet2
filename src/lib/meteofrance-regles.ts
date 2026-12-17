@@ -221,3 +221,20 @@ export function pluieDuJour(c: Couverture, echeances: string[], valeurs: Map<str
   }
   return Math.max(0, total);
 }
+
+/** Pluie en mm à 0,1 mm près, comme les relevés de pluviomètre (« 6,3 »). */
+export function mmPluie(v: number): string {
+  return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(v);
+}
+
+/** Heure du run ARPEGE en heure de Paris, pour la source affichée : "2026-12-17T00:00:00Z" → "17/12 à 1 h". */
+export function runHeureParis(runIso: string): string {
+  const d = new Date(runIso);
+  if (Number.isNaN(d.getTime())) return runIso;
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", hour: "numeric", hourCycle: "h23" })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value]),
+  );
+  return `${p.day}/${p.month} à ${Number(p.hour)} h`;
+}
