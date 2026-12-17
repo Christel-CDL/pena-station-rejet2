@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { construireVueEnsemble } from "./vue-ensemble";
+import { construireVueEnsemble, etatRejetCarte } from "./vue-ensemble";
 import { versPrelevement, versResultat, type Prelevement } from "./airtable/mesures-regles";
 import type { DonneesMesures } from "./airtable/mesures";
 import { PRELEVEMENTS_FIELDS as P, RESULTATS_FIELDS as R } from "./airtable/constants";
@@ -113,5 +113,31 @@ describe("conversion Airtable", () => {
     const r = versResultat("rec3", { [R.PRELEVEMENT]: ["p"], [R.PARAMETRE]: ["cu"], [R.UNITE]: "µg/L", [R.INFERIEUR_LQ]: true, [R.LQ]: 0.4 });
     expect(r?.mesure).toMatchObject({ valeur: null, inferieurLQ: true, unite: "mg/L" });
     expect(r?.mesure.lq).toBeCloseTo(0.0004);
+  });
+});
+
+describe("etatRejetCarte", () => {
+  const analyse = { date: "2026-12-03", devenir: "Rejeté au milieu" as const };
+  it("retient le relevé de passage postérieur à la dernière analyse", () => {
+    const e = etatRejetCarte(
+      [
+        { date: "2026-12-10", heure: "09:30", etat: "Rejet ouvert" },
+        { date: "2026-12-15", heure: "10:00", etat: "Recirculation" },
+        { date: "2026-12-15", heure: "08:00", etat: "Rejet ouvert" },
+      ],
+      analyse,
+    );
+    expect(e).toEqual({ libelle: "Recirculation", date: "2026-12-15", heure: "10:00", source: "relevé" });
+  });
+  it("à date égale, le relevé l'emporte sur l'analyse", () => {
+    expect(etatRejetCarte([{ date: "2026-12-03", heure: "11:00", etat: "Pas de rejet" }], analyse)?.source).toBe("relevé");
+  });
+  it("sans relevé plus récent, reprend le devenir de la dernière analyse", () => {
+    expect(etatRejetCarte([{ date: "2026-12-01", heure: "11:00", etat: "Recirculation" }], analyse)).toEqual({
+      libelle: "Ouvert", date: "2026-12-03", heure: null, source: "analyse",
+    });
+  });
+  it("sans relevé ni analyse : rien", () => {
+    expect(etatRejetCarte([], null)).toBeNull();
   });
 });

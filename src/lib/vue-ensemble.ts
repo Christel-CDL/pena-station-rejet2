@@ -232,3 +232,31 @@ export function alerteHcSortie(d: DonneesMesures, referentiel: Referentiel, incl
   const vle = d.seuils.find((s) => s.parametreId === hc.id && s.referentiel === referentiel)?.seuil.concMax ?? null;
   return alerteHydrocarbures(points, vle);
 }
+
+export type RepereEtatRejet = { date: string; heure: string; etat: string };
+
+export type EtatRejetCarte = {
+  libelle: "Ouvert" | "Recirculation" | "Pas de rejet" | "À confirmer";
+  date: string;
+  heure: string | null;
+  source: "relevé" | "analyse";
+};
+
+/**
+ * État du rejet affiché sur la Vue d'ensemble : le plus récent entre le dernier relevé de passage retenu
+ * (état saisi à chaque passage) et la dernière analyse (devenir du prélèvement). À date égale, le relevé l'emporte :
+ * il est saisi par l'intervenant sur place, à l'heure du passage. Aucun relevé : devenir de la dernière analyse.
+ */
+export function etatRejetCarte(releves: RepereEtatRejet[], analyse: Pick<Prelevement, "date" | "devenir"> | null): EtatRejetCarte | null {
+  const dernier = releves
+    .filter((r) => r.etat && r.date)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure))
+    .at(-1);
+  if (dernier && (!analyse || dernier.date >= analyse.date)) {
+    const libelle = dernier.etat === "Rejet ouvert" ? "Ouvert" : dernier.etat === "Recirculation" ? "Recirculation" : dernier.etat === "Pas de rejet" ? "Pas de rejet" : "À confirmer";
+    return { libelle, date: dernier.date, heure: dernier.heure || null, source: "relevé" };
+  }
+  if (!analyse) return null;
+  const libelle = analyse.devenir === "Recirculé vers le bassin" ? "Recirculation" : analyse.devenir === "Rejeté au milieu" ? "Ouvert" : "À confirmer";
+  return { libelle, date: analyse.date, heure: null, source: "analyse" };
+}
