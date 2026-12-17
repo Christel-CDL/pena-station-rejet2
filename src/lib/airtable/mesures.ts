@@ -29,6 +29,8 @@ export type DonneesMesures = {
   journal: EvenementJournal[];
   // Index du compteur des relevés validés par CDL (volume du jour, décision du 10/12/2026). Absent : pas de compteur.
   compteur?: RepereCompteur[];
+  // État du rejet noté aux relevés de passage retenus (carte « État du rejet », demande du 17/12/2026). Absent : non lu.
+  etatsRejet?: { date: string; heure: string; etat: string }[];
 };
 
 /** Prélèvements seuls (une table), pour la pastille de l'onglet Validation lue à chaque écran. */
@@ -46,6 +48,7 @@ export async function lireMesures(): Promise<DonneesMesures> {
     listRecords(TABLES_MESURE.JOURNAL),
     listRecords(TABLES_MESURE.RELEVES),
   ]);
+  const releves = convertir(re, versReleve).filter((x) => x.retenu);
   return {
     prelevements: convertir(p, versPrelevement),
     resultats: convertir(r, versResultat),
@@ -53,8 +56,9 @@ export async function lireMesures(): Promise<DonneesMesures> {
     seuils: completerFluxAntea(convertir(s, (_id, c) => versSeuil(c))),
     journal: convertir(j, versEvenement),
     // Relevés supprimés exclus par versReleve ; saisies directes Airtable non validées écartées (estRetenu).
-    compteur: convertir(re, versReleve)
-      .filter((x) => x.retenu && x.index !== null)
+    compteur: releves
+      .filter((x) => x.index !== null)
       .map((x) => ({ date: x.date, heure: x.heure, index: x.index as number, debit: x.debit })),
+    etatsRejet: releves.filter((x) => x.etat !== "").map((x) => ({ date: x.date, heure: x.heure, etat: x.etat })),
   };
 }

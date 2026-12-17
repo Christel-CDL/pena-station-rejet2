@@ -232,3 +232,33 @@ export function alerteHcSortie(d: DonneesMesures, referentiel: Referentiel, incl
   const vle = d.seuils.find((s) => s.parametreId === hc.id && s.referentiel === referentiel)?.seuil.concMax ?? null;
   return alerteHydrocarbures(points, vle);
 }
+
+export type EtatRejetActuel = {
+  libelle: string; // Ouvert, Fermé, Recirculation, À confirmer
+  precision: string | null; // libellé du relevé quand il diffère (« Pas de rejet »)
+  source: "releve" | "analyse";
+  date: string;
+  heure: string | null;
+};
+
+/**
+ * État du rejet selon la dernière indication (demande du 17/12/2026) : relevé de passage retenu le plus
+ * récent (date puis heure), sauf si la dernière analyse est d'une date postérieure ; à défaut de relevé,
+ * devenir de la dernière analyse. Une recirculation n'est indiquée que si SOLREM l'a notée (relevé ou fiche).
+ */
+export function etatRejetActuel(
+  etats: { date: string; heure: string; etat: string }[] | undefined,
+  analyse: Pick<Prelevement, "date" | "devenir"> | null,
+): EtatRejetActuel | null {
+  const releve = [...(etats ?? [])]
+    .filter((e) => e.date && e.etat)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure))
+    .at(-1);
+  if (releve && (!analyse || releve.date >= analyse.date)) {
+    const libelle = releve.etat === "Rejet ouvert" ? "Ouvert" : releve.etat === "Pas de rejet" ? "Fermé" : releve.etat === "Recirculation" ? "Recirculation" : "À confirmer";
+    return { libelle, precision: releve.etat === "Pas de rejet" ? "pas de rejet" : null, source: "releve", date: releve.date, heure: releve.heure || null };
+  }
+  if (!analyse) return null;
+  const libelle = analyse.devenir === "Recirculé vers le bassin" ? "Recirculation" : analyse.devenir === "Rejeté au milieu" ? "Ouvert" : "À confirmer";
+  return { libelle, precision: null, source: "analyse", date: analyse.date, heure: null };
+}

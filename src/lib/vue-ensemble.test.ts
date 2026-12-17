@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { construireVueEnsemble } from "./vue-ensemble";
+import { construireVueEnsemble, etatRejetActuel } from "./vue-ensemble";
 import { versPrelevement, versResultat, type Prelevement } from "./airtable/mesures-regles";
 import type { DonneesMesures } from "./airtable/mesures";
 import { PRELEVEMENTS_FIELDS as P, RESULTATS_FIELDS as R } from "./airtable/constants";
@@ -113,5 +113,30 @@ describe("conversion Airtable", () => {
     const r = versResultat("rec3", { [R.PRELEVEMENT]: ["p"], [R.PARAMETRE]: ["cu"], [R.UNITE]: "µg/L", [R.INFERIEUR_LQ]: true, [R.LQ]: 0.4 });
     expect(r?.mesure).toMatchObject({ valeur: null, inferieurLQ: true, unite: "mg/L" });
     expect(r?.mesure.lq).toBeCloseTo(0.0004);
+  });
+});
+
+describe("état du rejet selon la dernière indication", () => {
+  const analyse = { date: "2026-12-03", devenir: "Rejeté au milieu" as const };
+  it("prend le relevé de passage le plus récent (date puis heure)", () => {
+    const e = etatRejetActuel(
+      [
+        { date: "2026-12-15", heure: "14:00", etat: "Rejet ouvert" },
+        { date: "2026-12-17", heure: "09:50", etat: "Pas de rejet" },
+        { date: "2026-12-17", heure: "08:00", etat: "Recirculation" },
+      ],
+      analyse,
+    );
+    expect(e).toEqual({ libelle: "Fermé", precision: "pas de rejet", source: "releve", date: "2026-12-17", heure: "09:50" });
+  });
+  it("garde la dernière analyse si elle est postérieure au dernier relevé", () => {
+    const e = etatRejetActuel([{ date: "2026-12-01", heure: "10:00", etat: "Pas de rejet" }], analyse);
+    expect(e?.source).toBe("analyse");
+    expect(e?.libelle).toBe("Ouvert");
+  });
+  it("sans relevé : devenir de l'analyse, « À confirmer » s'il n'est pas renseigné", () => {
+    expect(etatRejetActuel(undefined, { date: "2026-12-03", devenir: "Recirculé vers le bassin" })?.libelle).toBe("Recirculation");
+    expect(etatRejetActuel([], { date: "2026-12-03", devenir: "" as never })?.libelle).toBe("À confirmer");
+    expect(etatRejetActuel([], null)).toBeNull();
   });
 });
