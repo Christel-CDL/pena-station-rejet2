@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   accesMeteoFrance,
+  mmPluie,
+  runHeureParis,
   motifReponseJeton,
   nettoyerValeur,
   couverturesAEssayer,
@@ -173,5 +175,16 @@ describe("motifReponseJeton", () => {
   });
   it("décrit toute autre réponse non JSON par son statut et son type", () => {
     expect(motifReponseJeton(200, "text/html", "<html><head><title>Accueil</title>")).toBe("réponse inattendue du service de jeton (HTTP 200, text/html)");
+  });
+});
+
+describe("affichage de la prévision", () => {
+  it("arrondit la pluie au dixième de mm", () => {
+    expect([6.33, 22.3, 8.73, 37.36, 0].map(mmPluie)).toEqual(["6,3", "22,3", "8,7", "37,4", "0"]);
+  });
+  it("donne l'heure du run en heure de Paris (hiver et été)", () => {
+    expect(runHeureParis("2026-12-17T00:00:00Z")).toBe("17/12 à 1 h");
+    expect(runHeureParis("2026-07-01T18:00:00Z")).toBe("01/07 à 20 h");
+    expect(runHeureParis("2026-12-17T23:00:00Z")).toBe("18/12 à 0 h");
   });
 });
