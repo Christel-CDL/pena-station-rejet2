@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { construireVueEnsemble, etatRejetActuel } from "./vue-ensemble";
+import { construireVueEnsemble, etatRejetCarte } from "./vue-ensemble";
 import { versPrelevement, versResultat, type Prelevement } from "./airtable/mesures-regles";
 import type { DonneesMesures } from "./airtable/mesures";
 import { PRELEVEMENTS_FIELDS as P, RESULTATS_FIELDS as R } from "./airtable/constants";
@@ -116,27 +116,28 @@ describe("conversion Airtable", () => {
   });
 });
 
-describe("état du rejet selon la dernière indication", () => {
+describe("etatRejetCarte", () => {
   const analyse = { date: "2026-12-03", devenir: "Rejeté au milieu" as const };
-  it("prend le relevé de passage le plus récent (date puis heure)", () => {
-    const e = etatRejetActuel(
+  it("retient le relevé de passage postérieur à la dernière analyse", () => {
+    const e = etatRejetCarte(
       [
-        { date: "2026-12-15", heure: "14:00", etat: "Rejet ouvert" },
-        { date: "2026-12-17", heure: "09:50", etat: "Pas de rejet" },
-        { date: "2026-12-17", heure: "08:00", etat: "Recirculation" },
+        { date: "2026-12-10", heure: "09:30", etat: "Rejet ouvert" },
+        { date: "2026-12-15", heure: "10:00", etat: "Recirculation" },
+        { date: "2026-12-15", heure: "08:00", etat: "Rejet ouvert" },
       ],
       analyse,
     );
-    expect(e).toEqual({ libelle: "Fermé", precision: "pas de rejet", source: "releve", date: "2026-12-17", heure: "09:50" });
+    expect(e).toEqual({ libelle: "Recirculation", date: "2026-12-15", heure: "10:00", source: "relevé" });
   });
-  it("garde la dernière analyse si elle est postérieure au dernier relevé", () => {
-    const e = etatRejetActuel([{ date: "2026-12-01", heure: "10:00", etat: "Pas de rejet" }], analyse);
-    expect(e?.source).toBe("analyse");
-    expect(e?.libelle).toBe("Ouvert");
+  it("à date égale, le relevé l'emporte sur l'analyse", () => {
+    expect(etatRejetCarte([{ date: "2026-12-03", heure: "11:00", etat: "Pas de rejet" }], analyse)?.source).toBe("relevé");
   });
-  it("sans relevé : devenir de l'analyse, « À confirmer » s'il n'est pas renseigné", () => {
-    expect(etatRejetActuel(undefined, { date: "2026-12-03", devenir: "Recirculé vers le bassin" })?.libelle).toBe("Recirculation");
-    expect(etatRejetActuel([], { date: "2026-12-03", devenir: "" as never })?.libelle).toBe("À confirmer");
-    expect(etatRejetActuel([], null)).toBeNull();
+  it("sans relevé plus récent, reprend le devenir de la dernière analyse", () => {
+    expect(etatRejetCarte([{ date: "2026-12-01", heure: "11:00", etat: "Recirculation" }], analyse)).toEqual({
+      libelle: "Ouvert", date: "2026-12-03", heure: null, source: "analyse",
+    });
+  });
+  it("sans relevé ni analyse : rien", () => {
+    expect(etatRejetCarte([], null)).toBeNull();
   });
 });

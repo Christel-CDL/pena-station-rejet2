@@ -233,32 +233,30 @@ export function alerteHcSortie(d: DonneesMesures, referentiel: Referentiel, incl
   return alerteHydrocarbures(points, vle);
 }
 
-export type EtatRejetActuel = {
-  libelle: string; // Ouvert, Fermé, Recirculation, À confirmer
-  precision: string | null; // libellé du relevé quand il diffère (« Pas de rejet »)
-  source: "releve" | "analyse";
+export type RepereEtatRejet = { date: string; heure: string; etat: string };
+
+export type EtatRejetCarte = {
+  libelle: "Ouvert" | "Recirculation" | "Pas de rejet" | "À confirmer";
   date: string;
   heure: string | null;
+  source: "relevé" | "analyse";
 };
 
 /**
- * État du rejet selon la dernière indication (demande du 17/12/2026) : relevé de passage retenu le plus
- * récent (date puis heure), sauf si la dernière analyse est d'une date postérieure ; à défaut de relevé,
- * devenir de la dernière analyse. Une recirculation n'est indiquée que si SOLREM l'a notée (relevé ou fiche).
+ * État du rejet affiché sur la Vue d'ensemble : le plus récent entre le dernier relevé de passage retenu
+ * (état saisi à chaque passage) et la dernière analyse (devenir du prélèvement). À date égale, le relevé l'emporte :
+ * il est saisi par l'intervenant sur place, à l'heure du passage. Aucun relevé : devenir de la dernière analyse.
  */
-export function etatRejetActuel(
-  etats: { date: string; heure: string; etat: string }[] | undefined,
-  analyse: Pick<Prelevement, "date" | "devenir"> | null,
-): EtatRejetActuel | null {
-  const releve = [...(etats ?? [])]
-    .filter((e) => e.date && e.etat)
+export function etatRejetCarte(releves: RepereEtatRejet[], analyse: Pick<Prelevement, "date" | "devenir"> | null): EtatRejetCarte | null {
+  const dernier = releves
+    .filter((r) => r.etat && r.date)
     .sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure))
     .at(-1);
-  if (releve && (!analyse || releve.date >= analyse.date)) {
-    const libelle = releve.etat === "Rejet ouvert" ? "Ouvert" : releve.etat === "Pas de rejet" ? "Fermé" : releve.etat === "Recirculation" ? "Recirculation" : "À confirmer";
-    return { libelle, precision: releve.etat === "Pas de rejet" ? "pas de rejet" : null, source: "releve", date: releve.date, heure: releve.heure || null };
+  if (dernier && (!analyse || dernier.date >= analyse.date)) {
+    const libelle = dernier.etat === "Rejet ouvert" ? "Ouvert" : dernier.etat === "Recirculation" ? "Recirculation" : dernier.etat === "Pas de rejet" ? "Pas de rejet" : "À confirmer";
+    return { libelle, date: dernier.date, heure: dernier.heure || null, source: "relevé" };
   }
   if (!analyse) return null;
   const libelle = analyse.devenir === "Recirculé vers le bassin" ? "Recirculation" : analyse.devenir === "Rejeté au milieu" ? "Ouvert" : "À confirmer";
-  return { libelle, precision: null, source: "analyse", date: analyse.date, heure: null };
+  return { libelle, date: analyse.date, heure: null, source: "analyse" };
 }

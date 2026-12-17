@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { can } from "@/lib/auth/roles";
 import { lireMesures } from "@/lib/airtable/mesures";
-import { alerteHcSortie, construireVueEnsemble, etatRejetActuel, type EtatRejetActuel } from "@/lib/vue-ensemble";
+import { alerteHcSortie, construireVueEnsemble, etatRejetCarte, type EtatRejetCarte } from "@/lib/vue-ensemble";
 import type { Alerte } from "@/lib/alertes";
 import { referentielDepuisCle, type Referentiel } from "@/lib/conformite/regles";
 import { dateCourte, dateLongue, nombre, pourcent } from "@/lib/format";
@@ -38,12 +38,12 @@ export default async function VueEnsemblePage({
 
   let vue, passages: Passage[], noms: Map<string, string>;
   let alerteHc: Alerte | null = null;
-  let etatRejet: EtatRejetActuel | null = null;
+  let etatRejet: EtatRejetCarte | null = null;
   try {
     const [mesures, ps, us] = await Promise.all([lireMesures(), lirePassages(), listerUtilisateurs()]);
     vue = construireVueEnsemble(mesures, referentiel, apercu);
     alerteHc = alerteHcSortie(mesures, referentiel, apercu);
-    etatRejet = etatRejetActuel(mesures.etatsRejet, vue.analyse);
+    etatRejet = etatRejetCarte(mesures.etatsReleves ?? [], vue.analyse);
     passages = ps;
     noms = new Map(us.map((u) => [u.id, u.nom]));
   } catch (e) {
@@ -114,11 +114,11 @@ export default async function VueEnsemblePage({
             <div className="cartes">
               <section className="carte">
                 <h2>État du rejet</h2>
-                <p className="chiffre">{etatRejet ? `${etatRejet.libelle}${etatRejet.precision ? ` (${etatRejet.precision})` : ""}` : "À confirmer"}</p>
+                <p className="chiffre">{etatRejet?.libelle ?? "À confirmer"}</p>
                 <p className="note">
-                  {etatRejet?.source === "releve"
-                    ? `Selon le dernier relevé de passage (${dateLongue(etatRejet.date)}${etatRejet.heure ? ` à ${etatRejet.heure}` : ""}).`
-                    : `Selon la dernière analyse (${dateLongue(analyse.date)}), aucun relevé de passage plus récent.`}{" "}
+                  {etatRejet?.source === "relevé"
+                    ? `Relevé de passage du ${dateLongue(etatRejet.date)}${etatRejet.heure ? ` à ${etatRejet.heure.replace(":", " h ")}` : ""}.`
+                    : `Selon la dernière analyse (${dateLongue(analyse.date)}) : aucun relevé de passage plus récent.`}{" "}
                   Saisi à chaque passage, puis automatique (vannes) en phase 2.
                 </p>
               </section>

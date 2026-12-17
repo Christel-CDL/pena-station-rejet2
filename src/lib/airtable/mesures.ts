@@ -16,6 +16,7 @@ import {
 } from "./mesures-regles";
 import { versReleve } from "./releves-regles";
 import type { RepereCompteur } from "@/lib/volume-compteur";
+import type { RepereEtatRejet } from "@/lib/vue-ensemble";
 
 function convertir<T>(enregistrements: { id: string; fields: Record<string, unknown> }[], f: (id: string, c: Record<string, unknown>) => T | null): T[] {
   return enregistrements.map((e) => f(e.id, e.fields)).filter((x): x is T => x !== null);
@@ -29,8 +30,8 @@ export type DonneesMesures = {
   journal: EvenementJournal[];
   // Index du compteur des relevés validés par CDL (volume du jour, décision du 10/12/2026). Absent : pas de compteur.
   compteur?: RepereCompteur[];
-  // État du rejet noté aux relevés de passage retenus (carte « État du rejet », demande du 17/12/2026). Absent : non lu.
-  etatsRejet?: { date: string; heure: string; etat: string }[];
+  // État du rejet des relevés de passage retenus (carte « État du rejet » de la Vue d'ensemble). Absent : aucun relevé.
+  etatsReleves?: RepereEtatRejet[];
 };
 
 /** Prélèvements seuls (une table), pour la pastille de l'onglet Validation lue à chaque écran. */
@@ -59,6 +60,6 @@ export async function lireMesures(): Promise<DonneesMesures> {
     compteur: releves
       .filter((x) => x.index !== null)
       .map((x) => ({ date: x.date, heure: x.heure, index: x.index as number, debit: x.debit })),
-    etatsRejet: releves.filter((x) => x.etat !== "").map((x) => ({ date: x.date, heure: x.heure, etat: x.etat })),
+    etatsReleves: releves.filter((x) => x.etat).map((x) => ({ date: x.date, heure: x.heure, etat: x.etat })),
   };
 }

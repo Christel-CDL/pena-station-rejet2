@@ -32,7 +32,8 @@ const inter = (id: string, o: Partial<Intervention> = {}): Intervention => ({
 
 describe("équipements du carnet", () => {
   it("écarte les lignes du contrat et lit les organes", () => {
-    expect(versOrgane("r1", { [E.NOM]: "Pompe de reprise", [E.NIVEAU]: "Ensemble du contrat" })).toBeNull();
+    expect(versOrgane("r1", { [E.NOM]: "Pompe de reprise", [E.NIVEAU]: "Ensemble du contrat", [E.ACTIF]: true })?.niveau).toBe("Ensemble du contrat");
+    expect(versOrgane("r1b", { [E.NOM]: "Pompe de reprise", [E.NIVEAU]: "Autre" })).toBeNull();
     expect(versOrgane("r2", { [E.NOM]: "Pompe de reprise" })).toBeNull();
     const o = versOrgane("r3", { [E.NOM]: "Sonde pH", [E.NIVEAU]: { name: "Organe" }, [E.REPERE]: "pH 1", [E.ACTIF]: true, [E.PERIODICITE_JOURS]: 30, [E.ENSEMBLE]: ["recX"] });
     expect(o).toMatchObject({ repere: "pH 1", actif: true, periodiciteJours: 30, ensembles: ["recX"] });
