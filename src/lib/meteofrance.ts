@@ -8,7 +8,7 @@ import {
   couverturesDepuisCapacites,
   echeancesDuJour,
   horizonSecondes,
-  joursPrevus,
+  joursAvecAujourdhui,
   pluieDuJour,
   pointDeGrille,
   valeurGrib,
@@ -29,7 +29,7 @@ const WCS_DEFAUT = "https://public-api.meteofrance.fr/public/arpege/1.0/wcs/MF-N
 const CACHE_S = 3600;
 
 export type ResultatPrevision =
-  | { etat: "ok"; prevision: Prevision; run: string }
+  | { etat: "ok"; prevision: Prevision; runs: string[] }
   | { etat: "non_configure" }
   | { etat: "erreur"; motif: string };
 
@@ -121,19 +121,25 @@ export async function lirePrevisionMeteoFrance(aujourdhui: string): Promise<Resu
   } catch (e) {
     return { etat: "erreur", motif: `liste des runs illisible (${e instanceof Error ? e.message : "erreur inconnue"})` };
   }
-  const candidates = couverturesAEssayer(couverturesDepuisCapacites(capacites));
+  // Quatre runs au plus : le run de 0 h TU du jour, seul à couvrir la journée en cours, est parmi eux (runs toutes les 6 h).
+  const candidates = couverturesAEssayer(couverturesDepuisCapacites(capacites), 4);
   if (candidates.length === 0) return { etat: "erreur", motif: "aucune couverture de précipitations publiée" };
 
-  const jours = joursPrevus(aujourdhui);
-  let meilleure: { prevision: Prevision; run: string; connus: number } | null = null;
+  // Chaque journée est prise dans le run le plus récent qui la couvre entièrement (0 h à 24 h TU) : J+1 à J+3 dans le
+  // dernier run, la journée en cours dans le run de 0 h TU du jour. Les runs qui ne couvrent aucun jour manquant ne coûtent
+  // aucun appel.
+  const jours = joursAvecAujourdhui(aujourdhui);
+  const pluies: (number | null)[] = jours.map(() => null);
+  const runsUtilises = new Set<string>();
   let derniereErreur = "";
+  const lat = pointDeGrille(POINT_PREVISION.latitude);
+  const lon = pointDeGrille(POINT_PREVISION.longitude);
   for (const c of candidates) {
+    if (pluies.every((p) => p !== null)) break;
     const valeurs = new Map<string, number | null>();
     const lire = async (echeance: string) => {
       if (valeurs.has(echeance) || echeance === c.run) return;
       try {
-        const lat = pointDeGrille(POINT_PREVISION.latitude);
-        const lon = pointDeGrille(POINT_PREVISION.longitude);
         valeurs.set(echeance, await lireValeur(base, cle, [
           ...commun,
           ["request", "GetCoverage"],
@@ -148,27 +154,27 @@ export async function lirePrevisionMeteoFrance(aujourdhui: string): Promise<Resu
         valeurs.set(echeance, null);
       }
     };
-    const pluies = [] as (number | null)[];
-    for (const jour of jours) {
+    for (const [i, jour] of jours.entries()) {
+      if (pluies[i] !== null) continue;
       const echeances = echeancesDuJour(c, jour);
-      if (!echeances) { pluies.push(null); continue; }
+      if (!echeances) continue;
       // Séquentiel : le portail limite le nombre d'appels par minute.
       for (const e of echeances) await lire(e);
-      pluies.push(pluieDuJour(c, echeances, valeurs));
+      const p = pluieDuJour(c, echeances, valeurs);
+      if (p !== null) { pluies[i] = p; runsUtilises.add(c.run); }
     }
-    const connus = pluies.filter((p) => p !== null).length;
-    const total = connus === 3 ? (pluies as number[]).reduce((s, p) => s + p, 0) : null;
-    const prevision: Prevision = {
-      date: aujourdhui,
-      source: `Météo-France, modèle ARPEGE, run du ${c.run.slice(8, 10)}/${c.run.slice(5, 7)} à ${c.run.slice(11, 13)} h TU, point ${POINT_PREVISION.libelle}`,
-      jours: [pluies[0], pluies[1], pluies[2]],
-      total,
-    };
-    if (!meilleure || connus > meilleure.connus) meilleure = { prevision, run: c.run, connus };
-    if (connus === 3) break;
   }
-  if (!meilleure || meilleure.connus === 0) {
+  if (pluies.every((p) => p === null)) {
     return { etat: "erreur", motif: `aucune échéance lisible${derniereErreur ? ` (${derniereErreur})` : ""}` };
   }
-  return { etat: "ok", prevision: meilleure.prevision, run: meilleure.run };
+  const runs = [...runsUtilises].sort();
+  const total = pluies.every((p) => p !== null) ? (pluies as number[]).reduce((s, p) => s + p, 0) : null;
+  const prevision: Prevision = {
+    date: aujourdhui,
+    debut: aujourdhui,
+    source: `Météo-France, modèle ARPEGE, ${runs.map((r) => `run du ${r.slice(8, 10)}/${r.slice(5, 7)} à ${r.slice(11, 13)} h TU`).join(" et ")}, point ${POINT_PREVISION.libelle}`,
+    jours: pluies,
+    total,
+  };
+  return { etat: "ok", prevision, runs };
 }

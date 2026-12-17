@@ -79,7 +79,7 @@ describe("paliers, prévision, bassin", () => {
   });
   it("prévision la plus récente ; total 72 h seulement si complet", () => {
     const m = (date: string, previsions: Meteo["previsions"]): Meteo => ({ date, pluieMerignac: null, pluieSite: null, previsions, source: "Open-Meteo" });
-    expect(dernierePrevision([m("2026-12-07", [1, 2, 3]), m("2026-12-08", [4.5, 0, 1.2])])).toMatchObject({ date: "2026-12-08", total: 5.7 });
+    expect(dernierePrevision([m("2026-12-07", [1, 2, 3]), m("2026-12-08", [4.5, 0, 1.2])])).toMatchObject({ date: "2026-12-08", debut: "2026-12-09", total: 5.7 });
     expect(dernierePrevision([m("2026-12-08", [4.5, null, 1.2])])!.total).toBeNull();
     expect(dernierePrevision([m("2026-12-08", [null, null, null])])).toBeNull();
   });

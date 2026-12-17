@@ -7,6 +7,7 @@ import type { Releve } from "@/lib/airtable/releves-regles";
 import { debitMaxConseille, type Referentiel } from "@/lib/conformite/regles";
 import type { Meteo } from "@/lib/exploitation";
 import { POINTS_SORTIE, estRetenu, trierParDate } from "@/lib/vue-ensemble";
+import { decalerJours } from "@/lib/saisie-regles";
 
 /**
  * Paramètres du bassin du rejet 2, à fournir par PENA ou SOLREM (null = non renseigné).
@@ -40,14 +41,18 @@ export function capaciteStation(referentiel: Referentiel): number {
   return referentiel === "VLE au 01/01/2027" ? CAPACITE_VLE_2027_M3H : CAPACITE_STATION_M3H;
 }
 
-export type Prevision = { date: string; source: string; jours: [number | null, number | null, number | null]; total: number | null };
+/**
+ * Prévision de pluie : date à laquelle elle a été établie, premier jour couvert (`debut`), pluie par journée à partir de
+ * `debut` (null = inconnue) et total seulement si tous les jours sont connus.
+ */
+export type Prevision = { date: string; debut: string; source: string; jours: (number | null)[]; total: number | null };
 
 /** Prévision la plus récente (J+1 à J+3) ; total sur 72 h seulement si les trois jours sont connus. */
 export function dernierePrevision(meteo: Meteo[]): Prevision | null {
   const m = [...meteo].filter((x) => x.previsions.some((p) => p !== null)).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
   if (!m) return null;
   const total = m.previsions.every((p) => p !== null) ? (m.previsions as number[]).reduce((s, p) => s + p, 0) : null;
-  return { date: m.date, source: m.source, jours: m.previsions, total };
+  return { date: m.date, debut: decalerJours(m.date, 1), source: m.source, jours: [...m.previsions], total };
 }
 
 /** Volume ruisselé (m³) = pluie (mm) × surface (ha) × 10 × coefficient ; null si un terme manque. */

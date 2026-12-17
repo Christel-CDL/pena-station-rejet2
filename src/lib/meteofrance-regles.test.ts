@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   accesMeteoFrance,
+  runsHeureParis,
+  joursAvecAujourdhui,
+  joursDepuis,
   mmPluie,
   runHeureParis,
   motifReponseJeton,
@@ -186,5 +189,22 @@ describe("affichage de la prévision", () => {
     expect(runHeureParis("2026-12-17T00:00:00Z")).toBe("17/12 à 1 h");
     expect(runHeureParis("2026-07-01T18:00:00Z")).toBe("01/07 à 20 h");
     expect(runHeureParis("2026-12-17T23:00:00Z")).toBe("18/12 à 0 h");
+  });
+});
+
+describe("journées affichées", () => {
+  it("journée en cours puis J+1 à J+3", () => {
+    expect(joursAvecAujourdhui("2026-12-31")).toEqual(["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"]);
+  });
+  it("n journées consécutives à partir d'une date", () => {
+    expect(joursDepuis("2026-12-18", 3)).toEqual(["2026-12-18", "2026-12-19", "2026-12-20"]);
+  });
+});
+
+describe("runsHeureParis", () => {
+  it("regroupe les heures d'un même jour", () => {
+    expect(runsHeureParis(["2026-12-17T00:00:00Z"])).toBe("17/12 à 1 h");
+    expect(runsHeureParis(["2026-12-17T00:00:00Z", "2026-12-17T12:00:00Z"])).toBe("17/12 à 1 h et 13 h");
+    expect(runsHeureParis(["2026-12-16T18:00:00Z", "2026-12-17T00:00:00Z"])).toBe("16/12 à 19 h et 17/12 à 1 h");
   });
 });
