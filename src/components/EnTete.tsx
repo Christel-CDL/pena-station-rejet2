@@ -13,12 +13,12 @@ import { REFERENTIELS, cleDuReferentiel, type Referentiel } from "@/lib/conformi
 // Onglets de la maquette Main.dc.html. Seuls les écrans livrés sont des liens.
 const ONGLETS: { libelle: string; href: string }[] = [
   { libelle: "Vue d'ensemble", href: "/" },
+  { libelle: "Météo et débit", href: "/meteo" }, // avancé derrière Vue d'ensemble (demande du 17/12/2026)
   { libelle: "Résultats", href: "/resultats" },
   { libelle: "Efficacité", href: "/efficacite" },
   { libelle: "Flux", href: "/flux" },
   { libelle: "Exploitation", href: "/exploitation" },
   { libelle: "Passages", href: "/passages" },
-  { libelle: "Météo et débit", href: "/meteo" },
 ];
 
 async function deconnexion() {
@@ -67,16 +67,33 @@ export async function EnTete({
     can(utilisateur.role, "valider_prelevement") ? compterAValider() : Promise.resolve(null),
     can(utilisateur.role, "consulter_suivis") ? carnetDisponible() : Promise.resolve(false),
   ]);
-  const onglets: { libelle: string; href: string; compte?: number }[] = [
+  // Ligne 1 : écrans de consultation ; ligne 2 : saisie, puis écrans réservés à l'administratrice (demande du 17/12/2026).
+  type Onglet = { libelle: string; href: string; compte?: number };
+  const consultation: Onglet[] = [
     ...ONGLETS.flatMap((o) => (o.href === "/exploitation" && (maintenance || actif === "Maintenance") ? [o, { libelle: "Maintenance", href: "/maintenance" }] : [o])),
     ...(accesContrat(utilisateur, "consulter_contrat") ? [{ libelle: "Contrat", href: "/contrat" }] : []),
+  ];
+  const saisie: Onglet[] = [
     ...(can(utilisateur.role, "saisir_passage") ? [{ libelle: "Saisie terrain", href: "/saisie" }] : []),
     ...(can(utilisateur.role, "deposer_rapport") ? [{ libelle: "Déposer un rapport", href: "/deposer" }] : []),
+  ];
+  const administration: Onglet[] = [
     ...(can(utilisateur.role, "valider_prelevement") ? [{ libelle: "Validation", href: "/validation", compte: aValider ?? 0 }] : []),
     ...(can(utilisateur.role, "corriger_saisie") ? [{ libelle: "Corrections", href: "/corrections" }] : []),
     ...(can(utilisateur.role, "exporter_bilan") ? [{ libelle: "Bilan mensuel", href: "/bilan" }] : []),
     ...(can(utilisateur.role, "gerer_comptes") ? [{ libelle: "Comptes", href: "/comptes" }] : []),
   ];
+  const lienOnglet = (o: Onglet) => (
+    <Link key={o.libelle} href={o.href} aria-current={o.libelle === actif ? "page" : undefined}>
+      {o.libelle}
+      {o.compte ? (
+        <span className="pastille-compte">
+          <span aria-hidden="true">{o.compte}</span>
+          <span className="sr-only">{` (${o.compte} ${o.compte > 1 ? "analyses" : "analyse"} à valider)`}</span>
+        </span>
+      ) : null}
+    </Link>
+  );
   const lien = (r: Referentiel) => `?${new URLSearchParams({ ...parametresUrl, ref: cleDuReferentiel(r) })}`;
   return (
     <header className="entete">
@@ -103,17 +120,15 @@ export async function EnTete({
         </nav>
       )}
       <nav aria-label="Écrans" className="onglets">
-        {onglets.map((o) => (
-          <Link key={o.libelle} href={o.href} aria-current={o.libelle === actif ? "page" : undefined}>
-            {o.libelle}
-            {o.compte ? (
-              <span className="pastille-compte">
-                <span aria-hidden="true">{o.compte}</span>
-                <span className="sr-only">{` (${o.compte} ${o.compte > 1 ? "analyses" : "analyse"} à valider)`}</span>
-              </span>
-            ) : null}
-          </Link>
-        ))}
+        <div className="onglets-ligne">{consultation.map(lienOnglet)}</div>
+        {saisie.length + administration.length > 0 && (
+          <div className="onglets-ligne">
+            {saisie.map(lienOnglet)}
+            {administration.length > 0 && (
+              <span className={saisie.length > 0 ? "onglets-groupe onglets-separe" : "onglets-groupe"}>{administration.map(lienOnglet)}</span>
+            )}
+          </div>
+        )}
       </nav>
     </header>
   );

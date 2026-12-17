@@ -26,7 +26,10 @@ main.tableau { max-width: 1180px; padding: 20px; }
 .referentiels, .onglets { max-width: 1140px; margin: 12px auto 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.9rem; }
 .pastille { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid #9fb8b3; text-decoration: none; }
 .pastille[aria-current="true"] { background: #fff; color: var(--entete); font-weight: 600; }
-.onglets { gap: 0; margin-top: 8px; }
+.onglets { gap: 0; margin-top: 8px; flex-direction: column; align-items: stretch; }
+.onglets-ligne, .onglets-groupe { display: flex; flex-wrap: wrap; align-items: center; }
+.onglets-separe { margin-left: 10px; padding-left: 10px; border-left: 1px solid #9fb8b3; }
+@media (max-width: 700px) { .onglets-separe { margin-left: 0; padding-left: 0; border-left: 0; border-top: 1px solid #9fb8b3; width: 100%; } }
 .onglets a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; text-decoration: none; border-bottom: 3px solid transparent; }
 .onglets a[aria-current="page"] { border-bottom-color: #fff; font-weight: 600; }
 .pastille-compte { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; margin-left: 6px; padding: 0 6px; border-radius: 11px; background: #B91C1C; color: #fff; font-size: 0.8rem; font-weight: 700; line-height: 1; }
