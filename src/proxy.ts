@@ -24,7 +24,12 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/login") ||
     pathname.startsWith("/api/auth/") ||
     pathname.startsWith("/_next") ||
-    pathname === "/favicon.ico";
+    pathname === "/favicon.ico" ||
+    // Icônes et manifeste : lus par le navigateur et le téléphone sans session (page de connexion, écran d'accueil).
+    pathname === "/icon.png" ||
+    pathname === "/apple-icon.png" ||
+    pathname === "/manifest.webmanifest" ||
+    pathname.startsWith("/icone-");
 
   // APP_URL plutôt que request.url : derrière Traefik, ce dernier vaut 0.0.0.0:3000.
   const baseUrl = process.env.APP_URL || "http://localhost:3000";
@@ -40,5 +45,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|manifest.webmanifest|icone-).*)"],
 };
