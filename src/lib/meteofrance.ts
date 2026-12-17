@@ -1,6 +1,8 @@
 import "server-only";
 import {
   POINT_PREVISION,
+  accesMeteoFrance,
+  type AccesMeteoFrance,
   couverturesAEssayer,
   couverturesDepuisCapacites,
   echeancesDuJour,
@@ -17,7 +19,7 @@ import type { Prevision } from "@/lib/meteo-debit";
  * Service WCS ARPEGE 0,1° Europe du portail public de Météo-France. Serveur affiché par le portail (16/12/2026) :
  * https://public-api.meteofrance.fr/public/arpege/1.0 ; chemin du service, en-tête « apikey », échéance en secondes
  * depuis le run et point de grille : comme la bibliothèque meteole de la MAIF (github.com/MAIF/meteole, _arpege.py,
- * forecast.py, clients.py). Modifiable par METEOFRANCE_WCS_URL. Accès : METEOFRANCE_APPLICATION_ID (jeton OAuth2
+ * forecast.py, clients.py). Modifiable par METEOFRANCE_WCS_URL. Accès : METEOFRANCE_APPLICATION_ID ou METEOFRANCE_CLIENT_ID + METEOFRANCE_CLIENT_SECRET (jeton OAuth2
  * demandé à portail-api.meteofrance.fr/token, comme meteole) ou, à défaut, METEOFRANCE_API_KEY. Ces valeurs restent
  * côté serveur, jamais affichées ni journalisées.
  */
@@ -30,8 +32,8 @@ export type ResultatPrevision =
   | { etat: "non_configure" }
   | { etat: "erreur"; motif: string };
 
-/** Authentification : clé API (en-tête apikey) ou jeton OAuth2 obtenu avec l'identifiant d'application. */
-type Acces = { cle: string } | { applicationId: string };
+/** Authentification : clé API (en-tête apikey) ou jeton OAuth2 obtenu avec les identifiants Basic. */
+type Acces = AccesMeteoFrance;
 
 const TOKEN_URL = "https://portail-api.meteofrance.fr/token";
 /** Jeton OAuth2 en mémoire du serveur : valable 1 h, renouvelé à 50 min ou dès un refus 401. */
@@ -89,18 +91,16 @@ async function lireValeur(base: string, cle: Acces, params: [string, string][]):
  * Essaie le run ARPEGE le plus récent, puis les précédents si une échéance manque encore.
  */
 export async function lirePrevisionMeteoFrance(aujourdhui: string): Promise<ResultatPrevision> {
-  // Identifiant d'application (court, sans point) de préférence : le jeton OAuth2 est obtenu et renouvelé automatiquement.
-  // Les espaces et retours à la ligne collés par erreur sont retirés (ni une clé ni un identifiant n'en contiennent).
-  const applicationId = (process.env.METEOFRANCE_APPLICATION_ID ?? "").replace(/\s+/g, "");
-  const cleApi = (process.env.METEOFRANCE_API_KEY ?? "").replace(/\s+/g, "");
-  const cle: Acces | null = applicationId ? { applicationId } : cleApi ? { cle: cleApi } : null;
+  // Ordre de préférence et nettoyage : voir accesMeteoFrance. Ce sont des secrets : jamais affichés ni journalisés.
+  const cle: Acces | null = accesMeteoFrance(process.env);
   if (!cle) return { etat: "non_configure" };
   const base = (process.env.METEOFRANCE_WCS_URL || WCS_DEFAUT).replace(/\/$/, "");
   const commun: [string, string][] = [["service", "WCS"], ["version", "2.0.1"]];
 
   let capacites: string;
   try {
-    capacites = await appeler(base, cle, [...commun, ["request", "GetCapabilities"]]);
+    // « language » est obligatoire pour GetCapabilities d'après la description OpenAPI du portail (swagger ARPEGE 1.0).
+    capacites = await appeler(base, cle, [...commun, ["request", "GetCapabilities"], ["language", "eng"]]);
   } catch (e) {
     return { etat: "erreur", motif: `liste des runs illisible (${e instanceof Error ? e.message : "erreur inconnue"})` };
   }

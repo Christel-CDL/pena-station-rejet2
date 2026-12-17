@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  accesMeteoFrance,
   couverturesAEssayer,
   horizonSecondes,
   pointDeGrille,
@@ -117,5 +118,22 @@ describe("appel WCS : échéance, point de grille, GRIB", () => {
   });
   it("pas un GRIB : null", () => {
     expect(valeurGrib(new TextEncoder().encode("<xml/>"))).toBeNull();
+  });
+});
+
+describe("accesMeteoFrance", () => {
+  it("non configuré sans variable, ou avec un seul des deux identifiants", () => {
+    expect(accesMeteoFrance({})).toBeNull();
+    expect(accesMeteoFrance({ METEOFRANCE_CLIENT_ID: "abc" })).toBeNull();
+    expect(accesMeteoFrance({ METEOFRANCE_CLIENT_SECRET: "xyz", METEOFRANCE_API_KEY: " " })).toBeNull();
+  });
+  it("encode identifiant et secret en Basic id:secret, espaces collés retirés", () => {
+    expect(accesMeteoFrance({ METEOFRANCE_CLIENT_ID: " abc\n", METEOFRANCE_CLIENT_SECRET: "xyz " })).toEqual({ applicationId: "YWJjOnh5eg==" });
+  });
+  it("préfère l'Application ID, puis le couple, puis la clé API", () => {
+    const tout = { METEOFRANCE_APPLICATION_ID: "QQ==", METEOFRANCE_CLIENT_ID: "a", METEOFRANCE_CLIENT_SECRET: "b", METEOFRANCE_API_KEY: "k" };
+    expect(accesMeteoFrance(tout)).toEqual({ applicationId: "QQ==" });
+    expect(accesMeteoFrance({ ...tout, METEOFRANCE_APPLICATION_ID: "" })).toEqual({ applicationId: "YTpi" });
+    expect(accesMeteoFrance({ METEOFRANCE_API_KEY: "k.1" })).toEqual({ cle: "k.1" });
   });
 });
