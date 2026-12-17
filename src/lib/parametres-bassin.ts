@@ -13,7 +13,7 @@ export const DEFINITIONS: Record<CleBassin, { libelle: string; unite: string; mi
   surfaceHa: { libelle: "Surface du bassin versant", unite: "ha", min: 0.01, max: 1000, aide: "Surface drainée vers le bassin du rejet 2, en hectares." },
   coefRuissellement: { libelle: "Coefficient de ruissellement", unite: "", min: 0.01, max: 1, aide: "Entre 0 et 1 (part de la pluie qui ruisselle)." },
   capaciteM3: { libelle: "Capacité utile du bassin", unite: "m³", min: 1, max: 1_000_000, aide: "Volume utilisable du bassin." },
-  hauteurMaxCm: { libelle: "Hauteur d'eau correspondant à la capacité utile", unite: "cm", min: 1, max: 5000, aide: "Hauteur d'eau quand le bassin est plein. Information seulement : le niveau relevé n'y est pas rapporté, la relation hauteur–volume du bassin n'étant pas établie." },
+  hauteurMaxCm: { libelle: "Hauteur du bassin (hauteur d'eau à pleine capacité)", unite: "cm", min: 1, max: 5000, aide: "Hauteur d'eau quand le bassin est plein. Sert au taux de remplissage provisoire (hauteur d'eau ÷ hauteur du bassin), en attendant le % des sondes." },
 };
 // Les « seuils de vidange » (seuilBouesCm, seuilHcSeparateurCm) ont été retirés le 10/12/2026 : ils n'existent pas.
 // Le décanteur lamellaire a un coffret d'alarme à voyants (vert/rouge), relevé à chaque passage (saisie terrain).

@@ -11,12 +11,13 @@ import {
   capaciteStation,
   debitConseille,
   dernierNiveau,
+  tauxRemplissage,
   dernierePrevision,
   paliersTestes,
   plafondQualite,
   volumeRuisselle,
 } from "@/lib/meteo-debit";
-import { dateCourte, dateLongue, nombre } from "@/lib/format";
+import { dateCourte, dateLongue, nombre, pourcent } from "@/lib/format";
 import { EnTete } from "@/components/EnTete";
 import { lireParametresBassin } from "@/lib/airtable/parametres-bassin";
 import { CLES_BASSIN, DEFINITIONS, valeursBassin, type ParametreBassin } from "@/lib/parametres-bassin";
@@ -79,8 +80,12 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
       : meteoFrance.etat === "erreur"
         ? `Prévision Météo-France non obtenue (${meteoFrance.motif}) et aucune prévision dans la table MÉTÉO.`
         : "Aucune prévision disponible.";
-  const ruissele = volumeRuisselle(prevision?.total ?? null, B.surfaceHa, B.coefRuissellement);
+  // Pluie des 3 jours = somme des valeurs journalières affichées (au dixième) : même chiffre dans les cartes 1 et 2.
+  const pluie3j = prevision?.total != null ? prevision.jours.reduce<number>((t, j) => t + Math.round((j ?? 0) * 10) / 10, 0) : null;
+  const joursPrevision = prevision ? joursPrevus(prevision.date) : null;
+  const ruissele = volumeRuisselle(pluie3j, B.surfaceHa, B.coefRuissellement);
   const niveau = dernierNiveau(releves.filter((r) => r.retenu || apercu));
+  const taux = tauxRemplissage(niveau?.cm ?? null, B.hauteurMaxCm);
   const qualite = plafondQualite(mesures, referentiel, apercu);
   const paliers = paliersTestes(mesures, apercu);
   const capacite = capaciteStation(referentiel);
@@ -108,13 +113,12 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
         <div className="cartes">
           <section className="carte">
             <h2>1 · Prévision</h2>
-            {/* Total = somme des valeurs journalières affichées (au dixième), pour que l'addition tombe juste à l'écran. */}
-            <p className="chiffre">{prevision?.total != null ? `${mmPluie(prevision.jours.reduce<number>((t, j) => t + Math.round((j ?? 0) * 10) / 10, 0))} mm en 3 jours` : "—"}</p>
+            <p className="chiffre">{pluie3j !== null ? `${mmPluie(pluie3j)} mm en 3 jours` : "—"}</p>
             {prevision ? (
               <>
                 {/* Journées de 0 h à 24 h TU (de 1 h à 1 h, heure de Paris, en hiver) : cumul du modèle au point de grille. */}
                 <ul className="pluie-jours" title="Pluie prévue par journée, de 0 h à 24 h TU">
-                  {joursPrevus(prevision.date).map((jour, i) => (
+                  {(joursPrevision ?? []).map((jour, i) => (
                     <li key={jour}>
                       {dateCourte(jour)} : {prevision.jours[i] === null ? "non disponible" : `${mmPluie(prevision.jours[i] as number)} mm`}
                     </li>
@@ -132,20 +136,26 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
           </section>
           <section className="carte">
             <h2>2 · Volume ruisselé</h2>
-            <p className="chiffre">{ruissele === null ? "—" : `${nombre(ruissele)} m³`}</p>
+            <p className="chiffre">{ruissele === null ? "—" : `${nombre(ruissele)} m³ en 3 jours`}</p>
             <p className="carte-note">
-              Pluie × surface du bassin versant ({texteOuManque(B.surfaceHa, "ha")}) × coefficient de ruissellement ({B.coefRuissellement === null ? A_RENSEIGNER : nombre(B.coefRuissellement)}).
+              {joursPrevision ? `Du ${dateCourte(joursPrevision[0])} au ${dateCourte(joursPrevision[2])} : ` : ""}
+              pluie prévue ({pluie3j === null ? "—" : `${mmPluie(pluie3j)}\u00a0mm`}) × surface du bassin versant ({texteOuManque(B.surfaceHa, "ha")}) × coefficient de ruissellement ({B.coefRuissellement === null ? A_RENSEIGNER : nombre(B.coefRuissellement)}).
             </p>
           </section>
           <section className="carte">
             <h2>3 · Niveau d&apos;eau du bassin</h2>
             <p className="chiffre">{niveau ? `${nombre(niveau.cm)} cm` : "—"}</p>
             <p className="carte-note">
-              {niveau
-                ? `Relevé le ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""} : hauteur d'eau indiquée par SOLREM (sondes de niveau, ou pige si elle est installée). `
-                : "Aucun niveau relevé. "}
-              Ce n&apos;est pas un taux de remplissage : la relation entre hauteur d&apos;eau et volume du bassin n&apos;est pas établie. Capacité : {texteOuManque(B.capaciteM3, "m³")}.
+              {niveau ? `Relevé le ${dateLongue(niveau.date)}${niveau.heure ? ` à ${niveau.heure}` : ""}.` : "Aucun niveau relevé."}
             </p>
+            {niveau && (
+              <p className="carte-note">
+                Taux de remplissage :{" "}
+                {taux !== null
+                  ? <><strong>{pourcent(taux)}</strong>{` (${nombre(niveau.cm)} ÷ ${nombre(B.hauteurMaxCm as number)}\u00a0cm)`}</>
+                  : `${A_RENSEIGNER} (hauteur du bassin)`}
+              </p>
+            )}
           </section>
           <section className="carte">
             <h2>4 · Débit conseillé</h2>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  tauxRemplissage,
   CAPACITE_STATION_M3H,
   PARAMETRES_BASSIN,
   debitConseille,
@@ -90,5 +91,17 @@ describe("paliers, prévision, bassin", () => {
   it("dernier niveau relevé", () => {
     const r = (date: string, heure: string, hauteur: number | null) => ({ date, heure, hauteur }) as Releve;
     expect(dernierNiveau([r("2026-12-01", "10:00", 120), r("2026-12-02", "09:00", 80), r("2026-12-03", "08:00", null)])).toEqual({ date: "2026-12-02", heure: "09:00", cm: 80 });
+  });
+});
+
+describe("tauxRemplissage", () => {
+  it("hauteur d'eau ÷ hauteur du bassin, en %", () => {
+    expect(tauxRemplissage(17, 280)).toBeCloseTo(6.07, 2);
+    expect(tauxRemplissage(280, 280)).toBe(100);
+  });
+  it("null si une donnée manque, jamais de valeur supposée", () => {
+    expect(tauxRemplissage(null, 280)).toBeNull();
+    expect(tauxRemplissage(17, null)).toBeNull();
+    expect(tauxRemplissage(17, 0)).toBeNull();
   });
 });
