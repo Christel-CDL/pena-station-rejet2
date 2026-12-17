@@ -89,7 +89,8 @@ async function lireValeur(base: string, cle: Acces, params: [string, string][]):
  * Essaie le run ARPEGE le plus récent, puis les précédents si une échéance manque encore.
  */
 export async function lirePrevisionMeteoFrance(aujourdhui: string): Promise<ResultatPrevision> {
-  // Identifiant d'application (court, sans point) de préférence : le jeton OAuth2 est obtenu et renouvelé automatiquement.
+  // « Application ID » du portail de préférence (plus court que la clé API, sans point) : le jeton OAuth2 est obtenu et renouvelé
+  // automatiquement. C'est un secret : identifiant et secret de l'application encodés pour l'authentification Basic.
   // Les espaces et retours à la ligne collés par erreur sont retirés (ni une clé ni un identifiant n'en contiennent).
   const applicationId = (process.env.METEOFRANCE_APPLICATION_ID ?? "").replace(/\s+/g, "");
   const cleApi = (process.env.METEOFRANCE_API_KEY ?? "").replace(/\s+/g, "");
