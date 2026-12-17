@@ -36,8 +36,10 @@ export type Resultat = (typeof RESULTATS)[number];
 export const ORGANISMES = ["SOLREM", "PENA Métaux", "Prestataire de vidange", "Autre"] as const;
 export type Organisme = (typeof ORGANISMES)[number];
 
-/** Niveaux de ÉQUIPEMENTS que l'on peut choisir dans le carnet (les lignes du contrat n'y figurent pas). */
-export const NIVEAUX_CARNET = ["Organe", "Ouvrage"] as const;
+/** Ensembles du bordereau du contrat : proposés au carnet en attendant le PID de SOLREM (décision du 17/12/2026). */
+export const NIVEAU_ENSEMBLE = "Ensemble du contrat";
+/** Niveaux de ÉQUIPEMENTS que l'on peut choisir dans le carnet. */
+export const NIVEAUX_CARNET = ["Organe", "Ouvrage", NIVEAU_ENSEMBLE] as const;
 
 /** Équipement proposé au carnet (organe ou ouvrage). */
 export type Organe = {
@@ -52,7 +54,7 @@ export type Organe = {
   ensembles: string[];
 };
 
-/** Lit une ligne de ÉQUIPEMENTS ; null si ce n'est pas un organe ou un ouvrage (lignes du contrat). */
+/** Lit une ligne de ÉQUIPEMENTS ; null si son niveau n'est pas proposé au carnet (ou s'il est vide). */
 export function versOrgane(id: string, c: Champs): Organe | null {
   const nom = t(c[E.NOM]);
   const niveau = choix(c[E.NIVEAU]);
@@ -82,8 +84,9 @@ export function organesSaisissables(organes: Organe[]): Organe[] {
 }
 
 /**
- * L'onglet Maintenance n'apparaît qu'une fois la liste des équipements saisie (au moins un organe actif) :
- * tant que le PID de SOLREM n'est pas reçu, rien n'est visible (accord de C. Lacome du 16/12/2026).
+ * L'onglet Maintenance apparaît dès qu'un équipement actif est proposé au carnet. Depuis le 17/12/2026
+ * (décision de C. Lacome), les ensembles du bordereau du contrat le sont, sans attendre le PID de SOLREM :
+ * les organes, avec repère et localisation du PID, viendront les affiner.
  */
 export function carnetOuvert(organes: Organe[]): boolean {
   return organes.some((o) => o.actif);
