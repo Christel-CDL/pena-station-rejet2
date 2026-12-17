@@ -11,6 +11,9 @@ export const PERMISSIONS = [
   "exporter_bilan", // bilan mensuel d'autosurveillance pour l'inspection : administratrice seule (décision du 09/12/2026)
   "saisir_passage",
   "planifier_passage",
+  // Carnet de maintenance des équipements (décision du 16/12/2026) : administratrice, pilotage (pour le compte
+  // de l'intervenant, fiche papier) et prestataires (SOLREM et personnel PENA de terrain).
+  "saisir_maintenance",
   "deposer_rapport",
   "valider_prelevement",
   "corriger_saisie",
@@ -34,8 +37,8 @@ const MATRICE: Record<Role, readonly Permission[]> = {
   admin: PERMISSIONS.filter((p) => p !== "decider_situation"),
   // Pilotage PENA : planifie les passages de son personnel et saisit pour son compte les relevés
   // remis sur papier (restrictions appliquées dans passages-regles et saisie-regles) ; complète le journal.
-  pilotage: ["consulter_suivis", "consulter_contrat", "exporter", "deposer_rapport", "planifier_passage", "saisir_passage", "ajouter_evenement", "parametrer_bassin", "decider_situation"],
-  prestataire: ["consulter_suivis", "saisir_passage", "planifier_passage", "deposer_rapport", "consulter_contrat", "deposer_situation"],
+  pilotage: ["consulter_suivis", "consulter_contrat", "exporter", "deposer_rapport", "planifier_passage", "saisir_passage", "saisir_maintenance", "ajouter_evenement", "parametrer_bassin", "decider_situation"],
+  prestataire: ["consulter_suivis", "saisir_passage", "saisir_maintenance", "planifier_passage", "deposer_rapport", "consulter_contrat", "deposer_situation"],
   lecture: ["consulter_suivis"],
 };
 
