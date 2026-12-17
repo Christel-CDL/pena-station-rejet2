@@ -35,6 +35,7 @@ export const PRELEVEMENTS_FIELDS = {
   CADRE: "fld8huOn6mpFHjlJA",
   LABORATOIRE: "fldJIdxNSoZ5ampsg",
   NUMERO_RAPPORT: "fldptjLg61tioOgjH",
+  POSTE_CONTRAT: "fldsQliDd244D0PnG", // lien POSTES (2.1, 2.2) : analyses du suivi SOLREM
   DEBIT_TRAITEMENT: "fldwFnB0tYusB5Wmm",
   VOLUME_24H: "fldFxBQmMdY08XqQp",
   OBSERVATIONS: "fld6zHNo10Ls2p4wU",
@@ -241,6 +242,8 @@ export const TABLES_CONTRAT = {
   SITUATIONS: "tblyofkdgSgfCdJS0",
   ENGAGEMENTS: "tblRV34BBtu5Zkacc",
   PLANNING: "tblR0O9IHtyY8GrqL",
+  LIGNES: "tblV0UNeOvhiqdKEi",
+  REPORTINGS: "tbloqPp3ueXMUkbtm", // créée le 17/12/2026 : reporting SOLREM intersituation, une ligne par version
 } as const;
 
 export const POSTES_FIELDS = {
@@ -253,6 +256,34 @@ export const POSTES_FIELDS = {
   MONTANT: "fldsCcl17AY0bKbiT",
   POUR_MEMOIRE: "fldcFqXvCsp7pHjcy",
   CUMUL_FACTURE: "fldgmYhHIonFzpm3w",
+} as const;
+
+// Lignes de situation : une par poste facturé (saisies par SOLREM au dépôt depuis le 17/12/2026).
+export const LIGNES_FIELDS = {
+  LIGNE: "fldJD3ghSYbzCulTb",
+  AVANCEMENT: "flddEykgnY1N7nny4", // pourcentage de la situation (fraction : 0,6 = 60 %), forfaits
+  MONTANT_HT: "fldOn9KF7R5nc6XLx",
+  OBSERVATION: "fldJ3SezIBfoCG5v7",
+  SITUATION: "fldREUDeezejpwIbC",
+  POSTE: "fldcx8QqFS4r8lw8h",
+  QUANTITE: "fldROoAwshD4ei1JL", // créé le 17/12/2026 : postes à l'unité (mois, jours)
+} as const;
+
+// Reporting SOLREM intersituation (table créée le 17/12/2026, décision de C. Lacome) : remplie par l'app seulement.
+export const REPORTINGS_FIELDS = {
+  LIBELLE: "fldWDZUrw60rRIShU",
+  SITUATION: "fldkJNQkF1RONVym4",
+  VERSION: "fldWr8ZJkifhahzEO",
+  DEBUT: "fldBGjalRUyg10pBN",
+  FIN: "fldnV79AzvvVt27EG",
+  GENERE_LE: "fldurO3JeWLjrPaCW",
+  STATUT: "fldkCn5St1zptNr45",
+  CONTENU: "fldQwAYo5MgxBVv6A",
+  CONTROLES: "fldyprnqU726cXyPN",
+  REPONSE_LE: "fldiO6Ufj2HsBlt9H",
+  REPONDU_PAR: "fldBCxWLDt92CRdue",
+  CORRECTIONS: "fldYtggNsbUljKsie",
+  HISTORIQUE: "fldBV3pgbsCbQYKk4",
 } as const;
 
 export const SITUATIONS_FIELDS = {
@@ -283,6 +314,10 @@ export const ENGAGEMENTS_FIELDS = {
   REALISE: "fldp4MDPfLSsFFPI7",
   STATUT: "fldK9sbqJWXMrjRia",
   DATE_CONSTAT: "fld2ugIFMfFsjPl8v",
+  QUANTITE_PREVUE: "fldvLe2ryKmWhUQPc",
+  UNITE: "fldHkQhUWVAMEdJm9",
+  QUANTITE_REALISEE: "fldu42QsDji3WqvJf",
+  POSTES: "fldyfcyCkTq7PC8oZ",
 } as const;
 
 export const PLANNING_FIELDS = {
@@ -295,4 +330,5 @@ export const PLANNING_FIELDS = {
   FIN_REELLE: "fldkwLDdzbCzF2TwQ",
   CAUSE: "fldGToZVYXoliKgxW",
   STATUT: "fldeu72A8hR08k1O4",
+  POSTES: "fld9ohKZ8goIqNtad",
 } as const;

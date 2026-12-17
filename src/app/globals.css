@@ -343,6 +343,12 @@ th.non-analyse { color: #5f6b66; font-weight: 500; }
 .carte-titre-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .carte-titre-actions h2 { margin: 0; }
 .contrat-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.table-controles { table-layout: fixed; }
+.table-controles .col-controle { width: 16rem; }
+.table-controles .col-resultat { width: 8rem; }
+.table-controles th, .table-controles td { white-space: normal; overflow-wrap: break-word; }
+.conformite tr.ligne-actions td { border-bottom: 2px solid #d5d8d2; padding-top: 0; white-space: normal; }
+.conformite tr.avec-actions th, .conformite tr.avec-actions td { border-bottom: none; }
 
 /* Dépôt d'un rapport : lecture automatique du PDF (10/12/2026). */
 .lecture-rapport { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #b7d3c2; border-radius: 6px; background: #f2f8f4; }
@@ -384,3 +390,11 @@ th.non-analyse { color: #5f6b66; font-weight: 500; }
 /* Écran Flux : ligne des VLE flux sous les en-têtes du tableau Flux journaliers (demande du 16/12/2026). */
 .conformite thead tr:has(+ tr.ligne-vle) th { border-bottom: 1px solid #e4e6e1; }
 .conformite thead tr.ligne-vle th, .conformite thead tr.ligne-vle td { font-size: 0.82rem; font-weight: 600; color: #3f4540; background: #f4f5f2; white-space: nowrap; border-bottom: 2px solid #d5d8d2; }
+
+/* Reporting SOLREM intersituation (17/12/2026) */
+.controle-ok { color: #1F8A4C; font-weight: 600; }
+.controle-ecart { color: #B91C1C; font-weight: 700; }
+.controle-verifier { color: #C2410C; font-weight: 700; }
+.controle-info { color: #3f4743; }
+.lignes-depot input { width: 100%; min-width: 7rem; min-height: 44px; }
+.lignes-depot th[scope="row"] { font-weight: 500; min-width: 12rem; }

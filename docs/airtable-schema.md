@@ -35,6 +35,30 @@ POSTES DU CONTRAT `tblRMY3WmsnwBC1L8`, SITUATIONS `tblyofkdgSgfCdJS0`, LIGNES DE
 
 SITUATIONS, champs ajoutés le 09/12/2026 pour le circuit dépôt → avis → décision : Situation (PDF) `fld3ylFsF2Qh0obYL` · Déposée par `fldAtIwt7KhOHYdnI` (lien UTILISATEURS) · Déposée le `fldjkkL2WDaY02D4G` · Avis CDL `fldMQVrflF0jnsQfQ` (Favorable, Favorable avec réserve, Défavorable ; commentaire dans Observations CDL `flds8wEf0cGI39dV8`, désormais visible de PENA et SOLREM) · Avis donné le `fldlFoJ9W90BkBMGh` · Décidé par `fldedEo0eP9KtLxsg` · Décision le `fld1KF81PbeBpvPk5` · Motif de la décision `fldVhn1L5upl8XTjw` · Historique du circuit `fld9bYzaMo4c4PskK` (jamais réécrit). La décision du pilotage est portée par « Bon à payer » `fldwqEuQRwDVcGbtW` (À examiner, Validé, Validé avec réserve, Refusé). Le champ Source (qui peut citer un courriel nominatif) n'est pas affiché dans l'app.
 
+LIGNES DE SITUATION `tblV0UNeOvhiqdKEi` : Ligne `fldJD3ghSYbzCulTb` · Situation `fldREUDeezejpwIbC` · Poste `fldcx8QqFS4r8lw8h` · Avancement `flddEykgnY1N7nny4` (fraction facturée sur cette situation, pas le cumul) · Montant HT `fldOn9KF7R5nc6XLx` · Observation `fldJ3SezIBfoCG5v7` · Quantité facturée `fldROoAwshD4ei1JL` (ajouté le 17/12/2026, postes à l'unité). Lignes créées par l'app au dépôt depuis le 17/12/2026.
+
+REPORTINGS `tbloqPp3ueXMUkbtm` (créée le 17/12/2026, voir `docs/reporting-solrem.md`). Une ligne par version, jamais réécrite hormis le statut et l'historique :
+- Reporting `fldWDZUrw60rRIShU` ;
+- Situation `fldkJNQkF1RONVym4` (lien SITUATIONS) ;
+- Version `fldWr8ZJkifhahzEO` ;
+- Début de période `fldBGjalRUyg10pBN` ;
+- Fin de période `fldnV79AzvvVt27EG` ;
+- Généré le `fldurO3JeWLjrPaCW` ;
+- Statut `fldkCn5St1zptNr45` (Soumis à SOLREM, Confirmé par SOLREM, Correction demandée, Remplacé) ;
+- Contenu `fldQwAYo5MgxBVv6A` (JSON, sans nom) ;
+- Contrôles `fldyprnqU726cXyPN` (JSON) ;
+- Réponse le `fldiO6Ufj2HsBlt9H` ;
+- Répondu par `fldBCxWLDt92CRdue` (lien UTILISATEURS) ;
+- Corrections demandées `fldYtggNsbUljKsie` ;
+- Historique `fldBV3pgbsCbQYKk4`.
+
+Champs lus pour le reporting :
+- POSTES : Unité `fldxJ9T65tgPQD7hf` · Quantité `fldDXJCNiBKLkOs4T` · PU `fldRllKIAhDZPZnld` ;
+- ENGAGEMENTS : quantité prévue `fldvLe2ryKmWhUQPc` · unité `fldHkQhUWVAMEdJm9` · postes `fldyfcyCkTq7PC8oZ` ;
+- PLANNING : postes `fld9ohKZ8goIqNtad` ;
+- PRÉLÈVEMENTS : Poste du contrat `fldsQliDd244D0PnG` ;
+- RELEVÉS : Organisme `fldBtBzaAkMsUYzzI`.
+
 - **PASSAGES** `tblE2pNZ8kYx8SyWI` (créée le 08/12/2026) : Passage `fldFGeXvRxn3lZJ7U` (libellé calculé par l'app) · Date `fldpuZRJ44ilihELs` · Créneau `fld1S1DPrSOgqygkl` (Matin, Après-midi, Journée) · Intervenant `fldqJ5VhUqN4mABQp` (lien UTILISATEURS) · Motif `fld0M8hnrnj591ull` (Pluie · mesures in situ, Prélèvement laboratoire, Entretien / intervention, Point sur site) · Statut `fldmnWuYnmcPsFDuC` (Prévu, Réalisé, Non réalisé, Annulé) · Imprévu `fldi3XivgVB2SpXxB` · Planifié par `fldLALg7wFgsAZew1` (lien UTILISATEURS) · Relevé `fldKFh4i1GI7xDmKI` (lien RELEVÉS) · Observations `fldvA7F0wEz7oXm04`.
 
 - **COMMENTAIRES D'ANALYSE** `tblm4fJizANHxDVLQ` (créée le 08/12/2026) : Titre `fldl80cBGuCDgwWpo` · Écran `fld3Aus2HTPXTcbG2` (Vue d'ensemble, Résultats, Efficacité, Flux, Exploitation, Météo et débit) · Texte `fldWVMFBUTWwPM5XI` · Rédigé par `fldcsEBS1y9xjofkd` · Date `fldz7Mlpr2jxxmD6m` · Statut `fld1qcWpo2OH7hzPd` (À valider, Validé, Retiré) · Diffusion `fldipdRZfD7v4tcus` (Sans SOLREM, Tous les comptes) · Validé le `fldupRp4xm7WcW8Ex` · Saisi par `fldFiNiJxhztluAno` (lien UTILISATEURS). Voir `docs/commentaires-analyse.md`.
