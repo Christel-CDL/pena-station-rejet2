@@ -5,6 +5,28 @@
 /** Point de calcul : station Météo-France Bordeaux-Mérignac (33281001), déjà utilisée pour la pluie observée (table MÉTÉO). */
 export const POINT_PREVISION = { latitude: 44.830667, longitude: -0.691333, libelle: "Bordeaux-Mérignac (33281001)" } as const;
 
+/** Authentification au portail : clé API (en-tête apikey) ou identifiants Basic pour obtenir le jeton OAuth2. */
+export type AccesMeteoFrance = { cle: string } | { applicationId: string };
+
+/**
+ * Accès à partir des variables d'environnement, par ordre de préférence :
+ * 1. METEOFRANCE_APPLICATION_ID : valeur « Authorization: Basic … » affichée par le portail ;
+ * 2. METEOFRANCE_CLIENT_ID et METEOFRANCE_CLIENT_SECRET (consumer key et consumer secret), encodés ici en Basic
+ *    « id:secret » (RFC 6749 § 2.3.1, RFC 7617) : deux chaînes courtes, sans « = » ni point, plus faciles à saisir dans hPanel ;
+ * 3. METEOFRANCE_API_KEY : clé API longue, envoyée telle quelle.
+ * Espaces et retours à la ligne collés par erreur retirés. null = non configuré (un seul des deux identifiants ne suffit pas).
+ */
+export function accesMeteoFrance(env: Record<string, string | undefined>): AccesMeteoFrance | null {
+  const lire = (nom: string) => (env[nom] ?? "").replace(/\s+/g, "");
+  const applicationId = lire("METEOFRANCE_APPLICATION_ID");
+  if (applicationId) return { applicationId };
+  const id = lire("METEOFRANCE_CLIENT_ID");
+  const secret = lire("METEOFRANCE_CLIENT_SECRET");
+  if (id && secret) return { applicationId: Buffer.from(`${id}:${secret}`, "utf8").toString("base64") };
+  const cle = lire("METEOFRANCE_API_KEY");
+  return cle ? { cle } : null;
+}
+
 /** Préfixe des couvertures de précipitations totales au sol (WCS Météo-France). */
 export const PREFIXE_PRECIPITATIONS = "TOTAL_PRECIPITATION__GROUND_OR_WATER_SURFACE___";
 
