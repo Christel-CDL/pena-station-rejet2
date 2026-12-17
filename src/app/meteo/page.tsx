@@ -76,7 +76,7 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
     meteoFrance.etat === "non_configure"
       ? "Prévision Météo-France non configurée (identifiant d'application ou clé API à renseigner sur le serveur) et aucune prévision dans la table MÉTÉO."
       : meteoFrance.etat === "erreur"
-        ? `Prévision Météo-France momentanément indisponible (${meteoFrance.motif}) et aucune prévision dans la table MÉTÉO.`
+        ? `Prévision Météo-France non obtenue (${meteoFrance.motif}) et aucune prévision dans la table MÉTÉO.`
         : "Aucune prévision disponible.";
   const ruissele = volumeRuisselle(prevision?.total ?? null, B.surfaceHa, B.coefRuissellement);
   const niveau = dernierNiveau(releves.filter((r) => r.retenu || apercu));
