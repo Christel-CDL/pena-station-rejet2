@@ -116,6 +116,19 @@ export function plafondQualite(d: DonneesMesures, referentiel: Referentiel, incl
   return null;
 }
 
+/**
+ * Débit conseillé de la Vue d'ensemble : plafond qualité de la dernière analyse (VLE flux ÷ concentration ÷ 24 h), jamais
+ * au-delà de la capacité de l'unité. Le plafond qualité suppose une concentration inchangée quand le débit augmente :
+ * au-delà des paliers testés, c'est une extrapolation, d'où la borne (correction du 17/12/2026 : 330 m³/h affichés).
+ */
+export function conseilVueEnsemble(
+  qualite: { parametre: string; m3h: number } | null,
+  capacite: number,
+): { m3h: number; limitant: "capacité" | "qualité" } | null {
+  if (!qualite) return null;
+  return qualite.m3h < capacite ? { m3h: qualite.m3h, limitant: "qualité" } : { m3h: capacite, limitant: "capacité" };
+}
+
 /** Débits de traitement déjà testés (paliers), d'après les prélèvements d'eaux traitées retenus. */
 export function paliersTestes(d: DonneesMesures, inclureNonValides: boolean): number[] {
   const debits = d.prelevements

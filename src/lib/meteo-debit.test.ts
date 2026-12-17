@@ -9,6 +9,7 @@ import {
   paliersTestes,
   plafondQualite,
   capaciteStation,
+  conseilVueEnsemble,
   volumeRuisselle,
 } from "./meteo-debit";
 import type { DonneesMesures } from "./airtable/mesures";
@@ -87,6 +88,12 @@ describe("paliers, prévision, bassin", () => {
     const h: Meteo = { date: "2026-12-17", pluieMerignac: null, pluieSite: null, previsionJour: 3.1, previsions: [6.3, 22.3, 8.7], source: "Prévision : Météo-France" };
     expect(dernierePrevision([h])).toMatchObject({ date: "2026-12-17", debut: "2026-12-17", jours: [3.1, 6.3, 22.3, 8.7] });
     expect(dernierePrevision([h])!.total).toBeCloseTo(40.4);
+  });
+  it("Vue d'ensemble : plafond qualité borné par la capacité de l'unité", () => {
+    // Cu 31,9 µg/L le 03/12/2026, VLE flux en vigueur 253 g/j : 330 m³/h, au-delà des 35 m³/h de l'unité.
+    expect(conseilVueEnsemble({ parametre: "Cuivre", m3h: 253 / 0.0319 / 24 }, 35)).toEqual({ m3h: 35, limitant: "capacité" });
+    expect(conseilVueEnsemble({ parametre: "Cuivre", m3h: 12.7 }, 35)).toEqual({ m3h: 12.7, limitant: "qualité" });
+    expect(conseilVueEnsemble(null, 35)).toBeNull();
   });
   it("volume ruisselé : rien sans paramètre", () => {
     expect(volumeRuisselle(10, 2, 0.8)).toBe(160);

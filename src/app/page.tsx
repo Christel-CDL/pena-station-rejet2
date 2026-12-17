@@ -8,6 +8,7 @@ import type { Alerte } from "@/lib/alertes";
 import { referentielDepuisCle, type Referentiel } from "@/lib/conformite/regles";
 import { dateCourte, dateLongue, nombre, pourcent } from "@/lib/format";
 import { methodeVolume } from "@/lib/volume-compteur";
+import { capaciteStation, conseilVueEnsemble } from "@/lib/meteo-debit";
 import { EnTete } from "@/components/EnTete";
 import { TableauConformite } from "@/components/TableauConformite";
 import { CommentairesAnalyse } from "@/components/CommentairesAnalyse";
@@ -54,6 +55,8 @@ export default async function VueEnsemblePage({
   }
 
   const { analyse, volume, lignes } = vue;
+  // Même règle que l'écran Météo et débit : plafond qualité de la dernière analyse, borné par la capacité de l'unité.
+  const conseil = conseilVueEnsemble(vue.debitMax, capaciteStation(referentiel));
   const maintenant = maintenantParis();
   const prochain = prochainPassage(passages, maintenant);
   const nomsDe = (p: Passage) => p.intervenantIds.map((id) => noms.get(id) ?? "Compte retiré").join(", ") || "—";
@@ -120,10 +123,12 @@ export default async function VueEnsemblePage({
               </section>
               <section className="carte">
                 <h2>Débit maximal conseillé</h2>
-                <p className="chiffre">{vue.debitMax ? `${nombre(vue.debitMax.m3h)} m³/h` : "—"}</p>
+                <p className="chiffre">{conseil ? `${nombre(conseil.m3h)} m³/h` : "—"}</p>
                 <p className="note">
-                  {vue.debitMax
-                    ? `Limité par : ${vue.debitMax.parametre.toLowerCase()} (VLE flux ÷ concentration ÷ 24 h). Proposition : l'app ne commande pas les pompes.`
+                  {conseil && vue.debitMax
+                    ? conseil.limitant === "capacité"
+                      ? `Limité par : capacité de l'unité (${referentiel === "VLE au 01/01/2027" ? "débit maximal conseillé avec les VLE au 01/01/2027" : "palier Q6 du plan d'essais SOLREM"}). Plafond qualité : ${nombre(vue.debitMax.m3h)} m³/h (${vue.debitMax.parametre.toLowerCase()}, VLE flux ÷ concentration ÷ 24 h, à concentration inchangée). Proposition : l'app ne commande pas les pompes.`
+                      : `Limité par : ${vue.debitMax.parametre.toLowerCase()} (VLE flux ÷ concentration ÷ 24 h). Proposition : l'app ne commande pas les pompes.`
                     : vue.recircule ? "Eaux recirculées : pas de flux rejeté." : "Aucun paramètre avec VLE en flux quantifié."}
                 </p>
               </section>
