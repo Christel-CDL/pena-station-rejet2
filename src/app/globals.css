@@ -343,6 +343,11 @@ th.non-analyse { color: #5f6b66; font-weight: 500; }
 .carte-titre-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .carte-titre-actions h2 { margin: 0; }
 .contrat-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.recap-passage { display: grid; gap: 6px; margin: 0; }
+.recap-passage div { display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr; gap: 10px; }
+.recap-passage dt { font-weight: 600; }
+.recap-passage dd { margin: 0; white-space: pre-line; }
+@media (max-width: 700px) { .recap-passage div { grid-template-columns: 1fr; gap: 0; } }
 .table-controles { table-layout: fixed; }
 .table-controles .col-controle { width: 16rem; }
 .table-controles .col-resultat { width: 8rem; }
@@ -376,8 +381,6 @@ th.non-analyse { color: #5f6b66; font-weight: 500; }
 .choix-voyant legend { font-weight: 600; }
 
 /* Comptes rendus de l'app de suivi à reprendre (décision du 10/12/2026). */
-.liste-reprise { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.liste-reprise summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 
 /* Carnet de maintenance (16/12/2026) */
 .filtre-equipement { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin: 0.5rem 0 1rem; }

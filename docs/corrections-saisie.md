@@ -9,7 +9,7 @@ Livré le 08/12/2026. Répond à PASSATION.md : « Chaque saisie est signée de 
 
 ## Ce qui se corrige
 
-Date, heure, état du rejet, les 11 mesures (pH, température, conductivité, turbidité entrée et sortie, index compteur, débit, niveau du bassin), échantillons envoyés et leur référence, observations, case « Validé CDL ».
+Date, heure, état du rejet, les 11 mesures (pH, température, conductivité, turbidité entrée et sortie, index compteur, débit, niveau du bassin), échantillons envoyés et leur référence, observations, compte rendu du passage (depuis le 17/12/2026), case « Validé CDL ».
 
 Ne se corrigent **jamais** : l'auteur de la mesure, l'organisme, l'origine, le compte qui a saisi (« Saisi par ») et l'horodatage d'enregistrement. La mesure reste signée de qui l'a faite.
 

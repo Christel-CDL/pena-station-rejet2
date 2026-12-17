@@ -126,6 +126,10 @@ export function CorrectionForm({ id, initiales, aujourdhui }: { id: string; init
             Observations
             <textarea {...attributs("observations")} rows={3} maxLength={2000} />
           </label>
+          <label htmlFor="compteRendu">
+            Compte rendu du passage
+            <textarea {...attributs("compteRendu")} rows={4} maxLength={2500} />
+          </label>
           <label className="choix-option case">
             <input type="checkbox" name="valide" defaultChecked={v("valide") === "on"} /> Relevé validé CDL
           </label>

@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { enregistrerPassage, type EtatSaisie } from "./actions";
 import { MOTIFS } from "@/lib/passages-regles";
-import { ETATS_REJET, alertesTerrain, lireNombre } from "@/lib/saisie-regles";
+import { ACTIONS_PASSAGE, COMPTE_RENDU_MAX, ETATS_REJET, alertesTerrain, lireNombre } from "@/lib/saisie-regles";
 import { ChoixVoyants } from "@/components/ChoixVoyants";
 
 type Option = { id: string; libelle: string };
@@ -256,8 +256,26 @@ function Champs({
         </label>
       </section>
 
+      <section aria-labelledby="t-compte-rendu" className="saisie-bloc">
+        <h2 id="t-compte-rendu">Compte rendu du passage</h2>
+        <fieldset className="choix">
+          <legend>Ce que j&apos;ai fait</legend>
+          {ACTIONS_PASSAGE.map((a) => (
+            <label key={a} className="choix-option case">
+              <input type="checkbox" name="actions" value={a} defaultChecked={v("actions").split("|").includes(a)} /> {a}
+            </label>
+          ))}
+        </fieldset>
+        <label htmlFor="compteRendu">
+          Ce que j&apos;ai fait et constaté (obligatoire)
+          <textarea {...attributs("compteRendu")} rows={4} maxLength={COMPTE_RENDU_MAX} required placeholder="Exemple : bassin bas, pompe laissée à l'arrêt ; pas de rejet, donc pas de prélèvement." />
+          <span className="aide">Repris au journal d&apos;exploitation avec les valeurs relevées. Pas de nom de personne.</span>
+          {message("compteRendu")}
+        </label>
+      </section>
+
       <button type="submit" className="bouton bouton-large" disabled={enCours}>{enCours ? "Enregistrement…" : "Enregistrer le passage"}</button>
-      <p className="aide">Une recirculation (début) ou une panne signalée est ajoutée automatiquement au journal d&apos;exploitation.</p>
+      <p className="aide">Chaque passage est inscrit au journal d&apos;exploitation avec son compte rendu. Une recirculation (début) ou une panne signalée y est aussi ajoutée.</p>
       <p><Link href="/passages">Voir le planning des passages</Link></p>
     </form>
   );

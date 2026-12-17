@@ -5,7 +5,7 @@ import type { Utilisateur } from "./utilisateurs-regles";
 import { ORIGINE_FORMULAIRE, estSupprime, versReleve, type Releve } from "./releves-regles";
 import { libellePassage } from "@/lib/passages-regles";
 import { historiqueComplete, versReleveCorrigeable, type Correction, type ReleveCorrigeable } from "@/lib/correction-saisie";
-import { creneauDepuisHeure, libelleReleve, organismeDepuis, type CleMesure, type RepereReleve, type Saisie } from "@/lib/saisie-regles";
+import { creneauDepuisHeure, libelleReleve, organismeDepuis, texteCompteRendu, type CleMesure, type RepereReleve, type Saisie } from "@/lib/saisie-regles";
 
 const CHAMP_MESURE: Record<CleMesure, string> = {
   phEntree: R.PH_ENTREE,
@@ -67,6 +67,7 @@ export async function enregistrerSaisie(s: Saisie, saisisseur: Utilisateur, inte
     ...(s.echantillons ? { [R.ECHANTILLONS]: true } : {}),
     ...(s.refEchantillons ? { [R.REF_ECHANTILLONS]: s.refEchantillons } : {}),
     ...(s.observations ? { [R.OBSERVATIONS]: s.observations } : {}),
+    [R.COMPTE_RENDU]: texteCompteRendu(s.actions, s.compteRendu),
   };
   for (const [cle, valeur] of Object.entries(s.mesures) as [CleMesure, number][]) champs[CHAMP_MESURE[cle]] = valeur;
   // Voyant non relevé : champ laissé vide (jamais supposé vert).
