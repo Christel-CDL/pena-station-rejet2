@@ -83,6 +83,11 @@ describe("paliers, prévision, bassin", () => {
     expect(dernierePrevision([m("2026-12-08", [4.5, null, 1.2])])!.total).toBeNull();
     expect(dernierePrevision([m("2026-12-08", [null, null, null])])).toBeNull();
   });
+  it("prévision historisée avec la journée même : elle commence le jour de l'enregistrement", () => {
+    const h: Meteo = { date: "2026-12-17", pluieMerignac: null, pluieSite: null, previsionJour: 3.1, previsions: [6.3, 22.3, 8.7], source: "Prévision : Météo-France" };
+    expect(dernierePrevision([h])).toMatchObject({ date: "2026-12-17", debut: "2026-12-17", jours: [3.1, 6.3, 22.3, 8.7] });
+    expect(dernierePrevision([h])!.total).toBeCloseTo(40.4);
+  });
   it("volume ruisselé : rien sans paramètre", () => {
     expect(volumeRuisselle(10, 2, 0.8)).toBe(160);
     expect(volumeRuisselle(10, null, 0.8)).toBeNull();

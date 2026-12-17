@@ -99,6 +99,7 @@ export const METEO_FIELDS = {
   DATE: "fldIZlKzjYlToBpZ9",
   PLUIE_MERIGNAC: "fldlGGt2GvBMvMqSu",
   PLUIE_SITE: "fldCxgXlq0bqzCN7n",
+  PREVISION_J0: "fld67KT18nbX8TPgk", // prévision de la journée même, créé le 17/12/2026
   PREVISION_J1: "flduJ3fevfNQTcfZL",
   PREVISION_J2: "fldOrMT2oBzd6nkef",
   PREVISION_J3: "fldkPqhpoJUky98VN",

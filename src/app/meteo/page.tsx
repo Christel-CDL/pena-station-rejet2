@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { can } from "@/lib/auth/roles";
 import { lireMesures } from "@/lib/airtable/mesures";
-import { lireMeteo } from "@/lib/airtable/exploitation";
+import { historiserPrevision, lireMeteo } from "@/lib/airtable/exploitation";
 import { lireReleves } from "@/lib/airtable/releves";
 import { referentielDepuisCle } from "@/lib/conformite/regles";
 import { maintenantParis } from "@/lib/passages-regles";
@@ -73,6 +73,14 @@ export default async function MeteoPage({ searchParams }: { searchParams: Promis
     meteoFrance = { etat: "erreur", motif: e instanceof Error ? e.message : "erreur inconnue" };
   }
   if (meteoFrance.etat === "erreur") console.error("[meteo] prévision Météo-France indisponible :", meteoFrance.motif);
+  // Historique : la première prévision obtenue dans la journée est gardée dans la table MÉTÉO (demande du 17/12/2026).
+  if (meteoFrance.etat === "ok") {
+    try {
+      await historiserPrevision(meteoFrance.prevision, meteoFrance.runs, maintenantParis().date, meteo);
+    } catch (e) {
+      console.error("[meteo] historique de la prévision non enregistré :", e instanceof Error ? e.message : "erreur inconnue");
+    }
+  }
   const prevision = meteoFrance.etat === "ok" ? meteoFrance.prevision : dernierePrevision(meteo);
   const absencePrevision =
     meteoFrance.etat === "non_configure"

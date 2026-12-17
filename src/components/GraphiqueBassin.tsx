@@ -67,11 +67,13 @@ export function GraphiqueBassin({ colonnes, mode, niveau = "Niveau du bassin" }:
             {p.type === "barres"
               ? presents.map(({ v, i }) => {
                   const c = colonnes[i];
-                  const clair = k === 1 && c.volumeIndex;
+                  // Clair : valeur couvrant plusieurs jours, portée au jour du relevé (écart d'index, lecture du pluviomètre).
+                  const clair = (k === 1 && c.volumeIndex) || (k === 0 && c.pluieDepuis !== null);
+                  const periode = k === 0 ? (c.pluieDepuis ? ` (pluviomètre, depuis le ${dateCourte(c.pluieDepuis)})` : "") : clair && c.depuis ? ` (écart d'index depuis le ${dateCourte(c.depuis)})` : "";
                   return (
                     <g key={i}>
                       <rect x={xc(i) - larg / 2} y={y(v)} width={larg} height={Math.max(1, bas - y(v))} fill={clair ? "#9CC9D6" : p.couleur}>
-                        <title>{`${c.etiquette} : ${nombre(v)} ${p.unite}${clair && c.depuis ? ` (écart d'index depuis le ${dateCourte(c.depuis)})` : ""}${mode === "mois" ? ` (${k === 0 ? c.joursPluie : c.joursVolume} j renseignés)` : ""}`}</title>
+                        <title>{`${c.etiquette} : ${nombre(v)} ${p.unite}${periode}${mode === "mois" ? ` (${k === 0 ? c.joursPluie : c.joursVolume} j renseignés)` : ""}`}</title>
                       </rect>
                       {mode === "mois" && (
                         <text x={xc(i)} y={y(v) - 5} fontSize="12" fill="#18211F" textAnchor="middle">{`${nombre(v)} ${p.unite}`}</text>
