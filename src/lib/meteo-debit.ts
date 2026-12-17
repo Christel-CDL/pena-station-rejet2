@@ -13,7 +13,7 @@ import { POINTS_SORTIE, estRetenu, trierParDate } from "@/lib/vue-ensemble";
  * - surfaceHa : surface du bassin versant (ha) ;
  * - coefRuissellement : coefficient de ruissellement (0 à 1) ;
  * - capaciteM3 : volume utile du bassin (m³) ;
- * - hauteurMaxCm : hauteur d'eau correspondant à ce volume (cm), pour convertir le niveau en volume.
+ * - hauteurMaxCm : hauteur du bassin, hauteur d'eau à pleine capacité (cm), pour le taux de remplissage provisoire.
  */
 export type ParametresBassin = {
   surfaceHa: number | null;
@@ -66,8 +66,16 @@ export function dernierNiveau(releves: Releve[]): { date: string; heure: string;
 }
 
 // Le niveau relevé est la hauteur d'eau dans le bassin indiquée par SOLREM (sondes de niveau), prise telle quelle.
-// Aucun taux de remplissage n'est calculé : hauteur ÷ hauteur utile ne représente pas le remplissage réel
-// (C. Lacome, 09/12/2026) ; la relation hauteur–volume du bassin reste à établir.
+
+/**
+ * Taux de remplissage provisoire (%) = hauteur d'eau ÷ hauteur du bassin (demande de C. Lacome du 17/12/2026, qui remplace
+ * la décision du 09/12/2026 de ne pas le calculer). Rapport de hauteurs : il ne vaut le rapport de volumes que si les parois
+ * sont verticales. À remplacer par le % remonté par les sondes (phase 3). null si une donnée manque.
+ */
+export function tauxRemplissage(hauteurCm: number | null, hauteurBassinCm: number | null): number | null {
+  if (hauteurCm === null || hauteurBassinCm === null || hauteurBassinCm <= 0) return null;
+  return (hauteurCm / hauteurBassinCm) * 100;
+}
 
 export type PlafondQualite = { date: string; parametre: string; m3h: number; concentrationMgL: number; fluxMaxGj: number };
 
