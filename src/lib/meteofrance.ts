@@ -2,6 +2,7 @@ import "server-only";
 import {
   POINT_PREVISION,
   accesMeteoFrance,
+  motifReponseJeton,
   type AccesMeteoFrance,
   couverturesAEssayer,
   couverturesDepuisCapacites,
@@ -49,7 +50,13 @@ async function jeton(applicationId: string, renouveler = false): Promise<string>
     signal: AbortSignal.timeout(10_000),
   });
   if (!reponse.ok) throw new Error(`jeton refusé, HTTP ${reponse.status}`);
-  const corps = (await reponse.json()) as { access_token?: string; expires_in?: number };
+  const texte = await reponse.text();
+  let corps: { access_token?: string; expires_in?: number };
+  try {
+    corps = JSON.parse(texte) as typeof corps;
+  } catch {
+    throw new Error(motifReponseJeton(reponse.status, reponse.headers.get("content-type"), texte));
+  }
   if (!corps.access_token) throw new Error("jeton absent de la réponse");
   const duree = Math.min(corps.expires_in ?? 3600, 3600);
   jetonCache = { valeur: corps.access_token, expire: Date.now() + Math.max(60, duree - 600) * 1000, pour: applicationId };
@@ -92,8 +99,18 @@ async function lireValeur(base: string, cle: Acces, params: [string, string][]):
  */
 export async function lirePrevisionMeteoFrance(aujourdhui: string): Promise<ResultatPrevision> {
   // Ordre de préférence et nettoyage : voir accesMeteoFrance. Ce sont des secrets : jamais affichés ni journalisés.
-  const cle: Acces | null = accesMeteoFrance(process.env);
-  if (!cle) return { etat: "non_configure" };
+  const lecture = accesMeteoFrance(process.env);
+  if (!lecture) return { etat: "non_configure" };
+  if ("malForme" in lecture) return { etat: "erreur", motif: lecture.malForme };
+  const cle: Acces = lecture;
+  // Jeton demandé d'abord, pour que l'étape en échec soit nommée correctement à l'écran.
+  if ("applicationId" in cle) {
+    try {
+      await jeton(cle.applicationId);
+    } catch (e) {
+      return { etat: "erreur", motif: `jeton d'accès non obtenu (${e instanceof Error ? e.message : "erreur inconnue"})` };
+    }
+  }
   const base = (process.env.METEOFRANCE_WCS_URL || WCS_DEFAUT).replace(/\/$/, "");
   const commun: [string, string][] = [["service", "WCS"], ["version", "2.0.1"]];
 

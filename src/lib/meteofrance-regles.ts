@@ -8,23 +8,71 @@ export const POINT_PREVISION = { latitude: 44.830667, longitude: -0.691333, libe
 /** Authentification au portail : clé API (en-tête apikey) ou identifiants Basic pour obtenir le jeton OAuth2. */
 export type AccesMeteoFrance = { cle: string } | { applicationId: string };
 
+/** Accès utilisable, ou valeur saisie mal formée (motif sans jamais reprendre la valeur, qui est un secret). */
+export type LectureAcces = AccesMeteoFrance | { malForme: string };
+
+/**
+ * Nettoie une valeur collée depuis le portail : espaces et retours à la ligne, guillemets ou apostrophes autour,
+ * « Authorization: » et « Basic » recopiés avec la valeur. Le pare-feu de Météo-France rejette sinon la demande de jeton
+ * par une page HTML « Request Rejected » (constaté le 17/12/2026 : guillemet final, mot Basic, point, caractère hors base64).
+ */
+export function nettoyerValeur(brut: string | undefined): string {
+  let v = (brut ?? "").replace(/\s+/g, "");
+  for (let i = 0; i < 3; i++) {
+    v = v.replace(/^["'`]+|["'`]+$/g, "").replace(/^-H/i, "").replace(/^["'`]+/, "").replace(/^Authorization:/i, "").replace(/^Basic/i, "");
+  }
+  return v;
+}
+
+/** Clé API du portail : jeton JWT (trois parties séparées par des points, commence par « eyJ »). */
+const RE_JWT = /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/;
+const RE_BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
+
+/** Vérifie qu'une valeur Basic est du base64 qui se décode en « identifiant:secret » (RFC 7617). */
+function controleBasic(v: string, nom: string): string | null {
+  if (RE_JWT.test(v)) return null; // traité à part : c'est une clé API
+  if (!RE_BASE64.test(v) || v.replace(/=+$/, "").length % 4 === 1) {
+    return `${nom} mal formé : caractère inattendu (${v.length} caractères). Copier seulement ce qui suit « Basic » dans le champ curl, sans guillemet`;
+  }
+  const decode = Buffer.from(v, "base64").toString("utf8");
+  if (!decode.includes(":")) return `${nom} mal formé : il ne contient pas l'identifiant et le secret de l'application (${v.length} caractères)`;
+  return null;
+}
+
 /**
  * Accès à partir des variables d'environnement, par ordre de préférence :
- * 1. METEOFRANCE_APPLICATION_ID : valeur « Authorization: Basic … » affichée par le portail ;
+ * 1. METEOFRANCE_APPLICATION_ID : valeur qui suit « Authorization: Basic » dans le champ curl du tableau de bord du portail ;
+ *    une clé API (JWT) collée là par erreur est reconnue et utilisée comme clé API ;
  * 2. METEOFRANCE_CLIENT_ID et METEOFRANCE_CLIENT_SECRET (consumer key et consumer secret), encodés ici en Basic
- *    « id:secret » (RFC 6749 § 2.3.1, RFC 7617) : deux chaînes courtes, sans « = » ni point, plus faciles à saisir dans hPanel ;
+ *    « id:secret » (RFC 6749 § 2.3.1, RFC 7617) ;
  * 3. METEOFRANCE_API_KEY : clé API longue, envoyée telle quelle.
- * Espaces et retours à la ligne collés par erreur retirés. null = non configuré (un seul des deux identifiants ne suffit pas).
+ * null = non configuré (un seul des deux identifiants ne suffit pas). { malForme } = valeur présente mais inutilisable.
  */
-export function accesMeteoFrance(env: Record<string, string | undefined>): AccesMeteoFrance | null {
-  const lire = (nom: string) => (env[nom] ?? "").replace(/\s+/g, "");
-  const applicationId = lire("METEOFRANCE_APPLICATION_ID");
-  if (applicationId) return { applicationId };
-  const id = lire("METEOFRANCE_CLIENT_ID");
-  const secret = lire("METEOFRANCE_CLIENT_SECRET");
+export function accesMeteoFrance(env: Record<string, string | undefined>): LectureAcces | null {
+  const applicationId = nettoyerValeur(env.METEOFRANCE_APPLICATION_ID);
+  if (applicationId) {
+    if (RE_JWT.test(applicationId)) return { cle: applicationId };
+    const motif = controleBasic(applicationId, "METEOFRANCE_APPLICATION_ID");
+    return motif ? { malForme: motif } : { applicationId };
+  }
+  const id = nettoyerValeur(env.METEOFRANCE_CLIENT_ID);
+  const secret = nettoyerValeur(env.METEOFRANCE_CLIENT_SECRET);
   if (id && secret) return { applicationId: Buffer.from(`${id}:${secret}`, "utf8").toString("base64") };
-  const cle = lire("METEOFRANCE_API_KEY");
+  const cle = nettoyerValeur(env.METEOFRANCE_API_KEY);
   return cle ? { cle } : null;
+}
+
+/**
+ * Motif lisible pour une réponse non JSON du service de jeton. Le pare-feu de Météo-France répond « 200 » avec une page HTML
+ * « Request Rejected » quand l'en-tête d'authentification est mal formé ; aucun extrait de la page n'est repris (elle porte
+ * un numéro de support propre à la requête).
+ */
+export function motifReponseJeton(statut: number, typeContenu: string | null, corps: string): string {
+  const titre = /<title>\s*([^<]{1,80}?)\s*<\/title>/i.exec(corps)?.[1];
+  if (titre && /request rejected/i.test(titre)) {
+    return `demande de jeton rejetée par le pare-feu de Météo-France (HTTP ${statut}) : identifiant d'application mal copié`;
+  }
+  return `réponse inattendue du service de jeton (HTTP ${statut}, ${typeContenu ?? "type inconnu"})`;
 }
 
 /** Préfixe des couvertures de précipitations totales au sol (WCS Météo-France). */

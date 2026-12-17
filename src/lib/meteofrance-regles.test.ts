@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   accesMeteoFrance,
+  motifReponseJeton,
+  nettoyerValeur,
   couverturesAEssayer,
   horizonSecondes,
   pointDeGrille,
@@ -131,9 +133,45 @@ describe("accesMeteoFrance", () => {
     expect(accesMeteoFrance({ METEOFRANCE_CLIENT_ID: " abc\n", METEOFRANCE_CLIENT_SECRET: "xyz " })).toEqual({ applicationId: "YWJjOnh5eg==" });
   });
   it("préfère l'Application ID, puis le couple, puis la clé API", () => {
-    const tout = { METEOFRANCE_APPLICATION_ID: "QQ==", METEOFRANCE_CLIENT_ID: "a", METEOFRANCE_CLIENT_SECRET: "b", METEOFRANCE_API_KEY: "k" };
-    expect(accesMeteoFrance(tout)).toEqual({ applicationId: "QQ==" });
+    const tout = { METEOFRANCE_APPLICATION_ID: "eDp5", METEOFRANCE_CLIENT_ID: "a", METEOFRANCE_CLIENT_SECRET: "b", METEOFRANCE_API_KEY: "k" };
+    expect(accesMeteoFrance(tout)).toEqual({ applicationId: "eDp5" });
     expect(accesMeteoFrance({ ...tout, METEOFRANCE_APPLICATION_ID: "" })).toEqual({ applicationId: "YTpi" });
     expect(accesMeteoFrance({ METEOFRANCE_API_KEY: "k.1" })).toEqual({ cle: "k.1" });
+  });
+});
+
+describe("nettoyerValeur et valeurs mal copiées", () => {
+  const basic = "dGVzdDp0ZXN0"; // « test:test »
+  it("retire guillemets, mot Basic, en-tête et espaces recopiés avec la valeur", () => {
+    for (const brut of [`${basic}"`, `"${basic}"`, `Basic ${basic}`, `Basic${basic}`, `Authorization: Basic ${basic}"`, `-H "Authorization: Basic ${basic}"`, ` ${basic}\n`, `'${basic}'`]) {
+      expect(nettoyerValeur(brut)).toBe(basic);
+    }
+    expect(nettoyerValeur("YWJjOnh5eg==")).toBe("YWJjOnh5eg==");
+    expect(nettoyerValeur(undefined)).toBe("");
+  });
+  it("accepte la valeur nettoyée comme identifiant d'application", () => {
+    expect(accesMeteoFrance({ METEOFRANCE_APPLICATION_ID: `Basic ${basic}"` })).toEqual({ applicationId: basic });
+  });
+  it("reconnaît une clé API (JWT) collée dans METEOFRANCE_APPLICATION_ID", () => {
+    expect(accesMeteoFrance({ METEOFRANCE_APPLICATION_ID: "eyJhbGciOi.eyJzdWIi.abc_-1" })).toEqual({ cle: "eyJhbGciOi.eyJzdWIi.abc_-1" });
+  });
+  it("signale une valeur mal formée sans jamais la reprendre", () => {
+    const r1 = accesMeteoFrance({ METEOFRANCE_APPLICATION_ID: "abc$%secret" });
+    expect(r1).toHaveProperty("malForme");
+    expect(JSON.stringify(r1)).not.toContain("secret");
+    const r2 = accesMeteoFrance({ METEOFRANCE_APPLICATION_ID: "QUJDREVG" }); // « ABCDEF », sans « : »
+    expect((r2 as { malForme: string }).malForme).toMatch(/identifiant et le secret/);
+  });
+});
+
+describe("motifReponseJeton", () => {
+  it("reconnaît la page « Request Rejected » du pare-feu sans reprendre son contenu", () => {
+    const page = "<html><head><title>Request Rejected</title></head><body>Your support ID is: 123456789</body></html>";
+    const m = motifReponseJeton(200, "text/html; charset=utf-8", page);
+    expect(m).toMatch(/pare-feu de Météo-France/);
+    expect(m).not.toContain("123456789");
+  });
+  it("décrit toute autre réponse non JSON par son statut et son type", () => {
+    expect(motifReponseJeton(200, "text/html", "<html><head><title>Accueil</title>")).toBe("réponse inattendue du service de jeton (HTTP 200, text/html)");
   });
 });
